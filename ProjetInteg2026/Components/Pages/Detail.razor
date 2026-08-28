@@ -1,0 +1,14 @@
+@page "/Detail/{id:int}"
+
+<PageTitle>Détails</PageTitle>
+
+<h1>Détails de l'activité</h1>
+
+<p>Voici les détails de l'activité sélectionnée.</p>
+
+<p>ID de l'activité : @id</p>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+}
