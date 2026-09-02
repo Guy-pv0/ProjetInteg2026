@@ -21,7 +21,6 @@ C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scop
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Layout\NavMenu.razor.rz.scp.css
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\bundle\ProjetInteg2026.styles.css
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\projectbundle\ProjetInteg2026.bundle.scp.css
-C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ej0mma3zei-khy4lop6wu.gz
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\quwfdcqsye-bqjiyaj88i.gz
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\gvmkxmfpzi-c2jlpeoesf.gz
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\uqgym8krg3-erw9l3u2r3.gz
@@ -66,8 +65,6 @@ C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\comp
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ovhwkenx42-h1s4sie4z3.gz
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\760sc013h6-63fj8s7r0e.gz
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\hlcg7o04iu-0j3bgjxly4.gz
-C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-7jtw7iril5.gz
-C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-7jtw7iril5.gz
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\staticwebassets.build.json
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\staticwebassets.build.json.cache
 C:\Users\2287165\documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\staticwebassets.development.json
@@ -156,3 +153,6 @@ C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\refi
 C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.pdb
 C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.genruntimeconfig.cache
 C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ref\ProjetInteg2026.dll
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ej0mma3zei-nygxt1yn0a.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-4hws4tvonl.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-4hws4tvonl.gz

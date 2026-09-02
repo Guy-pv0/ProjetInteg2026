@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProjetInteg2026")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+05b22412fbdfd2badd6dbfa362df0ba67950a859")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fda6869f76e8002ea1824fc85961c6d45bec55bf")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProjetInteg2026")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProjetInteg2026")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

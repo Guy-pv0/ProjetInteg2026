@@ -1,13 +1,18 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        <div class="top-row navbar navbar-dark px-4">
+            <a class="navbar-brand" href=""></a>
+
+            <nav class="nav top-nav">
+                <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="" Match="NavLinkMatch.All">
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Accueil
+                </NavLink>
+                <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="Connexion">
+                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Connexion
+                </NavLink>
+            </nav>
         </div>
 
         <article class="content px-4">
