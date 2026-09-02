@@ -1,0 +1,53 @@
+@page "/TestBd"
+@using ProjetInteg2026.Services
+@inject BdService Bd
+
+@* Page de diagnostic : elle tente d'ouvrir une connexion MySQL à chaque chargement (rendu côté serveur, pas d'interactivité). *@
+
+<PageTitle>Test BD</PageTitle>
+
+<h1>Test de connexion MySQL</h1>
+<p class="text-muted">La connexion est testée à chaque chargement de la page.</p>
+
+@if (info is not null)
+{
+    <div class="alert alert-success">
+        <strong>Connexion réussie.</strong>
+        <ul class="mb-0 mt-2">
+            <li>Version du serveur : @info.VersionServeur</li>
+            <li>Base de données : @(info.BaseDeDonnees ?? "(aucune sélectionnée)")</li>
+            <li>Tables (@info.Tables.Count) : @(info.Tables.Count == 0 ? "aucune" : string.Join(", ", info.Tables))</li>
+        </ul>
+    </div>
+}
+else if (erreur is not null)
+{
+    <div class="alert alert-danger">
+        <strong>Connexion échouée.</strong>
+        <pre class="mb-0 mt-2" style="white-space: pre-wrap;">@erreur</pre>
+    </div>
+    <p>Vérifiez la chaîne de connexion dans <code>appsettings.Development.json</code>, puis consultez la section « Erreurs fréquentes » de <code>docs/ConnexionMySQL.md</code>.</p>
+}
+
+<a href="/TestBd" class="btn btn-primary">Réessayer</a>
+
+@code {
+    private InfoBd? info;
+    private string? erreur;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            info = await Bd.ObtenirInfoAsync();
+        }
+        catch (Exception ex)
+        {
+            erreur = $"{ex.GetType().Name} : {ex.Message}";
+            if (ex.InnerException is not null)
+            {
+                erreur += $"\nCause : {ex.InnerException.Message}";
+            }
+        }
+    }
+}
