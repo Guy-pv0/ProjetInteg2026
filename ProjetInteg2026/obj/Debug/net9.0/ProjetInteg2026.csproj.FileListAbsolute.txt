@@ -156,3 +156,14 @@ C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ref\
 C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ej0mma3zei-nygxt1yn0a.gz
 C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-4hws4tvonl.gz
 C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-4hws4tvonl.gz
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.csproj.AssemblyReference.cache
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\rpswa.dswa.cache.json
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.GeneratedMSBuildEditorConfig.editorconfig
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.AssemblyInfoInputs.cache
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.AssemblyInfo.cs
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.csproj.CoreCompileInputs.cache
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.MvcApplicationPartsAssemblyInfo.cache
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.sourcelink.json
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.dll
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\refint\ProjetInteg2026.dll
+\\etudiants.cegeptr.qc.ca\Etudiants\2463827\Mes documents\GitHub\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.pdb
