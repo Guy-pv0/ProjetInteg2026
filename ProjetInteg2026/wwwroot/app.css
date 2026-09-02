@@ -66,13 +66,25 @@ h1:focus {
     background-position: bottom;
     background-repeat: no-repeat;
     color: white;
-    width: calc(100% + 3rem);
-    margin-left: -1.9rem;
-    margin-top: 1.5rem;
-    margin-right: -1.5rem;
-    padding: 7rem 1.5rem;
+    width: calc(100% + 3.5rem);
+    margin-left: -2rem;
+    margin-top: -1.2rem;
+    margin-right: -2rem;
+    padding: 7rem 0;
+    
 }
 
 .section-content {
     padding: 2rem 1.5rem;
+}
+
+.overlay-logo {
+    position: absolute;
+    top: 10px;
+    left: 50px;
+    width: 120px;
+    height: auto;
+    z-index: 1000;
+    background-color: white;
+    padding: 5px;
 }
