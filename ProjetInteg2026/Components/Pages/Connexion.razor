@@ -6,10 +6,50 @@
 
 
 <h1> Connexion </h1>
+<div class="container">
+<div class="d-flex justify-content-center align-items-center vh-90">
+    <form class="border rounded border-3 p-10">
+        <div> 
+            <p>Identifiant :</p>
+            <input type="email" name="username">
+        </div>
 
-<form>
-    <input type="text" name="username">
-    <input type="password" name="password">
-    <input type="submit" name="username">
+       <div id="ControlRegion">
+       <p>Mot de passe :</p> 
+    <div class="col-lg-6 control-section"> 
+        <div class='e-input-group'> 
+        
+            <input class='e-input' type="@TxtType" placeholder='Entrer votre mot de passe'> 
+            <!-- <span class=' e-input-eye' @onclick="ShowPassword"></span>  -->
+        </div> 
+    </div> 
+</div> 
+<br>
+        
+        <input type="submit" class="btn btn-dark" value="Soumettre">
 
-</form>
+    </form>
+</div>
+</div>
+@code{ 
+    public string TxtType = "password"; 
+ 
+    public void ShowPassword() 
+    { 
+        if(this.TxtType== "password") 
+        { 
+            this.TxtType = "text"; 
+        } 
+        else 
+        { 
+            this.TxtType = "password"; 
+        } 
+    } 
+} 
+<style> 
+   .e-input-eye:before { 
+        content:'\e345'; 
+        font-family: e-icons; 
+        font-size: 13px; 
+    } 
+</style> 
