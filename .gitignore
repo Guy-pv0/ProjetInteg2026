@@ -1,0 +1,13 @@
+# Sorties de compilation .NET (régénérées par "dotnet build")
+bin/
+obj/
+
+# Fichiers locaux de Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# Fichiers système
+.DS_Store
+Thumbs.db

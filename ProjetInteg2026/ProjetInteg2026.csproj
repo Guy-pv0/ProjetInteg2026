@@ -4,10 +4,8 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Permet "dotnet user-secrets" pour garder le mot de passe MySQL hors de git (voir docs/ConnexionMySQL.md) -->
+    <UserSecretsId>a42b8229-f44d-4488-8c80-4ea7031d1911</UserSecretsId>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
-  </ItemGroup>
 
 </Project>

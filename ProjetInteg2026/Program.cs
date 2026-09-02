@@ -1,17 +1,12 @@
+using MySqlConnector;
 using ProjetInteg2026.Components;
+using ProjetInteg2026.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(
-        builder.Configuration.GetConnectionString("Default"),
-        new MySqlServerVersion(new Version(8, 0, 36))
-    ));
-    
 
 var app = builder.Build();
 
