@@ -1,4 +1,5 @@
 @page "/Detail/{id:int}"
+@rendermode InteractiveServer
 
 <PageTitle>Détails</PageTitle>
 
@@ -11,10 +12,73 @@
     <h4 style="padding-top: 20px;">Le but de cette activité est de sensibiliser les citoyens aux enjeux environnementaux.</h4>
     <p>Cette activité aura lieu le 15 juin 2024 à 14h00 au parc de la ville.</p>
     <p>Voici le nombre de places présentements restantes : 10</p>
-    <a class="btn btn-primary">S'inscrire</a>
+    <button class="btn btn-primary" @onclick = "OpenPopup"> S'inscrire </button>
 </div>
 
-@code {
+@if (showPopup)
+{
+    <div class="modal-background">
+        <div class="modal-box">
+
+            <h3>Inscription</h3>
+
+            <EditForm Model="@user" OnValidSubmit="SaveUser">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label>Nom</label>
+                    <InputText class="form-control" @bind-Value="user.Name" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Adresse Courriel</label>
+                    <InputText class="form-control" @bind-Value="user.Email" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Numero de téléphone</label>
+                    <InputText class="form-control" @bind-Value="user.Phonenb" />
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    S'inscrire
+                </button>
+
+                <button type="button"
+                        class="btn btn-quit btn-danger"
+                        @onclick="ClosePopup">
+                    quitter
+                </button>
+            </EditForm>
+
+        </div>
+    </div>
+}
+
+@code
+{
     [Parameter]
     public int id { get; set; }
+
+    private bool showPopup = false;
+    private UserModel user  = new();
+    private void OpenPopup()
+    {
+        showPopup = true;
+    }
+    private void ClosePopup()
+    {
+        showPopup = false;
+    }
+    private void SaveUser()
+    {
+        showPopup = false;
+        user = new UserModel();
+    }
+    public class UserModel
+    {
+        public String Name {get ; set;} = "";
+        public String Email {get ; set;} = "";
+        public String Phonenb {get ; set;} = "";
+    }
 }
