@@ -1,22 +1,25 @@
 @page "/Inscription"
 
 <div class="d-flex justify-content-center">
+    
     <form>
+        <h1 class="font-ville" style="font-size: 50px;">Inscription</h1>
         <div> 
-            <p>Identifiant :</p>
-            <input type="text" name="username">
+            <p class="font-ville">Identifiant :</p>
+            <input type="text" class="font-ville" name="username" placeholder='Courriel ou Nom utilisateur' length="20">
         </div>
-
+            <br>
         <div>
-            <p>Mot de passe :</p> 
-            <input class='e-input' type="password" placeholder='Entrer votre mot de passe'> 
+            <p class="font-ville">Mot de passe :</p> 
+            <input class='font-ville' type="password" placeholder='Entrer votre mot de passe'length="20"> 
         </div>
+        <br>
         <div>
-            <p>Répéter votre mot de passe :</p> 
-            <input class='e-input' type="password" placeholder='Entrer votre mot de passe'> 
+            <p class="font-ville">Répéter votre mot de passe :</p> 
+            <input class='font-ville' type="password" placeholder='Entrer votre mot de passe' length="20"> 
         </div>
         <br>   
-        <input type="submit" class="btn btn-dark" name="username">
+        <input type="submit" class="btn btn-success font-ville" value="Créer le compte">
 
     </form>
 </div>

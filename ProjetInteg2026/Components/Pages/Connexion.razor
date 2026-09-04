@@ -5,29 +5,34 @@
 
 
 
-<h1> Connexion </h1>
+
 <div class="container">
-<div class="d-flex justify-content-center align-items-center vh-90">
-    <form class="border rounded border-3 p-10">
+<div class="d-flex justify-content-center align-items-center">
+    <form>
+        <h1 class="font-ville" style="font-size:50px;"> Connexion </h1>
+        <br>
         <div> 
-            <p>Identifiant :</p>
-            <input type="email" name="username">
+        <p class="font-ville">Identifiant :</p>
+            <input type="email" class="font-ville" name="username">
         </div>
 
        <div id="ControlRegion">
-       <p>Mot de passe :</p> 
-    <div class="col-lg-6 control-section"> 
+       <p class="font-ville">Mot de passe :</p> 
+    <div class=" control-section"> 
         <div class='e-input-group'> 
         
-            <input class='e-input' type="@TxtType" placeholder='Entrer votre mot de passe'> 
+            <input class='e-input font-ville' type="@TxtType" placeholder='Entrer votre mot de passe'> 
             <!-- <span class=' e-input-eye' @onclick="ShowPassword"></span>  -->
         </div> 
     </div> 
 </div> 
 <br>
         
-        <input type="submit" class="btn btn-dark" value="Soumettre">
-
+        <input type="submit" class="btn btn-success font ville" value="Soumettre">
+        <br>
+                <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="Inscription">
+                   Vous n'avez pas de compte? Créé vous en un!
+                </NavLink>
     </form>
 </div>
 </div>
