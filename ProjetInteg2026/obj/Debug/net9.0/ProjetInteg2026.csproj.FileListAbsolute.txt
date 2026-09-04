@@ -153,9 +153,6 @@ C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\refi
 C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.pdb
 C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ProjetInteg2026.genruntimeconfig.cache
 C:\Users\2486924\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ref\ProjetInteg2026.dll
-C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ej0mma3zei-nygxt1yn0a.gz
-C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-4hws4tvonl.gz
-C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-4hws4tvonl.gz
 C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\bin\Debug\net9.0\appsettings.Development.json
 C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\bin\Debug\net9.0\appsettings.json
 C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\bin\Debug\net9.0\ProjetInteg2026.staticwebassets.runtime.json
@@ -236,3 +233,9 @@ C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\ref\Pr
 C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Pages\Detail.razor.rz.scp.css
 C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-cnd6pnvx99.gz
 C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-cnd6pnvx99.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Pages\Connexion.razor.rz.scp.css
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Pages\Detail.razor.rz.scp.css
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Pages\Inscription.razor.rz.scp.css
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ej0mma3zei-s26t0cov50.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-5v7c5r8ti8.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-5v7c5r8ti8.gz

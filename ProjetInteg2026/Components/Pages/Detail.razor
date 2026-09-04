@@ -3,17 +3,27 @@
 
 <PageTitle>Détails</PageTitle>
 
-<h1>Détails de l'activité @id</h1>
+<h1 class="titre" style="font-size: 4rem; margin-bottom: 20px;">Détails de l'activité @id</h1>
+
+<h4 class="card-title sous-titre" style="width: 270px; margin: 10px 0px;">22 septembre 2026</h4>
 
 @* REMPLACER LES CONTENUS CI-DESSOUS PAR LES INFORMATIONS RÉELLES QUI SONT DANS LA BD SELON LES IDS *@
 
-<div>
-    <img src="images/brule.jpg" alt="Activité @id" class="img-fluid" width="400" height="400"/>
-    <h4 style="padding-top: 20px;">Le but de cette activité est de sensibiliser les citoyens aux enjeux environnementaux.</h4>
-    <p>Cette activité aura lieu le 15 juin 2024 à 14h00 au parc de la ville.</p>
-    <p>Voici le nombre de places présentements restantes : 10</p>
-    <button class="btn btn-primary" @onclick = "OpenPopup"> S'inscrire </button>
-</div>
+<img src="images/brule.jpg" alt="Activité @id" class="img-fluid" width="500" height="500" style="margin-top: 10px; margin-bottom: 15px;"/>
+
+<h4 class="sous-titre" style="width: 320px; margin-bottom: -5px;">Description de l'activité</h4>
+
+<h5 class="texte-courrant" style="padding-top: 20px;">Le but de cette activité est de sensibiliser les citoyens aux enjeux environnementaux.</h5>
+
+<h4 class="sous-titre" style="width: 170px;">Lieu et date</h4>
+
+<h5 class="texte-courrant">Cette activité aura lieu le 15 juin 2024 à 14h00 au parc de la ville.</h5>
+
+<h4 class="sous-titre" style="width: 370px;">Nombre de places restantes</h4>
+
+<h5 class="card-text nb-restant-places-good" style="width: 77px; margin: 15px 0px;">10/30</h5>
+
+<button class="btn btn-primary texte-courrant" @onclick = "OpenPopup"> S'inscrire </button>
 
 @if (showPopup)
 {
