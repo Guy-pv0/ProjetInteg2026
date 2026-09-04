@@ -46,6 +46,15 @@
     "C:\\Users\\2463827\\.nuget\\packages\\system.text.json\\9.0.19\\system.text.json.9.0.19.nupkg.sha512",
     "C:\\Users\\2463827\\.nuget\\packages\\system.threading.channels\\7.0.0\\system.threading.channels.7.0.0.nupkg.sha512"
   ],
-  "logs": []
-  "logs": []
+  "logs": [
+    {
+      "code": "Undefined",
+      "level": "Warning",
+      "message": "Problem reading the cache file \\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\obj\\project.nuget.cache : '\"' is invalid after a value. Expected either ',', '}', or ']'. Path: $ | LineNumber: 49 | BytePositionInLine: 2.",
+      "projectPath": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
+      "warningLevel": 1,
+      "filePath": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
+      "targetGraphs": []
+    }
+  ]
 }
