@@ -1,4 +1,4 @@
-/* _content/ProjetInteg2026/Components/Layout/MainLayout.razor.rz.scp.css */
+/* /Components/Layout/MainLayout.razor.rz.scp.css */
 .page[b-c01pnllikv] {
     position: relative;
     display: flex;
@@ -132,7 +132,7 @@ main[b-c01pnllikv] {
         right: 0.75rem;
         top: 0.5rem;
     }
-/* _content/ProjetInteg2026/Components/Layout/NavMenu.razor.rz.scp.css */
+/* /Components/Layout/NavMenu.razor.rz.scp.css */
 .navbar-toggler[b-r8gsdi94jv] {
     appearance: none;
     cursor: pointer;
@@ -238,7 +238,7 @@ main[b-c01pnllikv] {
         overflow-y: auto;
     }
 }
-/* _content/ProjetInteg2026/Components/Pages/Connexion.razor.rz.scp.css */
+/* /Components/Pages/Connexion.razor.rz.scp.css */
 .container[b-lesxziygd6]{
     padding-top: 5cm;
 
@@ -257,7 +257,7 @@ form[b-lesxziygd6]{
 }
 
 
-/* _content/ProjetInteg2026/Components/Pages/Detail.razor.rz.scp.css */
+/* /Components/Pages/Detail.razor.rz.scp.css */
 .modal-background[b-dumdnzd875] {
     position: fixed;
     top: 0;
@@ -296,7 +296,14 @@ form[b-lesxziygd6]{
 {
  float: right;
 }
-/* _content/ProjetInteg2026/Components/Pages/Inscription.razor.rz.scp.css */
+
+#map[b-dumdnzd875] {
+    width: 100%;
+    height: 400px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+/* /Components/Pages/Inscription.razor.rz.scp.css */
 .container[b-dkkvv9zjyl]{
     padding-top: 10cm;
 
