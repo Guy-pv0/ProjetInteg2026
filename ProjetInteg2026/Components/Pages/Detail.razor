@@ -1,5 +1,6 @@
 @page "/Detail/{id:int}"
 @rendermode InteractiveServer
+@inject IJSRuntime JS
 
 <PageTitle>Détails</PageTitle>
 
@@ -25,6 +26,19 @@
 
 <button class="btn btn-primary texte-courrant" @onclick = "OpenPopup"> S'inscrire </button>
 
+
+<div>
+    <p>
+        <strong>Adresse :</strong>
+        3500 Rue de Courval, Trois-Rivières
+    </p>
+
+    <p>
+        Trois-Rivières, QC
+    </p>
+
+    <div id="map"></div>
+</div>
 @if (showPopup)
 {
     <div class="modal-background">
@@ -57,7 +71,7 @@
                 <button type="button"
                         class="btn btn-quit btn-danger"
                         @onclick="ClosePopup">
-                    quitter
+                    Quitter
                 </button>
             </EditForm>
 
@@ -91,4 +105,19 @@
         public String Email {get ; set;} = "";
         public String Phonenb {get ; set;} = "";
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (firstRender)
+    {
+        string adresse =
+            "3500 Rue de Courval, Trois-Rivières, QC G8Z 1T2, Canada";
+
+        await JS.InvokeVoidAsync(
+            "googleMaps.showAddress",
+            "map",
+            adresse
+        );
+    }
+}
 }

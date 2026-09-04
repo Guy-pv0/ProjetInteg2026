@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\2287165\\Documents\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj": {}
+    "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj": {}
   },
   "projects": {
-    "C:\\Users\\2287165\\Documents\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj": {
+    "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\2287165\\Documents\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
+        "projectUniqueName": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
         "projectName": "ProjetInteg2026",
-        "projectPath": "C:\\Users\\2287165\\Documents\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
-        "packagesPath": "C:\\Users\\2287165\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\2287165\\Documents\\ProjetInteg2026\\ProjetInteg2026\\obj\\",
+        "projectPath": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
+        "packagesPath": "C:\\Users\\2463827\\.nuget\\packages\\",
+        "outputPath": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\2287165\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\2463827\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -49,6 +49,18 @@
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.*, )"
+            },
+            "Pomelo.EntityFrameworkCore.MySql": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
