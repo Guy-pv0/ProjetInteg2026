@@ -238,6 +238,25 @@ main[b-c01pnllikv] {
         overflow-y: auto;
     }
 }
+/* _content/ProjetInteg2026/Components/Pages/Connexion.razor.rz.scp.css */
+.container[b-lesxziygd6]{
+    padding-top: 5cm;
+
+}
+
+form[b-lesxziygd6]{
+    border-style: solid;
+    border-radius: 20px;
+    padding-top: 50px;
+    padding-bottom: 50px;
+    padding-right: 150px;
+    padding-left: 150px;
+    background-color: rgb(58, 107, 44);
+    color: white;
+    text-align: center;
+}
+
+
 /* _content/ProjetInteg2026/Components/Pages/Detail.razor.rz.scp.css */
 .modal-background[b-dumdnzd875] {
     position: fixed;
@@ -277,3 +296,29 @@ main[b-c01pnllikv] {
 {
  float: right;
 }
+
+#map[b-dumdnzd875] {
+    width: 100%;
+    height: 400px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+/* _content/ProjetInteg2026/Components/Pages/Inscription.razor.rz.scp.css */
+.container[b-dkkvv9zjyl]{
+    padding-top: 10cm;
+
+}
+
+form[b-dkkvv9zjyl]{
+    border-style: solid;
+    border-radius: 10px;
+    padding-top: 50px;
+    padding-bottom: 50px;
+    padding-right: 150px;
+    padding-left: 150px;
+    background-color: rgb(58, 107, 44);
+    color: white;
+    text-align: center;
+}
+
+
