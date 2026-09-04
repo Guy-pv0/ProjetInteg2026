@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net9.0": {
       "Humanizer.Core/2.14.1": {
@@ -2794,35 +2794,29 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\2463827\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "/tmp/codeql-scratch-4b56ab316ab77f1a/dbs/csharp/working/packages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
+      "projectUniqueName": "/home/runner/work/ProjetInteg2026/ProjetInteg2026/ProjetInteg2026/ProjetInteg2026.csproj",
       "projectName": "ProjetInteg2026",
-      "projectPath": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\ProjetInteg2026.csproj",
-      "packagesPath": "C:\\Users\\2463827\\.nuget\\packages\\",
-      "outputPath": "\\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\obj\\",
+      "projectPath": "/home/runner/work/ProjetInteg2026/ProjetInteg2026/ProjetInteg2026/ProjetInteg2026.csproj",
+      "packagesPath": "/tmp/codeql-scratch-4b56ab316ab77f1a/dbs/csharp/working/packages",
+      "outputPath": "/home/runner/work/ProjetInteg2026/ProjetInteg2026/ProjetInteg2026/obj/",
       "projectStyle": "PackageReference",
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
-        "C:\\Users\\2463827\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "/home/runner/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "projectReferences": {}
         }
@@ -2837,10 +2831,11 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "9.0.300"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net9.0": {
+        "framework": "net9.0",
         "targetAlias": "net9.0",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Design": {
@@ -2865,6 +2860,20 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[9.0.19, 9.0.19]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Host.linux-x64",
+            "version": "[9.0.19, 9.0.19]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[9.0.19, 9.0.19]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -2873,16 +2882,8 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.317/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.400/PortableRuntimeIdentifierGraph.json"
       }
     }
-  },
-  "logs": [
-    {
-      "code": "Undefined",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Problem reading the cache file \\\\etudiants.cegeptr.qc.ca\\Etudiants\\2463827\\Mes documents\\GitHub\\ProjetInteg2026\\ProjetInteg2026\\obj\\project.nuget.cache : '\"' is invalid after a value. Expected either ',', '}', or ']'. Path: $ | LineNumber: 49 | BytePositionInLine: 2."
-    }
-  ]
+  }
 }
