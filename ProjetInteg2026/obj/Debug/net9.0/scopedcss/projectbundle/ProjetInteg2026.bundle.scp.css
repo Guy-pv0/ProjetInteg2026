@@ -12,7 +12,7 @@ main[b-c01pnllikv] {
 .top-row[b-c01pnllikv] {
     background-image: linear-gradient(180deg, rgb(3, 131, 24));
     border-bottom: 1px solid #d6d5d5;
-    height: 3.5rem;
+    height: 4.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -238,3 +238,80 @@ main[b-c01pnllikv] {
         overflow-y: auto;
     }
 }
+/* _content/ProjetInteg2026/Components/Pages/Connexion.razor.rz.scp.css */
+.container[b-lesxziygd6]{
+    padding-top: 5cm;
+
+}
+
+form[b-lesxziygd6]{
+    border-style: solid;
+    border-radius: 20px;
+    padding-top: 50px;
+    padding-bottom: 50px;
+    padding-right: 150px;
+    padding-left: 150px;
+    background-color: rgb(58, 107, 44);
+    color: white;
+    text-align: center;
+}
+
+
+/* _content/ProjetInteg2026/Components/Pages/Detail.razor.rz.scp.css */
+.modal-background[b-dumdnzd875] {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    background-color: rgba(0, 0, 0, 0.5);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+
+}
+
+.modal-box[b-dumdnzd875] {
+    background: white;
+
+    padding: 30px;
+
+    border-radius: 10px;
+
+    width: 450px;
+    max-width: 90%;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+
+}
+.btn-quit[b-dumdnzd875] 
+{
+ float: right;
+}
+/* _content/ProjetInteg2026/Components/Pages/Inscription.razor.rz.scp.css */
+.container[b-dkkvv9zjyl]{
+    padding-top: 10cm;
+
+}
+
+form[b-dkkvv9zjyl]{
+    border-style: solid;
+    border-radius: 10px;
+    padding-top: 50px;
+    padding-bottom: 50px;
+    padding-right: 150px;
+    padding-left: 150px;
+    background-color: rgb(58, 107, 44);
+    color: white;
+    text-align: center;
+}
+
+
