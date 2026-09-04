@@ -1,0 +1,56 @@
+@page "/Admin/{id:int}"
+
+<PageTitle>Admins</PageTitle>
+<div>
+    <h1>Page Admin</h1>
+    <div>
+        <h1>Liste des activités</h1>
+        <a href="#" class="btn btn-primary">+ Crée une activités</a>
+        <br>
+        <div class="card-deck" style="display: flex; gap: 20px;">
+            <card class="card">
+                <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
+                    <img src="images/brule.jpg" alt="Activité 1" class="card-img-top" width="200" height="200" />
+                    <h5 class="card-title" style="padding-top: 20px;">Activité 1</h5>
+                    <p class="card-text">Nombre de places restantes</p>
+                    <a href="#" class="btn btn-warning">Modifier l'activité</a>
+                    <br>
+                    <a href="#" class="btn btn-danger">Suprimmer l'activité</a>
+                    <br>
+                    <a href="#" class="btn btn-primary">Voir la liste des participants</a>
+                    <br>
+                </div>
+            </card>
+            <card class="card">
+                <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
+                    <img src="images/parc.jpg" alt="Activité 2" class="card-img-top" width="200" height="200" />
+                    <h5 class="card-title" style="padding-top: 20px;">Activité 2</h5>
+                    <p class="card-text">Nombre de places restantes</p>
+                    <a href="#" class="btn btn-warning">Modifier l'activité</a>
+                    <br>
+                    <a href="#" class="btn btn-danger">Suprimmer l'activité</a>
+                    <br>
+                    <a href="#" class="btn btn-primary">Voir la liste des participants</a>
+                    <br>
+                </div>
+            </card>
+            <card class="card">
+                <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
+                    <img src="images/Labo3R.jpg" alt="Activité 3" class="card-img-top" width="200" height="200" />
+                    <h5 class="card-title" style="padding-top: 20px;">Activité 3</h5>
+                    <p class="card-text">Nombre de places restantes</p>
+                     <a href="#" class="btn btn-warning">Modifier l'activité</a>
+                    <br>
+                    <a href="#" class="btn btn-danger">Suprimmer l'activité</a>
+                    <br>
+                    <a href="#" class="btn btn-primary">Voir la liste des participants</a>
+                    <br>
+                </div>
+            </card>
+        </div>
+    </div>
+</div>
+@code {
+    [Parameter]
+    public int id { get; set; }
+}
