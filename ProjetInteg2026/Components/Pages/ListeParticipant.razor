@@ -1,0 +1,25 @@
+@page "/Participants/{id:int}"
+
+<PageTitle>Liste des participants</PageTitle>
+<div>
+    <img src="images/vtr_noir.png" alt="TroisRivieres" class="overlay-logo"/>
+</div>
+
+<div class="mt-5 pt-5">
+
+<h1>Participants de l'activité @id</h1>
+<a href="#" class="btn btn-success">Exporter la liste de participants en csv</a>
+    <div class="pt-2">
+        <ul class="list-group">
+            <li class="list-group-item">Jean-Claude Tremblay <a href="#" class="btn btn-success">Supprimer ce participant</a></li>
+            <li class="list-group-item">Marie Antoinette <a href="#" class="btn btn-success">Supprimer ce participant</a></li>
+            <li class="list-group-item">Jean Rivard <a href="#" class="btn btn-success">Supprimer ce participant</a></li>
+            <li class="list-group-item">Lili Morissette <a href="#" class="btn btn-success">Supprimer ce participant</a></li>
+        </ul>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+}
