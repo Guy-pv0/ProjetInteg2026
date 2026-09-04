@@ -32,12 +32,12 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/2486924/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Detail.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEZXRhaWwucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/2486924/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Error.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/2486924/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/ListeParticipant.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMaXN0ZVBhcnRpY2lwYW50LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/2486924/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Weather.razor]
@@ -63,6 +63,10 @@ build_metadata.AdditionalFiles.CssScope = b-r8gsdi94jv
 [C:/Users/2486924/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Connexion.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb25uZXhpb24ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-lesxziygd6
+
+[C:/Users/2486924/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Detail.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEZXRhaWwucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-dumdnzd875
 
 [C:/Users/2486924/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Inscription.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xJbnNjcmlwdGlvbi5yYXpvcg==
