@@ -1,0 +1,239 @@
+# ============================================================
+# .NET / Visual Studio / VS Code
+# ============================================================
+
+
+# =========================
+# BUILD OUTPUT
+# =========================
+
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Compiled files
+*.dll
+*.exe
+*.pdb
+*.cache
+
+
+# =========================
+# VISUAL STUDIO
+# =========================
+
+.vs/
+
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio cache
+*.VC.db
+*.VC.VC.opendb
+*.opendb
+*.sdf
+
+
+# =========================
+# VS CODE
+# =========================
+
+.vscode/*
+
+# Garder les configurations utiles à l'équipe
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+
+# =========================
+# .NET / MSBUILD
+# =========================
+
+artifacts/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+# MSBuild
+*.tlog
+*.lastbuildstate
+*.unsuccessfulbuild
+*.GeneratedMSBuildEditorConfig.editorconfig
+
+# Generated .NET files
+*.AssemblyInfo.cs
+*.AssemblyInfoInputs.cache
+*.AssemblyReference.cache
+*.CoreCompileInputs.cache
+*.FileListAbsolute.txt
+*.Up2Date
+
+
+# =========================
+# NUGET
+# =========================
+
+*.nupkg
+*.snupkg
+
+packages/
+.nuget/
+
+project.assets.json
+project.nuget.cache
+
+*.nuget.dgspec.json
+*.nuget.g.props
+*.nuget.g.targets
+
+
+# =========================
+# ASP.NET / BLAZOR
+# =========================
+
+wwwroot/_framework/
+wwwroot/_bin/
+
+# Scaffolding
+ScaffoldingReadMe.txt
+
+
+# =========================
+# ENVIRONMENT / SECRETS
+# =========================
+
+.env
+.env.*
+!.env.example
+
+# Configuration locale
+appsettings.Local.json
+
+# User Secrets
+secrets.json
+
+
+# =========================
+# TESTS
+# =========================
+
+TestResults/
+*.trx
+*.testlog
+
+# Test coverage
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+
+# =========================
+# DATABASE / LOCAL DATA
+# =========================
+
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+
+# =========================
+# TEMPORARY FILES
+# =========================
+
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.swp
+*.swo
+
+# Microsoft Office temporary files
+~$*
+
+
+# =========================
+# WINDOWS
+# =========================
+
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+
+# =========================
+# macOS
+# =========================
+
+.DS_Store
+.AppleDouble
+.LSOverride
+
+
+# =========================
+# LINUX
+# =========================
+
+*~
+.directory
+
+
+# =========================
+# RIDER / JETBRAINS
+# =========================
+
+.idea/
+*.sln.iml
+
+
+# =========================
+# NODE / NPM
+# Si le projet Blazor utilise npm
+# =========================
+
+node_modules/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Frontend build/cache
+.cache/
+.parcel-cache/
+
+
+# =========================
+# PUBLISH
+# =========================
+
+publish/
+PublishProfiles/
+
+*.pubxml.user
+
+
+# =========================
+# BACKUPS
+# =========================
+
+_ReSharper*/
+*.DotSettings.user

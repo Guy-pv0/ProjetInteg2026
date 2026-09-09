@@ -6,10 +6,103 @@
 
 main {
     flex: 1;
+    font-family: open-sans, sans-serif;
+    font-size: 1.2rem;
+}
+
+.titre {
+    font-family: 'Alumni Sans';
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.sous-titre{
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 400;
+}
+
+.footer-menu {
+    position: relative;
+    width: 100%;
+    margin-top: 3rem;
+    padding: 3rem max(2rem, calc((100% - 1100px) / 2)) 1rem;
+    background-color: #1E492D;
+    color: white;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+}
+
+.footer-column h2,
+.footer-column h3 {
+    margin: 0 0 0.5rem;
+    color: white;
+}
+
+.footer-column h2 {
+    font-size: 1.4rem;
+}
+
+.footer-column h3 {
+    font-size: 1rem;
+    text-transform: uppercase;
+}
+
+.footer-brand p {
+    max-width: 16rem;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.footer-menu ::deep a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+}
+
+.footer-menu ::deep a:hover,
+.footer-menu ::deep a:focus {
+    color: white;
+    text-decoration: underline;
+}
+
+.footer-bottom {
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.85rem;
+}
+
+.footer-logo {
+    position: absolute;
+    top: -2.5rem;
+    right: max(2rem, calc((100% - 1100px) / 2));
+    width: 110px;
+    height: auto;
+    padding: 0.45rem;
+    background-color: white;
+}
+
+.footer-content nav {
+    display: flex;
+    flex-direction: column;
 }
 
 .top-row {
-    background-image: linear-gradient(180deg, rgb(3, 131, 24));
+    background-image: linear-gradient(180deg, #1E492D);
     border-bottom: 1px solid #d6d5d5;
     height: 4.5rem;
     display: flex;
@@ -26,10 +119,6 @@ main {
         text-decoration: none;
     }
 
-.navbar-brand {
-    font-size: 1.1rem;
-}
-
 .top-nav {
     display: flex;
     align-items: center;
@@ -37,6 +126,7 @@ main {
 }
 
 .top-nav ::deep .nav-link {
+    font-family: 'TT Hoves', sans-serif;
     color: #020202;
     border-radius: 4px;
     display: flex;
@@ -76,6 +166,20 @@ main {
     }
 
 @media (max-width: 640.98px) {
+    .footer-menu {
+        padding: 3.5rem 1.5rem 1rem;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem 1rem;
+    }
+
+    .footer-logo {
+        width: 85px;
+        right: 1.5rem;
+    }
+
     .top-row {
         height: auto;
         min-height: 3.5rem;
