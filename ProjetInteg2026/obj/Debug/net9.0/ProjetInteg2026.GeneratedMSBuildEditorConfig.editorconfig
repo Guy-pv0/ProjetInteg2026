@@ -1,11 +1,19 @@
 is_global = true
 build_property.TargetFramework = net9.0
+build_property.TargetFramework = net9.0
+build_property.TargetPlatformMinVersion = 
 build_property.TargetPlatformMinVersion = 
 build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
 build_property.ProjectTypeGuids = 
 build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
 build_property.PlatformNeutralAssembly = 
 build_property.EnforceExtendedAnalyzerRules = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = ProjetInteg2026
 build_property.RootNamespace = ProjetInteg2026
@@ -56,10 +64,6 @@ build_metadata.AdditionalFiles.CssScope = b-c01pnllikv
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-r8gsdi94jv
 
-[C:/Users/2287165/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Connexion.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb25uZXhpb24ucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = b-lesxziygd6
-
 [C:/Users/2287165/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Detail.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEZXRhaWwucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-dumdnzd875
@@ -67,3 +71,7 @@ build_metadata.AdditionalFiles.CssScope = b-dumdnzd875
 [C:/Users/2287165/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/Inscription.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xJbnNjcmlwdGlvbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-dkkvv9zjyl
+
+[C:/Users/2287165/Documents/ProjetInteg2026/ProjetInteg2026/Components/Pages/ListeParticipant.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMaXN0ZVBhcnRpY2lwYW50LnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-up269sz7pv
