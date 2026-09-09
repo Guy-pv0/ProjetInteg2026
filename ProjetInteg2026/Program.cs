@@ -1,6 +1,5 @@
 //  using MySqlConnector;
 using ProjetInteg2026.Components;
-using ProjetInteg2026.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

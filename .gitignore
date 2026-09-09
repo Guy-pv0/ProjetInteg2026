@@ -6,6 +6,11 @@
 bin/
 obj/
 
+# Compiled files
+*.dll
+*.exe
+*.pdb
+
 # Visual Studio
 .vs/
 *.user

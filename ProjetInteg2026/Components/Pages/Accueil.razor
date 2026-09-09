@@ -2,45 +2,43 @@
 
 <PageTitle>Accueil</PageTitle>
 
-<div>
-        <img src="images/vtr_noir.png" alt="TroisRivieres" class="overlay-logo"/>
-    </div>
-
 <section class="background-section" style="padding-left: 20px;">
     <div style="padding-left: 20px;" class="section-content">
-        <h5 class="font-ville" style="font-size: 1.7rem;">Activités et loisirs</h5>
-        <h2 class="font-ville" style="font-size: 2rem; font-weight: bold;">Calendrier des activités</h2>
+        <h5 class="titre" style="font-size: 3.7rem;">Activités et loisirs</h5>
+        <h2 class="titre" style="font-size: 4rem; font-weight: bold;">Calendrier des activités</h2>
     </div>
 </section>
 
 <br>
-<br>
 
-<h3>Liste des activités à venir :</h3>
+<h3 class="titre">Liste des activités à venir :</h3>
 
 <div class="card-deck" style="display: flex; gap: 20px;">
-    <card class="card">
+    <a href="/Detail/1" class="card activity-card text-decoration-none">
         <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
             <img src="images/brule.jpg" alt="Activité 1" class="card-img-top" width="200" height="200" />
-            <h5 class="card-title" style="padding-top: 20px;">Activité 1</h5>
+            <h4 class="card-title titre" style="padding-top: 20px;">Activité 1</h4>
+            <h5 class="card-title sous-titre">22 septembre 2026</h5>
             <p class="card-text">Nombre de places restantes</p>
-            <a href="/Detail/1" class="btn btn-primary">Voir les détails</a>
+            <h5 class="card-text nb-restant-places-good">10/30</h5>
         </div>
-    </card>
-    <card class="card">
+    </a>
+    <a href="/Detail/2" class="card activity-card text-decoration-none">
         <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
             <img src="images/parc.jpg" alt="Activité 2" class="card-img-top" width="200" height="200" />
-            <h5 class="card-title" style="padding-top: 20px;">Activité 2</h5>
+            <h4 class="card-title titre" style="padding-top: 20px;">Activité 2</h4>
+            <h5 class="card-title sous-titre">26 septembre 2026</h5>
             <p class="card-text">Nombre de places restantes</p>
-            <a href="/Detail/2" class="btn btn-primary">Voir les détails</a>
+            <h5 class="card-text nb-restant-places-good">15/30</h5>
         </div>
-    </card>
-    <card class="card">
+    </a>
+    <a href="/Detail/3" class="card activity-card text-decoration-none">
         <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
             <img src="images/Labo3R.jpg" alt="Activité 3" class="card-img-top" width="200" height="200" />
-            <h5 class="card-title" style="padding-top: 20px;">Activité 3</h5>
+            <h4 class="card-title titre" style="padding-top: 20px;">Activité 3</h4>
+            <h5 class="card-title sous-titre">3 octobre 2026</h5>
             <p class="card-text">Nombre de places restantes</p>
-            <a href="/Detail/3" class="btn btn-primary">Voir les détails</a>
+            <h5 class="card-text nb-restant-places-bad">20/20</h5>
         </div>
-    </card>
+    </a>
 </div>

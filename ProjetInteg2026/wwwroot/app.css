@@ -2,6 +2,16 @@ a, .btn-link {
     color: #006bb7;
 }
 
+.activity-card {
+    color: inherit;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.activity-card:hover {
+    color: #fff;
+    background-color: #68B545;
+}
+
 .btn-primary {
     color: #fff;
     background-color: #1b6ec2;
@@ -55,11 +65,6 @@ h1:focus {
     text-align: start;
 }
 
-.font-ville {
-    font-family: open-sans, sans-serif;
-    font-size: 1.2rem;
-}
-
 .background-section {
     background-image: url('/images/community.jpg');
     background-size: cover;
@@ -80,11 +85,63 @@ h1:focus {
 
 .overlay-logo {
     position: absolute;
-    top: 10px;
+    top: 20px;
     left: 50px;
-    width: 120px;
+    width: 100px;
     height: auto;
     z-index: 1000;
     background-color: white;
-    padding: 5px;
+    padding: 6px;
+}
+
+@font-face {
+    font-family: 'Alumni Sans';
+    src: url('/fonts/Alumni_Sans/AlumniSans-VariableFont_wght.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 100 900;
+}
+
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT-Hoves-Pro-Trial-Regular.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 400;
+}
+
+.titre {
+    font-family: 'Alumni Sans';
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.sous-titre {
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: bold;
+    background-color: #68B545;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    color: white;
+}
+
+.texte-courrant{
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 400;
+}
+
+.nb-restant-places-good {
+    background-color: #68B545;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    color: white;
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 400;
+}
+
+.nb-restant-places-bad {
+    background-color: #b31524;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    color: white;
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 400;
 }
