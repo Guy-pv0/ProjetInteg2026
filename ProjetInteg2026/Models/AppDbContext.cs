@@ -20,11 +20,7 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Citoyen> Citoyens { get; set; }
 
-    public virtual DbSet<Efmigrationshistory> Efmigrationshistories { get; set; }
-
     public virtual DbSet<Inscription> Inscriptions { get; set; }
-
-    public virtual DbSet<Product> Products { get; set; }
 
     public virtual DbSet<Utilisateur> Utilisateurs { get; set; }
 
@@ -82,16 +78,6 @@ public partial class AppDbContext : DbContext
                 .HasColumnName("prenom");
         });
 
-        modelBuilder.Entity<Efmigrationshistory>(entity =>
-        {
-            entity.HasKey(e => e.MigrationId).HasName("PRIMARY");
-
-            entity.ToTable("__efmigrationshistory");
-
-            entity.Property(e => e.MigrationId).HasMaxLength(150);
-            entity.Property(e => e.ProductVersion).HasMaxLength(32);
-        });
-
         modelBuilder.Entity<Inscription>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
@@ -121,13 +107,6 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.IdCitoyen)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("inscription_ibfk_2");
-        });
-
-        modelBuilder.Entity<Product>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PRIMARY");
-
-            entity.ToTable("products");
         });
 
         modelBuilder.Entity<Utilisateur>(entity =>
