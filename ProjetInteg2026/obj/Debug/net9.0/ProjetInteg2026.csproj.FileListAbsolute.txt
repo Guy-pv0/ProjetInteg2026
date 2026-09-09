@@ -236,6 +236,9 @@ C:\Users\2241964\Desktop\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compre
 C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Pages\Connexion.razor.rz.scp.css
 C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Pages\Detail.razor.rz.scp.css
 C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\scopedcss\Components\Pages\Inscription.razor.rz.scp.css
-C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ej0mma3zei-s26t0cov50.gz
-C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-5v7c5r8ti8.gz
-C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-5v7c5r8ti8.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\ej0mma3zei-zmap8d45b1.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\msx9lyfk1k-0e2nbsc5l2.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\eqwq92z38z-bwu2re890m.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\8axt1r1cbk-ypfpiz4p6p.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\u3f19l5hb1-xl010epo8n.gz
+C:\Users\2287165\Documents\ProjetInteg2026\ProjetInteg2026\obj\Debug\net9.0\compressed\c5clgbmpva-xl010epo8n.gz
