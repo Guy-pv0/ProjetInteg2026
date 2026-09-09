@@ -9,10 +9,12 @@ obj/
 # Visual Studio
 .vs/
 *.user
+# Visual Studio
+.vs/
+*.user
 *.suo
 *.userosscache
 *.sln.docstates
-
 # =========================
 # VS Code
 # =========================
@@ -22,7 +24,11 @@ obj/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 # =========================
 # NuGet
 # =========================
@@ -31,7 +37,10 @@ obj/
 *.snupkg
 packages/
 .nuget/
-
+*.nupkg
+*.snupkg
+packages/
+.nuget/
 # =========================
 # Logs
 # =========================
@@ -79,7 +88,10 @@ appsettings.Local.json
 Thumbs.db
 ehthumbs.db
 Desktop.ini
-
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 # macOS
 .DS_Store
 
@@ -90,6 +102,9 @@ Desktop.ini
 # Temporary files
 # =========================
 
+*.tmp
+*.temp
+*.bak
 *.tmp
 *.temp
 *.bak
