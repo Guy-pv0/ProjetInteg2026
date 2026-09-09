@@ -6,10 +6,103 @@
 
 main[b-c01pnllikv] {
     flex: 1;
+    font-family: open-sans, sans-serif;
+    font-size: 1.2rem;
+}
+
+.titre[b-c01pnllikv] {
+    font-family: 'Alumni Sans';
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.sous-titre[b-c01pnllikv]{
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 400;
+}
+
+.footer-menu[b-c01pnllikv] {
+    position: relative;
+    width: 100%;
+    margin-top: 3rem;
+    padding: 3rem max(2rem, calc((100% - 1100px) / 2)) 1rem;
+    background-color: #1E492D;
+    color: white;
+}
+
+.footer-content[b-c01pnllikv] {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.footer-column[b-c01pnllikv] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+}
+
+.footer-column h2[b-c01pnllikv],
+.footer-column h3[b-c01pnllikv] {
+    margin: 0 0 0.5rem;
+    color: white;
+}
+
+.footer-column h2[b-c01pnllikv] {
+    font-size: 1.4rem;
+}
+
+.footer-column h3[b-c01pnllikv] {
+    font-size: 1rem;
+    text-transform: uppercase;
+}
+
+.footer-brand p[b-c01pnllikv] {
+    max-width: 16rem;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.footer-menu[b-c01pnllikv]  a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+}
+
+.footer-menu[b-c01pnllikv]  a:hover,
+.footer-menu[b-c01pnllikv]  a:focus {
+    color: white;
+    text-decoration: underline;
+}
+
+.footer-bottom[b-c01pnllikv] {
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.85rem;
+}
+
+.footer-logo[b-c01pnllikv] {
+    position: absolute;
+    top: -2.5rem;
+    right: max(2rem, calc((100% - 1100px) / 2));
+    width: 110px;
+    height: auto;
+    padding: 0.45rem;
+    background-color: white;
+}
+
+.footer-content nav[b-c01pnllikv] {
+    display: flex;
+    flex-direction: column;
 }
 
 .top-row[b-c01pnllikv] {
-    background-image: linear-gradient(180deg, rgb(3, 131, 24));
+    background-image: linear-gradient(180deg, #1E492D);
     border-bottom: 1px solid #d6d5d5;
     height: 4.5rem;
     display: flex;
@@ -26,10 +119,6 @@ main[b-c01pnllikv] {
         text-decoration: none;
     }
 
-.navbar-brand[b-c01pnllikv] {
-    font-size: 1.1rem;
-}
-
 .top-nav[b-c01pnllikv] {
     display: flex;
     align-items: center;
@@ -37,6 +126,7 @@ main[b-c01pnllikv] {
 }
 
 .top-nav[b-c01pnllikv]  .nav-link {
+    font-family: 'TT Hoves', sans-serif;
     color: #020202;
     border-radius: 4px;
     display: flex;
@@ -76,6 +166,20 @@ main[b-c01pnllikv] {
     }
 
 @media (max-width: 640.98px) {
+    .footer-menu[b-c01pnllikv] {
+        padding: 3.5rem 1.5rem 1rem;
+    }
+
+    .footer-content[b-c01pnllikv] {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem 1rem;
+    }
+
+    .footer-logo[b-c01pnllikv] {
+        width: 85px;
+        right: 1.5rem;
+    }
+
     .top-row[b-c01pnllikv] {
         height: auto;
         min-height: 3.5rem;
