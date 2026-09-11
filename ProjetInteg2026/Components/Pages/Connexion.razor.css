@@ -1,18 +1,13 @@
-.container{
+.container {
     padding-top: 5cm;
-
 }
 
-form{
-    border-style: solid;
+.form-connexion {
+    border: solid;
     border-radius: 20px;
-    padding-top: 50px;
-    padding-bottom: 50px;
-    padding-right: 150px;
-    padding-left: 150px;
+    padding: 50px 150px;
     background-color: rgb(58, 107, 44);
     color: white;
     text-align: center;
 }
-
 

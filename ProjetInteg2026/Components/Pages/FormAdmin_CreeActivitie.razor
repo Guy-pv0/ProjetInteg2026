@@ -1,0 +1,39 @@
+@page "/Activites_Creee/{id:int}"
+
+ <h1>Crée une nouvelle activité</h1>
+<form action="">
+    <label>Titre de l'activité:</label>
+    <br>
+    <input type="text">
+    <br>
+    <label>Descripition de l'activité:</label>
+    <br>
+    <textarea name="" id=""></textarea>
+    <br>
+    <label>Date et heure de l'activité:</label>
+    <br>
+    <input type="datetime-local">
+    <br>
+    <label>Capacité maximale de l'activité:</label>
+    <br>
+    <input type="number">
+    <br>
+    <label for="statut">Statut de l'activité:</label>
+    <br>
+    <select name="statut">
+        <option value="Ouverte">Ouverte</option>
+        <option value="Complete">Complète</option>
+        <option value="Annulee">Annulée</option>
+        <option value="Passee">Passée</option>
+    </select>
+    <br>
+    <label>Image référence de l'activité:</label>
+    <br>
+    <input type="text">
+    <br>
+</form>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+}
