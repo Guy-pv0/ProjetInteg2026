@@ -13,5 +13,7 @@ public partial class Citoyen
 
     public string? Email { get; set; }
 
+    public string? Telephone { get; set; }
+
     public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }
