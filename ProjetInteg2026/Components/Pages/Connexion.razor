@@ -1,6 +1,9 @@
 ﻿@page "/Connexion"
 @rendermode InteractiveServer
 
+@using ProjetInteg2026.Services
+@inject AuthService AuthService
+@inject NavigationManager Nav
 <PageTitle>Connexion</PageTitle>
 
 
@@ -8,12 +11,12 @@
 
 <div class="container">
 <div class="d-flex justify-content-center align-items-center">
-    <form>
+    <form @onsubmit="HandleSubmit" @onsubmit:preventDefault>
         <h1 class="font-ville" style="font-size:50px;"> Connexion </h1>
         <br>
         <div> 
         <p class="font-ville">Identifiant :</p>
-            <input type="email" class="font-ville" name="username">
+            <input type="email" class="font-ville"  @bind="username">
         </div>
 
        <div id="ControlRegion">
@@ -21,14 +24,20 @@
     <div class=" control-section"> 
         <div class='e-input-group'> 
         
-            <input class='e-input font-ville' type="@TxtType" placeholder='Entrer votre mot de passe'> 
+            <input class='e-input font-ville' type="@TxtType" placeholder='Entrer votre mot de passe' @bind="password"> 
             <!-- <span class=' e-input-eye' @onclick="ShowPassword"></span>  -->
         </div> 
     </div> 
 </div> 
 <br>
         
-        <input type="submit" class="btn btn-success font ville" value="Soumettre">
+        @if (erreur is not null)
+        {
+            <div class="alert alert-danger font-ville">@erreur</div>
+        }
+
+        <input type="submit" class="btn btn-success font-ville" value="Soumettre">
+
         <br>
                 <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="Inscription">
                    Vous n'avez pas de compte? Créé vous en un!
@@ -39,6 +48,10 @@
 @code{ 
     public string TxtType = "password"; 
  
+    private string? username;
+    private string? password;
+    private string? erreur;
+
     public void ShowPassword() 
     { 
         if(this.TxtType== "password") 
@@ -49,6 +62,27 @@
         { 
             this.TxtType = "password"; 
         } 
+    } 
+    
+    
+    private async Task HandleSubmit() // autocomplete suggestion TO VERFY
+    {
+
+        erreur = null;
+
+     if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+    {
+        erreur = "Veuillez remplir les deux champs.";
+        return;
+    }
+
+    var utilisateur = await AuthService.ConnexionAsync(username, password);
+
+    if (utilisateur is not null)
+        Nav.NavigateTo("/");
+    else
+        erreur = "Identifiant ou mot de passe invalide.";
+
     } 
 } 
 <style> 
