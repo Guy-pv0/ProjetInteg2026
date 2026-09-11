@@ -7,6 +7,7 @@ public partial class Activite
 {
     public int Id { get; set; }
 
+        
     public string? Titre { get; set; }
 
     public string? Description { get; set; }

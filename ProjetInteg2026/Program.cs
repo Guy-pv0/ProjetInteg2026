@@ -1,6 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using ProjetInteg2026.Components;
 using ProjetInteg2026.Models;
-using Microsoft.EntityFrameworkCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -15,6 +16,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         ServerVersion.AutoDetect(connectionString)
     )
 );
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("Default"),
+        ServerVersion.Parse("8.0.40-mysql")
+    ));
 
 var app = builder.Build();
 

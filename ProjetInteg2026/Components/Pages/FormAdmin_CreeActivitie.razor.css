@@ -1,4 +1,21 @@
-textarea {
-  resize: none;
+form {
+    width: 90%;
+    max-width: 500px;
+    margin: auto;
 }
 
+.form-input,
+.form-textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-textarea {
+    height: 120px;
+    resize: none;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
