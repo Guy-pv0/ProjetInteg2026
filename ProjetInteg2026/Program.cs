@@ -11,6 +11,7 @@ builder.Services.AddRazorComponents()
 
 var cs = builder.Configuration.GetConnectionString("Default");
 builder.Services.AddDbContextFactory<AppDbContext>(o => o.UseMySql(cs, ServerVersion.AutoDetect(cs)));
+builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();

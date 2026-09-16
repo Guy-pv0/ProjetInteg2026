@@ -1,4 +1,8 @@
 @page "/Admin/{id:int}"
+@inject EtatConnexion Etat
+@inject NavigationManager Navigation
+@using ProjetInteg2026.Services
+
 
 <PageTitle>Admins</PageTitle>
 <div>
@@ -50,7 +54,15 @@
         </div>
     </div>
 </div>
+
 @code {
+
     [Parameter]
     public int id { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (!Etat.isAdmin)
+            Navigation.NavigateTo("/");
+    }
 }

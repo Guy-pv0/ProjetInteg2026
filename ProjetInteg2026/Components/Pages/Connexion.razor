@@ -1,94 +1,107 @@
 ﻿@page "/Connexion"
 @rendermode InteractiveServer
-
+@inject NavigationManager Navigation
 @using ProjetInteg2026.Services
 @inject AuthService AuthService
-@inject NavigationManager Nav
+@inject EtatConnexion Etat
+
 <PageTitle>Connexion</PageTitle>
 
-
-
-
 <div class="container">
-<div class="d-flex justify-content-center align-items-center">
-    <form @onsubmit="HandleSubmit" @onsubmit:preventDefault>
-        <h1 class="font-ville" style="font-size:50px;"> Connexion </h1>
-        <br>
-        <div> 
-        <p class="font-ville">Identifiant :</p>
-            <input type="email" class="font-ville"  @bind="username">
-        </div>
+    <div class="d-flex justify-content-center align-items-center form-connexion">
 
-       <div id="ControlRegion">
-       <p class="font-ville">Mot de passe :</p> 
-    <div class=" control-section"> 
-        <div class='e-input-group'> 
-        
-            <input class='e-input font-ville' type="@TxtType" placeholder='Entrer votre mot de passe' @bind="password"> 
-            <!-- <span class=' e-input-eye' @onclick="ShowPassword"></span>  -->
-        </div> 
-    </div> 
-</div> 
-<br>
-        
-        @if (erreur is not null)
+        <EditForm Model="@connexion" OnValidSubmit="SeConnecter">
+
+            <h1 class="font-ville" style="font-size:50px;">
+                Connexion
+            </h1>
+            <br>
+            <div>
+                <label class="font-ville">Identifiant :</label>
+                <InputText @bind-Value="connexion.Identifiant" type="text" class="form-control font-ville" placeholder="Entrer votre identifiant" />
+            </div>
+            <br>
+            <div>
+                <label class="font-ville">Mot de passe :</label>
+                <div class="d-flex">
+                    <InputText @bind-Value="connexion.MotDePasse" type="@TxtType" class="form-control font-ville" placeholder="Entrer votre mot de passe" />
+                    <button type="button" class="btn btn-secondary ms-2" @onclick="ShowPassword">
+                        @(TxtType == "password" ? "Afficher" : "Cacher")
+                    </button>
+                </div>
+            </div>
+
+            <br>
+
+            <button type="submit" class="btn btn-success font-ville">
+                Soumettre
+            </button>
+
+            <br>
+
+            <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="/Inscription">
+                Vous n'avez pas de compte ? Créez-vous-en un !
+            </NavLink>
+
+        </EditForm>
+
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info mt-3">
+        @message
+    </div>
+}
+
+@code {
+
+    private string TxtType = "password";
+
+    private string message = "";
+
+    private void ShowPassword()
+    {
+        if (TxtType == "password")
         {
-            <div class="alert alert-danger font-ville">@erreur</div>
+            TxtType = "text";
         }
-
-        <input type="submit" class="btn btn-success font-ville" value="Soumettre">
-
-        <br>
-                <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="Inscription">
-                   Vous n'avez pas de compte? Créé vous en un!
-                </NavLink>
-    </form>
-</div>
-</div>
-@code{ 
-    public string TxtType = "password"; 
- 
-    private string? username;
-    private string? password;
-    private string? erreur;
-
-    public void ShowPassword() 
-    { 
-        if(this.TxtType== "password") 
-        { 
-            this.TxtType = "text"; 
-        } 
-        else 
-        { 
-            this.TxtType = "password"; 
-        } 
-    } 
-    
-    
-    private async Task HandleSubmit() // autocomplete suggestion TO VERFY
-    {
-
-        erreur = null;
-
-     if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
-    {
-        erreur = "Veuillez remplir les deux champs.";
-        return;
+        else
+        {
+            TxtType = "password";
+        }
     }
 
-    var utilisateur = await AuthService.ConnexionAsync(username, password);
+    private ConnexionModel connexion = new ConnexionModel();
 
-    if (utilisateur is not null)
-        Nav.NavigateTo("/");
-    else
-        erreur = "Identifiant ou mot de passe invalide.";
+    public class ConnexionModel
+    {
+        public string Identifiant { get; set; } = "";
+        public string MotDePasse { get; set; } = "";
+    }
 
-    } 
-} 
-<style> 
-   .e-input-eye:before { 
-        content:'\e345'; 
-        font-family: e-icons; 
-        font-size: 13px; 
-    } 
-</style> 
+
+    protected override void OnInitialized()
+    {
+        if (Etat.EstConnecte)
+            Navigation.NavigateTo("/");
+    }
+    
+    private async Task SeConnecter()
+    {
+        message = "";
+
+        var user = await AuthService.ConnexionAsync(connexion.Identifiant, connexion.MotDePasse);
+
+        if (user is null)
+        {
+            message = "Identifiant ou mot de passe invalide.";
+        }
+        else
+        {
+            Etat.Connecter(user);
+            Navigation.NavigateTo("/");
+        }
+    }
+}

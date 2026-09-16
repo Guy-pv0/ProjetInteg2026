@@ -11,9 +11,13 @@ public class AuthService
 
     public AuthService(IDbContextFactory<AppDbContext> factory) => _factory = factory;
 
-    public async Task<Utilisateur> CreerAsync(string identifiant, string motDePasse, string role)
+    public async Task<Utilisateur?> CreerAsync(string identifiant, string motDePasse, string role)
     {
         using var db = await _factory.CreateDbContextAsync();
+
+        if (await db.Utilisateurs.AnyAsync(u => u.Identifiant == identifiant))
+         return null;
+
         var user = new Utilisateur { Identifiant = identifiant, Role = role };
         user.MotDePasse = _hasher.HashPassword(user, motDePasse);
         db.Utilisateurs.Add(user);
