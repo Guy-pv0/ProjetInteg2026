@@ -13,7 +13,7 @@
 
 @* REMPLACER LES CONTENUS CI-DESSOUS PAR LES INFORMATIONS RÉELLES QUI SONT DANS LA BD SELON LES IDS *@
 
-<img src="images/brule.jpg" alt="Activité @id" class="img-fluid" width="500" height="500" style="margin-top: 10px; margin-bottom: 15px;"/>
+<img src="@activite?.ImageRef" alt="Activité @id" class="img-fluid" width="500" height="500" style="margin-top: 10px; margin-bottom: 15px;"/>
 
 <h4 class="sous-titre" style="width: 320px; margin-bottom: -5px;">Description de l'activité</h4>
 
@@ -141,7 +141,7 @@
         {
             IdCitoyen = citoyen.Id,
             IdActivite = id,
-            DateInscription = DateTime.Now.ToString("yyyy-MM-dd"),
+            DateInscription = DateTime.Now,
             Statut = "Confirmee"
         };
 
