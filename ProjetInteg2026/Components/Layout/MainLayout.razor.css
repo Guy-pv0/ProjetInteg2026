@@ -32,7 +32,7 @@ main {
 
 .footer-content {
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-columns: 1.5fr 1.5fr;
     gap: 3rem;
     max-width: 1100px;
     margin: 0 auto;
