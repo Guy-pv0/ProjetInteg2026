@@ -1,10 +1,27 @@
+using Microsoft.EntityFrameworkCore;
 using ProjetInteg2026.Components;
+using ProjetInteg2026.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString =
+    builder.Configuration.GetConnectionString("Default");
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySql(
+        connectionString,
+        ServerVersion.AutoDetect(connectionString)
+    )
+);
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("Default"),
+        ServerVersion.Parse("8.0.40-mysql")
+    ));
 
 var app = builder.Build();
 

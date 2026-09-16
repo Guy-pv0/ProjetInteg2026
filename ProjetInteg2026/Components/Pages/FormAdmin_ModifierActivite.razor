@@ -1,0 +1,77 @@
+@page "/Activites_Modifiee/{id:int}"
+@rendermode InteractiveServer
+
+@using ProjetInteg2026.Models
+@using Microsoft.EntityFrameworkCore
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inject AppDbContext db
+
+
+<h1 class="d-flex justify-content-center">Modifié une activité</h1>
+<div class="d-flex justify-content-center align-items-center">
+
+    @if (activite == null)
+{
+    <p>Chargement de l'activité...</p>
+}
+else
+{
+    <EditForm Model="activite" OnValidSubmit="ModifierActivite">
+        
+        <label>Titre de l'activité :</label>
+        <br>
+        <InputText @bind-Value="activite.Titre" class="form-input" />
+        <br>
+        <label>Description :</label>
+        <br>
+        <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
+        <br>
+        <label>Date et heure :</label>
+        <br>
+        <InputText type="datetime-local" @bind-Value="activite.DateHeur" class="form-input" />
+        <br>
+        <label>Capacité maximale :</label>
+        <br>
+        <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
+        <br>
+        <label>Lieu :</label>
+        <br>
+        <InputText @bind-Value="activite.Lieu" class="form-input" />
+        <br>
+        <label>Image :</label>
+        <br>
+        <InputText @bind-Value="activite.ImageRef" class="form-input" />
+
+        <br><br>
+
+        <button type="submit" class="btn btn-success">
+            Modifier
+        </button>
+
+    </EditForm>
+}
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+    private Activite? activite;
+
+protected override async Task OnInitializedAsync()
+{
+    activite = await db.Activites
+        .FirstOrDefaultAsync(a => a.Id == id);
+}
+
+private async Task ModifierActivite()
+{
+    if (activite == null)
+        return;
+
+    await db.SaveChangesAsync();
+
+    await JSRuntime.InvokeVoidAsync("history.back");
+}
+
+}

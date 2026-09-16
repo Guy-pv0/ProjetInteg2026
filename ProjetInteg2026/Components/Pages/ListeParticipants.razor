@@ -1,0 +1,52 @@
+@page "/Participants/{id:int}"
+@rendermode InteractiveServer
+
+
+<PageTitle>Liste des participants</PageTitle>
+
+<div class="mt-5 pt-5">
+
+<h1>Participants de l'activité @id</h1>
+<button class="btn btn-success">Exporter la liste de participants en csv</button>
+    <div class="pt-2">
+        <ul class="list-group">
+            <li class="list-group-item">Jean-Claude Tremblay <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
+            <li class="list-group-item">Marie Antoinette <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
+            <li class="list-group-item">Jean Rivard <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
+            <li class="list-group-item">Lili Morissette <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
+        </ul>
+    </div>
+</div>
+@if (showPopup)
+{
+    <div class="modal-background">
+        <div class="modal-box">
+
+            <h3>Êtes-vous sur?</h3>
+            <button type="button"
+                        class="btn btn-quit btn-danger"
+                        @onclick="ClosePopup">
+                    Supprimer
+                </button>
+
+        </div>
+    </div>
+}
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    private bool showPopup = false;
+
+     private void OpenPopup()
+    {
+        showPopup = true;
+    }
+    private void ClosePopup()
+    {
+        showPopup = false;
+    }
+   
+}
+
+

@@ -1,5 +1,8 @@
 @page "/Detail/{id:int}"
 @rendermode InteractiveServer
+@using ProjetInteg2026.Models
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext dbContext
 @inject IJSRuntime JS
 
 <PageTitle>Détails</PageTitle>
@@ -30,8 +33,9 @@
 <div>
     <p>
         <strong>Adresse :</strong>
-        3500 Rue de Courval, Trois-Rivières
+        @activite?.Lieu
     </p>
+    
 
     <p>
         Trois-Rivières, QC
@@ -46,23 +50,38 @@
 
             <h3>Inscription</h3>
 
-            <EditForm Model="@user" OnValidSubmit="SaveUser">
+            <EditForm Model="@citoyen" OnValidSubmit="SaveUser">
                 <DataAnnotationsValidator />
 
                 <div class="mb-3">
                     <label>Nom</label>
-                    <InputText class="form-control" @bind-Value="user.Name" />
+                    <InputText class="form-control" @bind-Value="citoyen.Nom" />
+                    <ValidationMessage For="@(() => citoyen.Nom)" />
+                </div>
+                <div class="mb-3">
+                    <label>Prénom</label>
+                    <InputText class="form-control" @bind-Value="citoyen.Prenom" />
+                    <ValidationMessage For="@(() => citoyen.Prenom)" />
                 </div>
 
                 <div class="mb-3">
                     <label>Adresse Courriel</label>
-                    <InputText class="form-control" @bind-Value="user.Email" />
+                    <InputText class="form-control" @bind-Value="citoyen.Email" />
+                    <ValidationMessage For="@(() => citoyen.Email)" />
+                    @if (!string.IsNullOrEmpty(emailError))
+                        {
+                            <div class="text-danger">
+                                @emailError
+                            </div>
+                        }
                 </div>
 
                 <div class="mb-3">
-                    <label>Numero de téléphone</label>
-                    <InputText class="form-control" @bind-Value="user.Phonenb" />
+                    <label>Numéro de Telephone</label>
+                    <InputText class="form-control" @bind-Value="citoyen.Telephone" />
+                    <ValidationMessage For="@(() => citoyen.Telephone)" />
                 </div>
+
 
                 <button type="submit" class="btn btn-success">
                     S'inscrire
@@ -83,9 +102,15 @@
 {
     [Parameter]
     public int id { get; set; }
+    private string? emailError;
+
+    private Activite? activite;
+
 
     private bool showPopup = false;
-    private UserModel user  = new();
+
+    private Citoyen citoyen = new Citoyen();
+
     private void OpenPopup()
     {
         showPopup = true;
@@ -94,24 +119,50 @@
     {
         showPopup = false;
     }
-    private void SaveUser()
+    private async Task SaveUser()
     {
+        emailError = null;
+
+        bool emailExiste = await dbContext.Citoyens
+            .AnyAsync(c => c.Email == citoyen.Email);
+
+        if (emailExiste)
+        {
+            emailError = "Cette adresse courriel est déjà utilisée.";
+            return;
+        }
+
+        dbContext.Citoyens.Add(citoyen);
+        await dbContext.SaveChangesAsync();
+
+        ProjetInteg2026.Models.Inscription inscription = new ProjetInteg2026.Models.Inscription
+        {
+            IdCitoyen = citoyen.Id,
+            IdActivite = id,
+            DateInscription = DateTime.Now.ToString("yyyy-MM-dd"),
+            Statut = "Confirmee"
+        };
+
+        dbContext.Inscriptions.Add(inscription);
+        await dbContext.SaveChangesAsync();
+
         showPopup = false;
-        user = new UserModel();
+        citoyen = new Citoyen();
+        
     }
-    public class UserModel
+    protected override async Task OnInitializedAsync()
     {
-        public String Name {get ; set;} = "";
-        public String Email {get ; set;} = "";
-        public String Phonenb {get ; set;} = "";
+        activite = await dbContext.Activites
+            .FirstOrDefaultAsync(a => a.Id == id);
     }
+
+    
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
 {
-    if (firstRender)
+    if (firstRender && activite != null)
     {
-        string adresse =
-            "3500 Rue de Courval, Trois-Rivières, QC G8Z 1T2, Canada";
+        string adresse = $"{activite.Lieu}, Trois-Rivières, QC, Canada";
 
         await JS.InvokeVoidAsync(
             "googleMaps.showAddress",

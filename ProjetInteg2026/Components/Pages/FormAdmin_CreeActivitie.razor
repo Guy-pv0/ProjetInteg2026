@@ -1,0 +1,69 @@
+@page "/Activites_Creee/{id:int}"
+@rendermode InteractiveServer
+
+@using ProjetInteg2026.Models
+@using Microsoft.EntityFrameworkCore
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+
+@inject AppDbContext db
+
+
+<h1 class="d-flex justify-content-center">
+    Créer une nouvelle activité
+</h1>
+
+<div class="d-flex justify-content-center align-items-center">
+
+    <EditForm Model="activite" OnValidSubmit="CreerActivite">
+
+    <label>Titre de l'activité :</label>
+    <InputText @bind-Value="activite.Titre" class="form-input" />
+
+    <label>Description :</label>
+    <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
+
+    <label>Date et heure :</label>
+    <InputText type="datetime-local" @bind-Value="activite.DateHeur" class="form-input" />
+
+    <label>Capacité maximale :</label>
+    <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
+
+    <label>Lieu :</label>
+    <InputText @bind-Value="activite.Lieu" class="form-input" />
+
+    <label>Image :</label>
+    <InputText @bind-Value="activite.ImageRef" class="form-input" />
+    <br><br>
+    <button type="submit" class="btn btn-success">Créer</button>
+
+</EditForm>
+
+</div>
+
+@if (message != null)
+{
+    <p class="text-center">@message</p>
+}
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    private Activite activite = new();
+
+    private string? message;
+
+    private async Task CreerActivite()
+    {
+        db.Activites.Add(activite);
+
+        await db.SaveChangesAsync();
+
+        message = "L'activité a été créée avec succès !";
+
+        activite = new();
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
+}
