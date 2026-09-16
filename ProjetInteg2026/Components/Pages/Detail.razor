@@ -17,30 +17,27 @@
 
 <h4 class="sous-titre" style="width: 320px; margin-bottom: -5px;">Description de l'activité</h4>
 
-<h5 class="texte-courrant" style="padding-top: 20px;">Le but de cette activité est de sensibiliser les citoyens aux enjeux environnementaux.</h5>
+<h5 class="texte-courrant" style="padding-top: 20px;">@activite?.Description</h5>
 
 <h4 class="sous-titre" style="width: 170px;">Lieu et date</h4>
 
-<h5 class="texte-courrant">Cette activité aura lieu le 15 juin 2024 à 14h00 au parc de la ville.</h5>
+<h5 class="texte-courrant">        
+    <strong>Adresse :</strong>
+    @activite?.Lieu
+</h5>
+<h5 class="texte-courrant">        
+    <strong>Date :</strong>
+        @activite?.DateHeur
+</h5>
 
 <h4 class="sous-titre" style="width: 370px;">Nombre de places restantes</h4>
 
-<h5 class="card-text nb-restant-places-good" style="width: 77px; margin: 15px 0px;">10/30</h5>
+<h5 class="card-text nb-restant-places-good" style="width: 77px; margin: 15px 0px;">@(activite?.CapaciteMax - nombreInscriptions)</h5>
 
 <button class="btn btn-primary texte-courrant" @onclick = "OpenPopup"> S'inscrire </button>
 
 
 <div>
-    <p>
-        <strong>Adresse :</strong>
-        @activite?.Lieu
-    </p>
-    
-
-    <p>
-        Trois-Rivières, QC
-    </p>
-
     <div id="map"></div>
 </div>
 @if (showPopup)
@@ -104,6 +101,10 @@
     public int id { get; set; }
     private string? emailError;
 
+    private int nombreInscriptions = 0;
+
+    private bool mapLoaded = false;
+
     private Activite? activite;
 
 
@@ -154,21 +155,31 @@
     {
         activite = await dbContext.Activites
             .FirstOrDefaultAsync(a => a.Id == id);
+
+                nombreInscriptions = await dbContext.Inscriptions
+                .CountAsync(i => i.IdActivite == id);
     }
 
     
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
 {
-    if (firstRender && activite != null)
+    if (!mapLoaded &&
+        activite != null &&
+        !string.IsNullOrWhiteSpace(activite.Lieu))
     {
-        string adresse = $"{activite.Lieu}, Trois-Rivières, QC, Canada";
+        string adresse =
+            $"{activite.Lieu}, Trois-Rivières, QC, Canada";
+
+        Console.WriteLine($"Envoi de l'adresse : {adresse}");
 
         await JS.InvokeVoidAsync(
             "googleMaps.showAddress",
             "map",
             adresse
         );
+
+        mapLoaded = true;
     }
 }
 }
