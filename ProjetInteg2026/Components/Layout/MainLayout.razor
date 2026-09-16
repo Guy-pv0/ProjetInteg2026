@@ -3,12 +3,14 @@
 <div class="page">
     <main>
         <div class="top-row navbar navbar-dark px-4">
-            <div class="navbar-brand titre">Activités Trois-Rivières</div>
+            <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
+                <div class="navbar-brand titre">Activités Trois-Rivières</div>
+            </NavLink>
             <nav class="nav top-nav">
-                <NavLink class="nav-link sous-titre" style="font-size: 1rem;" href="" Match="NavLinkMatch.All">
+                <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
                     <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Accueil
                 </NavLink>
-                <NavLink class="nav-link sous-titre" style="font-size: 1rem;" href="Connexion">
+                <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Connexion">
                     <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Connexion
                 </NavLink>
             </nav>
@@ -21,21 +23,21 @@
         <footer class="footer-menu">
             <div class="footer-content">
                 <div class="footer-column footer-brand">
-                    <h2>Trois-Rivières</h2>
-                    <p>Des activités pour toute la communauté.</p>
+                    <h2 class="titre" style="font-size: 2rem;">Trois-Rivières</h2>
+                    <p class="texte-courrant">Des activités pour toute la communauté.</p>
                 </div>
                 <nav class="footer-column" aria-label="Navigation du pied de page">
-                    <h3>Navigation</h3>
-                    <NavLink href="" Match="NavLinkMatch.All">Accueil</NavLink>
-                    <NavLink href="Connexion">Connexion</NavLink>
+                    <h3 class="titre" style="font-size: 1.5rem;">Navigation</h3>
+                    <NavLink href="" Match="NavLinkMatch.All" class="texte-courrant">Accueil</NavLink>
+                    <NavLink href="Connexion" class="texte-courrant">Connexion</NavLink>
                 </nav>
                 <nav class="footer-column" aria-label="Informations du pied de page">
-                    <h3>Informations</h3>
-                    <a href="mailto:info@troisrivieres.ca">Nous joindre</a>
-                    <a href="/">Vie privée</a>
+                    <h3 class="titre" style="font-size: 1.5rem;">Informations</h3>
+                    <a href="mailto:info@troisrivieres.ca" class="texte-courrant">Nous joindre</a>
+                    <a href="/" class="texte-courrant">Vie privée</a>
                 </nav>
             </div>
-            <div class="footer-bottom">© 2026 Trois-Rivières. Tous droits réservés.</div>
+            <div class="footer-bottom texte-courrant">© 2026 Trois-Rivières. Tous droits réservés.</div>
             <img src="images/vtr_noir.svg" alt="Trois-Rivières" class="footer-logo" />
         </footer>
     </main>
