@@ -9,6 +9,7 @@
 
 @inject AppDbContext db
 
+
 <h1 class="d-flex justify-content-center">
     Créer une nouvelle activité
 </h1>
@@ -16,15 +17,12 @@
 <div class="d-flex justify-content-center align-items-center">
 
     <EditForm Model="activite" OnValidSubmit="CreerActivite">
-        <DataAnnotationsValidator />
+
     <label>Titre de l'activité :</label>
     <InputText @bind-Value="activite.Titre" class="form-input" />
-    <ValidationMessage For="@(() => activite.Titre)" />
 
     <label>Description :</label>
     <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
-    <ValidationMessage For="@(() => activite.Description)" />
-
 
     <label>Date et heure :</label>
     <input type="datetime-local"
@@ -34,15 +32,12 @@
 
     <label>Capacité maximale :</label>
     <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
-    <ValidationMessage For="@(() => activite.CapaciteMax)" />
 
     <label>Lieu :</label>
     <InputText @bind-Value="activite.Lieu" class="form-input" />
-    <ValidationMessage For="@(() => activite.Lieu)" />
 
     <label>Image :</label>
     <InputText @bind-Value="activite.ImageRef" class="form-input" />
-    <ValidationMessage For="@(() => activite.ImageRef)" />
     <br><br>
     <button type="submit" class="btn btn-success">Créer</button>
 
