@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using ProjetInteg2026.Components;
+using Microsoft.EntityFrameworkCore;
+using ProjetInteg2026.Components;
 using ProjetInteg2026.Models;
-
+using ProjetInteg2026.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -23,6 +25,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         ServerVersion.Parse("8.0.40-mysql")
     ));
 
+var cs = builder.Configuration.GetConnectionString("Default");
+builder.Services.AddDbContextFactory<AppDbContext>(o => o.UseMySql(cs, ServerVersion.AutoDetect(cs)));
+builder.Services.AddScoped<EtatConnexion>();
+builder.Services.AddScoped<AuthService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -34,7 +41,6 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 
 app.UseAntiforgery();
 
