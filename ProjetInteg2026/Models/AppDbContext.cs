@@ -42,7 +42,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.CapaciteMax).HasColumnName("capaciteMax");
             entity.Property(e => e.DateHeur)
-                .HasColumnType("text")
+                .HasColumnType("DateTime")
                 .HasColumnName("dateHeur");
             entity.Property(e => e.Description)
                 .HasMaxLength(1028)
