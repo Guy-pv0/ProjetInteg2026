@@ -12,7 +12,7 @@ public partial class Activite
 
     public string? Description { get; set; }
 
-    public string? DateHeur { get; set; }
+    public DateTime? DateHeur { get; set; }
 
     public string? Lieu { get; set; }
 
