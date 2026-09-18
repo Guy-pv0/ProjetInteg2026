@@ -33,11 +33,18 @@
         <a href="/Detail/@activite.Id"
         class="card activity-card text-decoration-none">
 
+<<<<<<< Updated upstream
             <div class="card-body">
 
                 <h4>@activite.Titre</h4>
 
                 <p>Nombre de places restantes</p>
+=======
+            <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
+                <img src="@activite.ImageRef" alt="@activite.Titre" class="card-img-top" width="200" height="200" />
+                <h4 class="card-title titre" style = "padding-top: 20px">@activite.Titre</h4>
+                  <h5 class="card-title sous-titre">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
+>>>>>>> Stashed changes
 
                 <h5>
                     @placesRestantes / @capaciteMax
