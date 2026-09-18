@@ -90,7 +90,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.DateInscription)
-                .HasColumnType("text")
+                .HasColumnType("datetime")
                 .HasColumnName("dateInscription");
             entity.Property(e => e.IdActivite).HasColumnName("id_activite");
             entity.Property(e => e.IdCitoyen).HasColumnName("id_citoyen");

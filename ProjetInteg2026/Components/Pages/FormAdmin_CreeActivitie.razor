@@ -27,10 +27,13 @@
 
 
     <label>Date et heure :</label>
+
     <input type="datetime-local"
        @bind="activite.DateHeur"
-       @bind:format="yyyy-MM-ddTHH:mm"
        class="form-input" />
+
+    <ValidationMessage For="@(() => activite.DateHeur)" />
+
 
     <label>Capacité maximale :</label>
     <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />

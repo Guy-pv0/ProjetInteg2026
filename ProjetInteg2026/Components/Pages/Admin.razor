@@ -15,11 +15,17 @@
         <br> <br>
         <div class="card-deck" style="display: flex; gap: 20px;">
          @foreach(var activite in activites){ 
+
+                int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
+                int capaciteMax = activite.CapaciteMax ?? 0;
+                int placesRestantes = capaciteMax - nombreInscriptions;
+
+
               <card class="card">
                 <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
                     <img src="@activite.ImageRef" alt="Activité" class="card-img-top" width="200" height="200" />
                     <h5 class="card-title" style="padding-top: 20px;">@activite.Titre</h5>
-                    <p class="card-text">@inscriptions.Count(i=> i.IdActivite == activite.Id) / @activite.CapaciteMax</p>
+                    <p class="card-text">@placesRestantes / @capaciteMax</p>
                     <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning">Modifier l'activité</a>
                     <br>
                     <a class="btn btn-danger" @onclick="()=> OpenPopup(activite.Id)">Suprimmer l'activité</a>
@@ -50,13 +56,24 @@
     public int idActivite { get; set; }
     
     private List<Activite> activites = new();
-    private List<ProjetInteg2026.Models.Inscription> inscriptions = new();
+    private Dictionary<int, int> inscriptionsParActivite = new();
+
 
 
     protected override async Task OnInitializedAsync()
     {
         activites = await db.Activites.ToListAsync();
-        //inscriptions = await db.Inscriptions.ToListAsync(); 
+        inscriptionsParActivite = await db.Inscriptions
+            .GroupBy(i => i.IdActivite)
+            .Select(g => new
+            {
+                IdActivite = g.Key,
+                Nombre = g.Count()
+            })
+            .ToDictionaryAsync(
+                x => x.IdActivite,
+                x => x.Nombre
+            ); 
         
     }
      public async Task DeleteActivite(int id)
