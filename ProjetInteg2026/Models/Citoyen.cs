@@ -26,7 +26,5 @@ public partial class Citoyen
     public string? Telephone { get; set; }
 
     public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
-    public string? Telephone { get; set; }
 
-    public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }
