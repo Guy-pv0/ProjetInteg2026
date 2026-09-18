@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using ProjetInteg2026.Components;
-using Microsoft.EntityFrameworkCore;
-using ProjetInteg2026.Components;
 using ProjetInteg2026.Models;
 using ProjetInteg2026.Services;
 
