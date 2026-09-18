@@ -18,14 +18,19 @@
 else
 {
     <EditForm Model="activite" OnValidSubmit="ModifierActivite">
+        <DataAnnotationsValidator />
         
         <label>Titre de l'activité :</label>
         <br>
         <InputText @bind-Value="activite.Titre" class="form-input" />
+    <ValidationMessage For="@(() => activite.Titre)" />
+
         <br>
         <label>Description :</label>
         <br>
         <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
+    <ValidationMessage For="@(() => activite.Description)" />
+
         <br>
         <label>Date et heure :</label>
         <br>
@@ -34,14 +39,19 @@ else
         <label>Capacité maximale :</label>
         <br>
         <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
+    <ValidationMessage For="@(() => activite.CapaciteMax)" />
+
         <br>
         <label>Lieu :</label>
         <br>
         <InputText @bind-Value="activite.Lieu" class="form-input" />
+    <ValidationMessage For="@(() => activite.Lieu)" />
+
         <br>
         <label>Image :</label>
         <br>
         <InputText @bind-Value="activite.ImageRef" class="form-input" />
+    <ValidationMessage For="@(() => activite.ImageRef)" />
 
         <br><br>
 
