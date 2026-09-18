@@ -15,7 +15,7 @@
 </head>
 
 <body>
-    <Routes />
+    <Routes @rendermode="@(new InteractiveServerRenderMode(prerender: false))" />
         <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBClg-zEKqTp6CbcmgZY2J47eK55qpCLKI&libraries=marker&loading=async"></script>
 
         <script src="js/googleMaps.js"></script>

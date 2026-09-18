@@ -1,5 +1,4 @@
-@page "/Admin/{idAdmin:int}"
-@rendermode InteractiveServer
+﻿@page "/Admin/{idAdmin:int}"
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
@@ -67,7 +66,10 @@
     protected override async Task OnInitializedAsync()
     {
         if (!Etat.isAdmin)
+        {
             Navigation.NavigateTo("/");
+            return;
+        }
 
         activites = await db.Activites.ToListAsync();
         inscriptionsParActivite = await db.Inscriptions
@@ -110,4 +112,3 @@
         showPopup = false;
     }
     }
-}

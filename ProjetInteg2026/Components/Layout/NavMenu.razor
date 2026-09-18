@@ -39,7 +39,7 @@
 
     @if (Etat.isAdmin)
     {
-        <NavLink class="nav-link font-ville" href="/Admin">Admin</NavLink>
+        <NavLink class="nav-link font-ville" href="@LienAdmin">Admin</NavLink>
     }
 
     <button class="btn btn-link nav-link font-ville" @onclick="Deconnexion">
@@ -53,12 +53,15 @@ else
 }
 
 @code {
+    // La route Admin exige l'id de l'utilisateur connecte.
+    private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
     protected override void OnInitialized() => Etat.OnChange += StateHasChanged;
     public void Dispose() => Etat.OnChange -= StateHasChanged;
 
-    private void Deconnexion()
+    private async Task Deconnexion()
     {
-        Etat.Deconnecter();
+        await Etat.DeconnecterAsync();
         Navigation.NavigateTo("/");
     }
 }

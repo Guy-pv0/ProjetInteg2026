@@ -77,7 +77,7 @@
             return;
         }
 
-        var user = await AuthService.CreerAsync(inscription.Identifiant, inscription.MotDePasse, "citoyen");
+        var user = await AuthService.CreerAsync(inscription.Identifiant, inscription.MotDePasse);
 
         if (user is null)
         {

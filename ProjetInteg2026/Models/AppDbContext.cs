@@ -122,10 +122,11 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(32)
                 .HasColumnName("identifiant");
             entity.Property(e => e.MotDePasse)
-                .HasMaxLength(2056)
+                .HasMaxLength(255)
                 .HasColumnName("motDePasse");
             entity.Property(e => e.Role)
-                .HasMaxLength(24)
+                .HasColumnType("enum('admin','citoyen')")
+                .HasDefaultValue("admin")
                 .HasColumnName("role");
         });
 

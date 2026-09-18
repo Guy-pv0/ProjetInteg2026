@@ -10,20 +10,20 @@ public class AuthService
     private readonly PasswordHasher<Utilisateur> _hasher = new();
 
     public AuthService(IDbContextFactory<AppDbContext> factory) => _factory = factory;
+public async Task<Utilisateur?> CreerAsync(string identifiant, string motDePasse)
+{
+    using var db = await _factory.CreateDbContextAsync();
 
-    public async Task<Utilisateur?> CreerAsync(string identifiant, string motDePasse, string role)
-    {
-        using var db = await _factory.CreateDbContextAsync();
+    if (await db.Utilisateurs.AnyAsync(u => u.Identifiant == identifiant))
+        return null;
 
-        if (await db.Utilisateurs.AnyAsync(u => u.Identifiant == identifiant))
-         return null;
+    var user = new Utilisateur { Identifiant = identifiant };
 
-        var user = new Utilisateur { Identifiant = identifiant, Role = role };
-        user.MotDePasse = _hasher.HashPassword(user, motDePasse);
-        db.Utilisateurs.Add(user);
-        await db.SaveChangesAsync();
-        return user;
-    }
+    user.MotDePasse = _hasher.HashPassword(user, motDePasse);
+    db.Utilisateurs.Add(user);
+    await db.SaveChangesAsync();
+    return user;
+}
 
     public async Task<Utilisateur?> ConnexionAsync(string identifiant, string motDePasse)
     {
