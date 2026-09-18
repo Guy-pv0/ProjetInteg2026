@@ -10,21 +10,11 @@ var connectionString =
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseMySql(
         connectionString,
         ServerVersion.AutoDetect(connectionString)
-    )
-);
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(
-        builder.Configuration.GetConnectionString("Default"),
-        ServerVersion.Parse("8.0.40-mysql")
     ));
-
-var cs = builder.Configuration.GetConnectionString("Default");
-builder.Services.AddDbContextFactory<AppDbContext>(o => o.UseMySql(cs, ServerVersion.AutoDetect(cs)));
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 

@@ -97,7 +97,7 @@
     }
     protected override void OnInitialized()
     {
-        if (Etat.EstConnecte)
+        if (Etat.isConnected)
             Navigation.NavigateTo("/");
     }
 
