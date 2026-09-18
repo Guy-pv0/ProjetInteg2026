@@ -1,4 +1,9 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@inject EtatConnexion Etat
+@inject NavigationManager Navigation
+@using ProjetInteg2026.Services
+@implements IDisposable
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">ProjetInteg2026</a>
     </div>
@@ -28,3 +33,32 @@
     </nav>
 </div>
 
+@if (Etat.isConnected)
+{
+    <span class="nav-link font-ville">Bonjour @Etat.Utilisateur!.Identifiant</span>
+
+    @if (Etat.isAdmin)
+    {
+        <NavLink class="nav-link font-ville" href="/Admin">Admin</NavLink>
+    }
+
+    <button class="btn btn-link nav-link font-ville" @onclick="Deconnexion">
+        Déconnexion
+    </button>
+}
+else
+{
+    <NavLink class="nav-link font-ville" href="/Connexion">Connexion</NavLink>
+    <NavLink class="nav-link font-ville" href="/Inscription">Inscription</NavLink>
+}
+
+@code {
+    protected override void OnInitialized() => Etat.OnChange += StateHasChanged;
+    public void Dispose() => Etat.OnChange -= StateHasChanged;
+
+    private void Deconnexion()
+    {
+        Etat.Deconnecter();
+        Navigation.NavigateTo("/");
+    }
+}

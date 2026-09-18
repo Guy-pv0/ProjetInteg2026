@@ -1,9 +1,13 @@
 @page "/Admin/{idAdmin:int}"
+@page "/Admin/{id:int}"
 @rendermode InteractiveServer
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Services
 
 @inject AppDbContext db
+@inject EtatConnexion Etat
+@inject NavigationManager Navigation
 
 
 <PageTitle>Admins</PageTitle>
@@ -45,21 +49,25 @@
     </div>
 }
 @code {
+
     [Parameter]
     public int idAdmin { get; set; }
+    public int id { get; set; }
     public int idActivite { get; set; }
-    
+
     private List<Activite> activites = new();
     private List<ProjetInteg2026.Models.Inscription> inscriptions = new();
 
-
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isAdmin)
+            Navigation.NavigateTo("/");
+
         activites = await db.Activites.ToListAsync();
-        //inscriptions = await db.Inscriptions.ToListAsync(); 
-        
+        //inscriptions = await db.Inscriptions.ToListAsync();
     }
-     public async Task DeleteActivite(int id)
+
+    public async Task DeleteActivite(int id)
     {
         Activite? activite = await db.Activites.FindAsync(id);
         if (activite != null)
@@ -69,19 +77,20 @@
             activites.Remove(activite);
 
             ClosePopup();
-
         }
-        
     }
+
     private bool showPopup = false;
 
-     private void OpenPopup(int id)
+    private void OpenPopup(int id)
     {
         showPopup = true;
-        idActivite=id;
+        idActivite = id;
     }
+
     private void ClosePopup()
     {
         showPopup = false;
+    }
     }
 }

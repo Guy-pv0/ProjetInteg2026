@@ -1,26 +1,101 @@
 @page "/Inscription"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@using ProjetInteg2026.Services
+@inject AuthService AuthService
+
+<PageTitle>Inscription</PageTitle>
 
 <div class="d-flex justify-content-center">
     
-    <form>
+<EditForm Model="@inscription" OnValidSubmit="CreerCompte">
+
         <h1 class="titre" style="font-size: 5rem;">Inscription</h1>
-        <div> 
-            <p class="texte-courrant">Identifiant :</p>
-            <input type="text" class="texte-courrant" name="username" placeholder='Courriel ou Nom utilisateur' style="width: 250px">
-        </div>
-            <br>
+
         <div>
-            <p class="texte-courrant">Mot de passe :</p> 
-            <input class='texte-courrant' type="password" placeholder='Entrer votre mot de passe' style="width: 250px"> 
+            <label class="texte-courrant">Identifiant :</label>
+            <InputText @bind-Value="inscription.Identifiant" type="text" class="form-control texte-courrant" placeholder="Courriel ou Nom utilisateur" />
         </div>
         <br>
         <div>
-            <p class="texte-courrant">Répéter votre mot de passe :</p> 
-            <input class='texte-courrant' type="password" placeholder='Entrer votre mot de passe' style="width: 250px"> 
+            <label class="texte-courrant">Mot de passe :</label>
+            <InputText @bind-Value="inscription.MotDePasse" type="password" class="form-control texte-courrant" placeholder="Entrer votre mot de passe" />
         </div>
-        <br>   
-        <input type="submit" class="btn btn-success texte-courrant" value="Créer le compte">
+        <br>
+        <div>
+            <label class="texte-courrant">Répéter votre mot de passe :</label>
+            <InputText @bind-Value="inscription.Confirmation" type="password" class="form-control texte-courrant" placeholder="Entrer votre mot de passe" />
+        </div>
+        <br>
 
-    </form>
+        <button type="submit" class="btn btn-success texte-courrant">Créer le compte</button>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <p class="text-danger">@message</p>
+        }
+    </EditForm>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="alert alert-danger">
+                @message
+            </div>
+        }
+
+        <button type="submit" class="btn btn-success font-ville">
+            Créer le compte
+        </button>
+
+        <br>
+
+        <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="/Connexion">
+            Vous avez déjà un compte ? Connectez-vous !
+        </NavLink>
+
+    </EditForm>
 </div>
+
+@code {
+
+    private string message = "";
+
+    private InscriptionModel inscription = new InscriptionModel();
+
+    private async Task CreerCompte()
+    {
+        message = "";
+
+        if (string.IsNullOrWhiteSpace(inscription.Identifiant) || string.IsNullOrWhiteSpace(inscription.MotDePasse))
+        {
+            message = "Remplissez tous les champs.";
+            return;
+        }
+
+        if (inscription.MotDePasse != inscription.Confirmation)
+        {
+            message = "Les mots de passe ne correspondent pas.";
+            return;
+        }
+
+        var user = await AuthService.CreerAsync(inscription.Identifiant, inscription.MotDePasse, "citoyen");
+
+        if (user is null)
+        {
+            message = "Cet identifiant est déjà utilisé.";
+        }
+        else
+        {
+            Navigation.NavigateTo("/Connexion");
+        }
+    }
+
+    public class InscriptionModel
+    {
+        public string Identifiant { get; set; } = "";
+        public string MotDePasse { get; set; } = "";
+        public string Confirmation { get; set; } = "";
+    }
+}
+
 
