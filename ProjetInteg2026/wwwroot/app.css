@@ -1,3 +1,8 @@
+html,
+body {
+    background-color: #e0e0e0;
+}
+
 a, .btn-link {
     color: #006bb7;
 }
@@ -129,10 +134,9 @@ h1:focus {
 }
 
 .nb-restant-places-good {
-    background-color: #68B545;
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
-    color: white;
+    color: black;
     font-family: 'TT Hoves', sans-serif;
     font-weight: 400;
 }
