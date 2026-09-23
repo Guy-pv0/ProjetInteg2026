@@ -9,36 +9,36 @@
 
 
 <PageTitle>Admins</PageTitle>
-<div>
-    <h1>Page Admin</h1>
-    <div>
-        <h1>Liste des activités</h1>
+
+<div class="admin-page">
+
+    <h1 class="titre">Page Admin</h1>
+
+    <div class="admin-header">
+        <h2 class="titre">Liste des activités</h2>
         <a href="Activites_Creee/@idAdmin" class="btn btn-primary">+ Crée une activités</a>
-        <br> <br>
-        <div class="card-deck" style="display: flex; gap: 20px;">
-         @foreach(var activite in activites){ 
+    </div>
 
-                int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
-                int capaciteMax = activite.CapaciteMax ?? 0;
-                int placesRestantes = capaciteMax - nombreInscriptions;
+    <div class="admin-grid">
+        @foreach (var activite in activites)
+        {
+            int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
+            int capaciteMax = activite.CapaciteMax ?? 0;
+            int placesRestantes = capaciteMax - nombreInscriptions;
 
-
-              <card class="card">
-                <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-                    <img src="@activite.ImageRef" alt="Activité" class="card-img-top" width="200" height="200" />
-                    <h5 class="card-title" style="padding-top: 20px;">@activite.Titre</h5>
+            <div class="card admin-card">
+                <img src="@activite.ImageRef" alt="Activité" class="card-img-top admin-card-img" />
+                <div class="card-body admin-card-body">
+                    <h5 class="card-title admin-card-title">@activite.Titre</h5>
                     <p class="card-text">@placesRestantes / @capaciteMax</p>
-                    <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning">Modifier l'activité</a>
-                    <br>
-                    <a class="btn btn-danger" @onclick="()=> OpenPopup(activite.Id)">Suprimmer l'activité</a>
-                    <br>
-                    <a href="Participants/@activite.Id" class="btn btn-primary">Voir la liste des participants</a>
-                    <br>
+                    <div class="admin-card-actions">
+                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning">Modifier l'activité</a>
+                        <button type="button" class="btn btn-danger" @onclick="() => OpenPopup(activite.Id)">Suprimmer l'activité</button>
+                        <a href="Participants/@activite.Id" class="btn btn-primary">Voir la liste des participants</a>
+                    </div>
                 </div>
-            </card>
-                }
-           
-        </div>
+            </div>
+        }
     </div>
 </div>
 @if (showPopup)
@@ -47,8 +47,10 @@
         <div class="modal-box">
 
             <h3>Êtes-vous sur de vouloir supprimer l'activité??</h3>
-            <button type="button" class="btn btn-quit btn-danger" @onclick="ClosePopup">Non</button>
-            <button type="button" class="btn btn-quit btn-danger" @onclick="()=> DeleteActivite(idActivite)">Oui</button>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
+                <button type="button" class="btn btn-danger" @onclick="()=> DeleteActivite(idActivite)">Oui</button>
+            </div>
         </div>
     </div>
 }

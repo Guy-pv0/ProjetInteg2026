@@ -1,3 +1,70 @@
+﻿.admin-page {
+    width: 100%;
+    max-width: 100%;
+}
+
+.admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.admin-header h2 {
+    margin: 0;
+}
+
+/* Les cartes se placent sur autant de colonnes que la largeur le permet,
+   puis descendent a la ligne : plus de defilement horizontal avec 100 activites. */
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.admin-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.admin-card-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.admin-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 1 1 auto;
+}
+
+.admin-card-title {
+    padding-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* margin-top: auto colle les boutons en bas pour que les cartes
+   d'une meme rangee restent alignees malgre des titres de longueurs differentes. */
+.admin-card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: auto;
+}
+
+.admin-card-actions .btn {
+    width: 100%;
+}
+
 .modal-background {
     position: fixed;
     top: 0;
@@ -15,6 +82,8 @@
     justify-content: center;
     align-items: center;
 
+    padding: 1rem;
+
     z-index: 1000;
 
 }
@@ -27,12 +96,30 @@
     border-radius: 10px;
 
     width: 450px;
-    max-width: 90%;
+    max-width: 100%;
 
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
 
 }
-.btn-quit 
-{
- float: right;
+
+.modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 575px) {
+    .admin-header {
+        align-items: stretch;
+    }
+
+    .admin-header .btn {
+        width: 100%;
+    }
+
+    .admin-card-img {
+        height: 200px;
+    }
 }
