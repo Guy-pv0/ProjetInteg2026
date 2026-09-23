@@ -6,33 +6,40 @@
 
 <PageTitle>Détails</PageTitle>
 
-<h1 class="titre" style="font-size: 4rem; margin-bottom: 20px;">Détails de l'activité @id</h1>
+<div class="detail-layout">
+    <div class="detail-content">
+        <h1 class="titre" style="font-size: 10rem; margin-bottom: 20px;">@activite?.Titre</h1>
 
-<h4 class="card-title sous-titre" style="width: 270px; margin: 10px 0px; color: #ffffff;">@activite?.DateHeur?.ToString("dd MMMM yyyy")</h4>
+<h2 class="card-title sous-titre" style="width: 300px; margin: 10px 0px; color: #ffffff;">@activite?.DateHeur?.ToString("dd MMMM yyyy")</h2>
 
 
-<img src="@activite?.ImageRef" alt="Activité @id" class="img-fluid" width="500" height="500" style="margin-top: 10px; margin-bottom: 15px;"/>
 
-<h4 class="sous-titre" style="width: 320px; margin-bottom: -5px;">Description de l'activité</h4>
+        <h4 class="texte-courrant" style="width: 900px; padding-top: 20px; padding-bottom: 20px;">@activite?.Description</h4>
 
-<h5 class="texte-courrant" style="padding-top: 20px;">@activite?.Description</h5>
 
-<h4 class="sous-titre" style="width: 170px;">Lieu et date</h4>
+        <h2 class="sous-titre" style="width: 415px;">Nombre de places restantes</h2>
 
-<h5 class="texte-courrant">        
-    <strong>Adresse :</strong>
-    @activite?.Lieu
-</h5>
-<h5 class="texte-courrant">        
-    <strong>Date :</strong>
-        @activite?.DateHeur
-</h5>
+        <h1 class="card-text nb-restant-places-good titre" style="width: 50px; margin: 15px 0px; background-color: #1E492D; color: white;">@(activite?.CapaciteMax - nombreInscriptions)</h1>
 
-<h4 class="sous-titre" style="width: 370px;">Nombre de places restantes</h4>
+        <button class="btn btn-primary texte-courrant" @onclick="OpenPopup" style="width: 130px; height: 65px;"> S'inscrire </button>
+    </div>
 
-<h5 class="card-text nb-restant-places-good" style="width: 77px; margin: 15px 0px;">@(activite?.CapaciteMax - nombreInscriptions)</h5>
+    <div class="detail-image">
+        <img src="@activite?.ImageRef" alt="Activité @id" class="img-fluid" />
 
-<button class="btn btn-primary texte-courrant" @onclick="OpenPopup" disabled="@(((activite?.CapaciteMax ?? 0) - nombreInscriptions) <= 0)"> S'inscrire </button>
+        <div class="location-box">
+            <h4 class="sous-titre location-title">Lieu et date</h4>
+            <div class="location-item">
+                <strong class="texte-courrant">Lieu</strong>
+                <span class="texte-courrant location-value">@activite?.Lieu</span>
+            </div>
+            <div class="location-item">
+                <strong class="texte-courrant">Date</strong>
+                <span class="texte-courrant location-value">@activite?.DateHeur?.ToString("dd MMMM yyyy")</span>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 <div>
@@ -110,9 +117,8 @@
     private bool showPopup = false;
 
     private Citoyen citoyen = new Citoyen();
-
-    private string BtnType = "submit";
-
+    private string currentTime = DateTime.Now.ToString("HH:mm");
+    
 
     private void OpenPopup()
     {
