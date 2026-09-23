@@ -2,12 +2,15 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
+    background-color: #e4dede;
 }
 
 main {
     flex: 1;
     font-family: open-sans, sans-serif;
     font-size: 1.2rem;
+    background-color: #e4dede;
 }
 
 .titre {
