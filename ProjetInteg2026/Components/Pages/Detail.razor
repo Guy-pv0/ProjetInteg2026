@@ -32,7 +32,8 @@
 
 <h5 class="card-text nb-restant-places-good" style="width: 77px; margin: 15px 0px;">@(activite?.CapaciteMax - nombreInscriptions)</h5>
 
-<button class="btn btn-primary texte-courrant" @onclick="OpenPopup" disabled="@(((activite?.CapaciteMax ?? 0) - nombreInscriptions) <= 0)"> S'inscrire </button>
+<button class="btn btn-primary texte-courrant" @onclick="OpenPopup" disabled="@(((activite?.CapaciteMax ?? 0) - nombreInscriptions) <= 0 ||(activite?.DateHeur > DateTime.Parse(currentTime)
+                && activite?.DateHeur <= DateTime.Parse(currentTime).AddHours(24)))"> S'inscrire </button>
 
 
 <div>
@@ -110,9 +111,8 @@
     private bool showPopup = false;
 
     private Citoyen citoyen = new Citoyen();
-
-    private string BtnType = "submit";
-
+    private string currentTime = DateTime.Now.ToString("HH:mm");
+    
 
     private void OpenPopup()
     {
