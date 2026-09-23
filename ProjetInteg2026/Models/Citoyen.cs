@@ -21,9 +21,10 @@ public partial class Citoyen
     [EmailAddress(ErrorMessage = "L'adresse courriel n'est pas valide.")]
     public string? Email { get; set; }
 
-[Required(ErrorMessage = "Le numéro de téléphone est obligatoire.")]
+    [Required(ErrorMessage = "Le numéro de téléphone est obligatoire.")]
     [Phone(ErrorMessage = "Le numéro de téléphone n'est pas valide.")]
     public string? Telephone { get; set; }
 
     public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
+
 }

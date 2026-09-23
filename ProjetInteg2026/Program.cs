@@ -1,7 +1,8 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using ProjetInteg2026.Components;
 using ProjetInteg2026.Models;
-
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using ProjetInteg2026.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -10,18 +11,14 @@ var connectionString =
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseMySql(
         connectionString,
         ServerVersion.AutoDetect(connectionString)
-    )
-);
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(
-        builder.Configuration.GetConnectionString("Default"),
-        ServerVersion.Parse("8.0.40-mysql")
     ));
+builder.Services.AddScoped<ProtectedSessionStorage>();
+builder.Services.AddScoped<EtatConnexion>();
+builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 
@@ -34,7 +31,6 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 
 app.UseAntiforgery();
 

@@ -1,9 +1,11 @@
-@page "/Admin/{id:int}"
-@rendermode InteractiveServer
+﻿@page "/Admin/{idAdmin:int}"
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Services
 
 @inject AppDbContext db
+@inject EtatConnexion Etat
+@inject NavigationManager Navigation
 
 
 <PageTitle>Admins</PageTitle>
@@ -11,69 +13,102 @@
     <h1>Page Admin</h1>
     <div>
         <h1>Liste des activités</h1>
-        
-
-
-        <a href="Activites_Creee/@id" class="btn btn-primary">+ Crée une activités</a>
+        <a href="Activites_Creee/@idAdmin" class="btn btn-primary">+ Crée une activités</a>
         <br> <br>
         <div class="card-deck" style="display: flex; gap: 20px;">
          @foreach(var activite in activites){ 
+
+                int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
+                int capaciteMax = activite.CapaciteMax ?? 0;
+                int placesRestantes = capaciteMax - nombreInscriptions;
+
+
               <card class="card">
                 <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-                    <img src="@activite.ImageRef" alt="Activité 1" class="card-img-top" width="200" height="200" />
+                    <img src="@activite.ImageRef" alt="Activité" class="card-img-top" width="200" height="200" />
                     <h5 class="card-title" style="padding-top: 20px;">@activite.Titre</h5>
-                    <p class="card-text">@inscriptions.Count(i=> i.IdActivite == activite.Id) / @activite.CapaciteMax</p>
-                    <a href="/Activites_Modifiee/1" class="btn btn-warning">Modifier l'activité</a>
+                    <p class="card-text">@placesRestantes / @capaciteMax</p>
+                    <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning">Modifier l'activité</a>
                     <br>
-                    <a href="#" class="btn btn-danger">Suprimmer l'activité</a>
+                    <a class="btn btn-danger" @onclick="()=> OpenPopup(activite.Id)">Suprimmer l'activité</a>
                     <br>
-                    <a href="Participants/1" class="btn btn-primary">Voir la liste des participants</a>
+                    <a href="Participants/@activite.Id" class="btn btn-primary">Voir la liste des participants</a>
                     <br>
                 </div>
             </card>
                 }
-            <card class="card">
-                <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-                    <img src="images/parc.jpg" alt="Activité 2" class="card-img-top" width="200" height="200" />
-                    <h5 class="card-title" style="padding-top: 20px;">Activité 2</h5>
-                    <p class="card-text">Nombre de places restantes</p>
-                    <a href="/Activites_Modifiee/2" class="btn btn-warning">Modifier l'activité</a>
-                    <br>
-                    <a href="#" class="btn btn-danger">Suprimmer l'activité</a>
-                    <br>
-                    <a href="Participants/2" class="btn btn-primary">Voir la liste des participants</a>
-                    <br>
-                </div>
-            </card>
-            <card class="card">
-                <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-                    <img src="images/Labo3R.jpg" alt="Activité 3" class="card-img-top" width="200" height="200" />
-                    <h5 class="card-title" style="padding-top: 20px;">Activité 3</h5>
-                    <p class="card-text">Nombre de places restantes</p>
-                     <a href="/Activites_Modifiee/3" class="btn btn-warning">Modifier l'activité</a>
-                    <br>
-                    <a href="#" class="btn btn-danger">Suprimmer l'activité</a>
-                    <br>
-                    <a href="Participants/3" class="btn btn-primary">Voir la liste des participants</a>
-                    <br>
-                </div>
-            </card>
+           
         </div>
     </div>
 </div>
-@code {
-    [Parameter]
-    public int id { get; set; }
+@if (showPopup)
+{
+    <div class="modal-background">
+        <div class="modal-box">
 
-    
+            <h3>Êtes-vous sur de vouloir supprimer l'activité??</h3>
+            <button type="button" class="btn btn-quit btn-danger" @onclick="ClosePopup">Non</button>
+            <button type="button" class="btn btn-quit btn-danger" @onclick="()=> DeleteActivite(idActivite)">Oui</button>
+        </div>
+    </div>
+}
+@code {
+
+    [Parameter]
+    public int idAdmin { get; set; }
+    public int id { get; set; }
+    public int idActivite { get; set; }
+
     private List<Activite> activites = new();
-    private List<ProjetInteg2026.Models.Inscription> inscriptions = new();
+    private Dictionary<int, int> inscriptionsParActivite = new();
 
 
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
         activites = await db.Activites.ToListAsync();
-        //inscriptions = await db.Inscriptions.ToListAsync();
+        inscriptionsParActivite = await db.Inscriptions
+            .GroupBy(i => i.IdActivite)
+            .Select(g => new
+            {
+                IdActivite = g.Key,
+                Nombre = g.Count()
+            })
+            .ToDictionaryAsync(
+                x => x.IdActivite,
+                x => x.Nombre
+            ); 
         
     }
-}
+
+    public async Task DeleteActivite(int id)
+    {
+        Activite? activite = await db.Activites.FindAsync(id);
+        if (activite != null)
+        {
+            db.Activites.Remove(activite);
+            await db.SaveChangesAsync();
+            activites.Remove(activite);
+
+            ClosePopup();
+        }
+    }
+
+    private bool showPopup = false;
+
+    private void OpenPopup(int id)
+    {
+        showPopup = true;
+        idActivite = id;
+    }
+
+    private void ClosePopup()
+    {
+        showPopup = false;
+    }
+    }

@@ -11,7 +11,7 @@ public partial class Inscription
 
     public int IdCitoyen { get; set; }
 
-    public string? DateInscription { get; set; }
+    public DateTime? DateInscription { get; set; }
 
     public string Statut { get; set; } = null!;
 

@@ -1,5 +1,4 @@
-@page "/Activites_Creee/{id:int}"
-@rendermode InteractiveServer
+﻿@page "/Activites_Creee/{id:int}"
 
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
@@ -25,7 +24,13 @@
     <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
 
     <label>Date et heure :</label>
-    <InputText type="datetime-local" @bind-Value="activite.DateHeur" class="form-input" />
+
+    <input type="datetime-local"
+       @bind="activite.DateHeur"
+       class="form-input" />
+
+    <ValidationMessage For="@(() => activite.DateHeur)" />
+
 
     <label>Capacité maximale :</label>
     <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />

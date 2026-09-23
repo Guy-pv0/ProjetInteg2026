@@ -1,44 +1,61 @@
 ﻿@page "/"
+@using ProjetInteg2026.Models
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext dbContext
 
 <PageTitle>Accueil</PageTitle>
 
 <section class="background-section" style="padding-left: 20px;">
-    <div style="padding-left: 20px;" class="section-content">
+    <div class="section-content" style="padding-left: 20px;">
         <h5 class="titre" style="font-size: 3.7rem;">Activités et loisirs</h5>
         <h2 class="titre" style="font-size: 4rem; font-weight: bold;">Calendrier des activités</h2>
     </div>
 </section>
 
-<br>
+<br />
 
 <h3 class="titre">Liste des activités à venir :</h3>
 
-<div class="card-deck" style="display: flex; gap: 20px;">
-    <a href="/Detail/1" class="card activity-card text-decoration-none">
+<div class="card-deck" style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+    @foreach (var activite in activites)
+    {
+        int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
+        int capaciteMax = activite.CapaciteMax ?? 0;
+        int placesRestantes = capaciteMax - nombreInscriptions;
+
+        <a href="/Detail/@activite.Id"
+        class="card activity-card text-decoration-none">
+
         <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-            <img src="images/brule.jpg" alt="Activité 1" class="card-img-top" width="200" height="200" />
-            <h4 class="card-title titre" style="padding-top: 20px;">Activité 1</h4>
-            <h5 class="card-title sous-titre">22 septembre 2026</h5>
-            <p class="card-text">Nombre de places restantes</p>
-            <h5 class="card-text nb-restant-places-good">10/30</h5>
+
+            <img src="@activite?.ImageRef" alt="Activité 1" class="card-img-top" width="200" height="200" />
+
+                <h4 class="card-title titre" style = "padding-top: 20px">@activite.Titre</h4>
+                  <h5 class="card-title sous-titre">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
+
+                <p class= "card-text">Nombre de places restantes</p>
+
+                <h5 class="card-title sous-titre" >
+                    @placesRestantes / @capaciteMax
+                </h5>
         </div>
-    </a>
-    <a href="/Detail/2" class="card activity-card text-decoration-none">
-        <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-            <img src="images/parc.jpg" alt="Activité 2" class="card-img-top" width="200" height="200" />
-            <h4 class="card-title titre" style="padding-top: 20px;">Activité 2</h4>
-            <h5 class="card-title sous-titre">26 septembre 2026</h5>
-            <p class="card-text">Nombre de places restantes</p>
-            <h5 class="card-text nb-restant-places-good">15/30</h5>
-        </div>
-    </a>
-    <a href="/Detail/3" class="card activity-card text-decoration-none">
-        <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-            <img src="images/Labo3R.jpg" alt="Activité 3" class="card-img-top" width="200" height="200" />
-            <h4 class="card-title titre" style="padding-top: 20px;">Activité 3</h4>
-            <h5 class="card-title sous-titre">3 octobre 2026</h5>
-            <p class="card-text">Nombre de places restantes</p>
-            <h5 class="card-text nb-restant-places-bad">20/20</h5>
-        </div>
-    </a>
+        </a>
+    }
+
 </div>
+
+@code {
+    private List<Activite> activites = new();
+    private Dictionary<int, int> inscriptionsParActivite = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        activites = await dbContext.Activites.ToListAsync();
+
+        inscriptionsParActivite = await dbContext.Inscriptions
+            .GroupBy(i => i.IdActivite)
+            .Select(g => new { IdActivite = g.Key, Nombre = g.Count() })
+            .ToDictionaryAsync(x => x.IdActivite, x => x.Nombre);
+    }
+}

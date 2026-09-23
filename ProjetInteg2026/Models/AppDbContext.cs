@@ -42,7 +42,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.CapaciteMax).HasColumnName("capaciteMax");
             entity.Property(e => e.DateHeur)
-                .HasColumnType("text")
+                .HasColumnType("DateTime")
                 .HasColumnName("dateHeur");
             entity.Property(e => e.Description)
                 .HasMaxLength(1028)
@@ -90,7 +90,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.DateInscription)
-                .HasColumnType("text")
+                .HasColumnType("datetime")
                 .HasColumnName("dateInscription");
             entity.Property(e => e.IdActivite).HasColumnName("id_activite");
             entity.Property(e => e.IdCitoyen).HasColumnName("id_citoyen");
@@ -122,10 +122,11 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(32)
                 .HasColumnName("identifiant");
             entity.Property(e => e.MotDePasse)
-                .HasMaxLength(2056)
+                .HasMaxLength(255)
                 .HasColumnName("motDePasse");
             entity.Property(e => e.Role)
-                .HasMaxLength(24)
+                .HasColumnType("enum('admin','citoyen')")
+                .HasDefaultValue("admin")
                 .HasColumnName("role");
         });
 

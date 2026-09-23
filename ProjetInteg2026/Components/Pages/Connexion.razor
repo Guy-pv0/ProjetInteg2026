@@ -1,14 +1,15 @@
 ﻿@page "/Connexion"
-@rendermode InteractiveServer
 @inject NavigationManager Navigation
-
+@using ProjetInteg2026.Services
+@inject AuthService AuthService
+@inject EtatConnexion Etat
 
 <PageTitle>Connexion</PageTitle>
 
 <div class="container" style="margin-top: -120px;">
     <div class="d-flex justify-content-center align-items-center form-connexion">
 
-        <EditForm Model="connexion" OnValidSubmit="SeConnecter">
+        <EditForm Model="@connexion"  FormName="connexion" OnValidSubmit="SeConnecter">
 
             <h1 class="titre" style="font-size:5rem;">
                 Connexion
@@ -58,9 +59,7 @@
     private string TxtType = "password";
 
     private string message = "";
-
     private ConnexionModel connexion = new ConnexionModel();
-
     private void ShowPassword()
     {
         if (TxtType == "password")
@@ -73,13 +72,21 @@
         }
     }
 
-    private void SeConnecter()
+    private async Task SeConnecter()
     {
-        message = $"Tentative de connexion avec {connexion.Identifiant}";
-        
-        // Ici tu pourras ajouter la vérification
-        // de l'identifiant et du mot de passe.
-        Navigation.NavigateTo("/Admin/1");
+        message = "";
+
+        var user = await AuthService.ConnexionAsync(connexion.Identifiant, connexion.MotDePasse);
+
+        if (user is null)
+        {
+            message = "Identifiant ou mot de passe invalide.";
+        }
+        else
+        {
+            await Etat.ConnecterAsync(user);
+            Navigation.NavigateTo(PageDeDemarrage());
+        }
     }
 
     public class ConnexionModel
@@ -87,4 +94,17 @@
         public string Identifiant { get; set; } = "";
         public string MotDePasse { get; set; } = "";
     }
+    protected override void OnInitialized()
+    {
+        if (Etat.isConnected)
+            Navigation.NavigateTo(PageDeDemarrage());
+    }
+
+    // Les admins arrivent sur leur page de gestion, les autres sur l'accueil.
+    private string PageDeDemarrage()
+    {
+        Console.WriteLine($"isAdmin = {Etat.isAdmin}, role = {Etat.Utilisateur?.Role}");
+        return Etat.isAdmin ? $"/Admin/{Etat.Utilisateur!.Id}" : "/";
+    }
+
 }

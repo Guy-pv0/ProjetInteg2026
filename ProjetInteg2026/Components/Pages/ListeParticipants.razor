@@ -1,52 +1,127 @@
-@page "/Participants/{id:int}"
-@rendermode InteractiveServer
+﻿
+@page "/Participants/{idActivite:int}"
 
+
+@using ProjetInteg2026.Models
+@using Microsoft.EntityFrameworkCore
+
+@inject AppDbContext db
 
 <PageTitle>Liste des participants</PageTitle>
 
 <div class="mt-5 pt-5">
 
-<h1>Participants de l'activité @id</h1>
-<button class="btn btn-success">Exporter la liste de participants en csv</button>
+    <h1>Participants de l'activité @idActivite</h1>
+
+    <button type="button" class="btn btn-success">
+        Exporter la liste de participants en csv
+    </button>
+
     <div class="pt-2">
+
         <ul class="list-group">
-            <li class="list-group-item">Jean-Claude Tremblay <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
-            <li class="list-group-item">Marie Antoinette <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
-            <li class="list-group-item">Jean Rivard <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
-            <li class="list-group-item">Lili Morissette <button @onclick = "OpenPopup" class="btn btn-success">Supprimer ce participant</button></li>
+
+            @foreach (var citoyen in citoyens)
+            {
+                <li class="list-group-item">
+
+                    @citoyen.Prenom @citoyen.Nom
+
+                    <button type="button"
+                            @onclick="() => OpenPopup(citoyen.Id)"
+                            class="btn btn-danger">
+                        Supprimer ce participant
+                    </button>
+
+                </li>
+            }
+
         </ul>
+
     </div>
+
 </div>
+
+
 @if (showPopup)
 {
     <div class="modal-background">
+
         <div class="modal-box">
 
-            <h3>Êtes-vous sur?</h3>
+            <h3>Êtes-vous sûr ?</h3>
+
             <button type="button"
-                        class="btn btn-quit btn-danger"
-                        @onclick="ClosePopup">
-                    Supprimer
-                </button>
+                    class="btn btn-secondary"
+                    @onclick="ClosePopup">
+                Non
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="SupprimerParticipant">
+                Oui
+            </button>
 
         </div>
+
     </div>
 }
+
+
 @code {
+
     [Parameter]
-    public int id { get; set; }
+    public int idActivite { get; set; }
+
+    private int idCitoyen;
 
     private bool showPopup = false;
 
-     private void OpenPopup()
+    private List<Citoyen> citoyens = new();
+
+
+    protected override async Task OnInitializedAsync()
     {
+        citoyens = await db.Citoyens
+            .Where(c => db.Inscriptions
+                .Any(i =>
+                    i.IdActivite == idActivite &&
+                    i.IdCitoyen == c.Id))
+            .ToListAsync();
+    }
+
+
+    private void OpenPopup(int id)
+    {
+        idCitoyen = id;
         showPopup = true;
     }
+
+
     private void ClosePopup()
     {
         showPopup = false;
     }
-   
-}
 
+    private async Task SupprimerParticipant()
+    {
+        var inscription = await db.Inscriptions
+            .FirstOrDefaultAsync(i =>
+                i.IdActivite == idActivite &&
+                i.IdCitoyen == idCitoyen);
+
+        if (inscription is not null)
+        {
+            // On supprime la participation, pas le citoyen lui-même.
+            db.Inscriptions.Remove(inscription);
+            await db.SaveChangesAsync();
+
+            citoyens.RemoveAll(c => c.Id == idCitoyen);
+        }
+
+        ClosePopup();
+    }
+
+}
 

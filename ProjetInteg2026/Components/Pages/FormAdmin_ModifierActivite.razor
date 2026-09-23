@@ -1,5 +1,4 @@
-@page "/Activites_Modifiee/{id:int}"
-@rendermode InteractiveServer
+﻿@page "/Activites_Modifiee/{id:int}"
 
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
@@ -18,30 +17,44 @@
 else
 {
     <EditForm Model="activite" OnValidSubmit="ModifierActivite">
+        <DataAnnotationsValidator />
         
         <label>Titre de l'activité :</label>
         <br>
         <InputText @bind-Value="activite.Titre" class="form-input" />
+    <ValidationMessage For="@(() => activite.Titre)" />
+
         <br>
         <label>Description :</label>
         <br>
         <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
+        <ValidationMessage For="@(() => activite.Description)" />
+
         <br>
         <label>Date et heure :</label>
         <br>
-        <InputText type="datetime-local" @bind-Value="activite.DateHeur" class="form-input" />
+
+        <input type="datetime-local" @bind="activite.DateHeur" class="form-input" />
+
+    <ValidationMessage For="@(() => activite.DateHeur)" />
+
         <br>
         <label>Capacité maximale :</label>
         <br>
         <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
+    <ValidationMessage For="@(() => activite.CapaciteMax)" />
+
         <br>
         <label>Lieu :</label>
         <br>
         <InputText @bind-Value="activite.Lieu" class="form-input" />
+    <ValidationMessage For="@(() => activite.Lieu)" />
+
         <br>
         <label>Image :</label>
         <br>
         <InputText @bind-Value="activite.ImageRef" class="form-input" />
+    <ValidationMessage For="@(() => activite.ImageRef)" />
 
         <br><br>
 
