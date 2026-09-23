@@ -8,9 +8,8 @@
 
 <h1 class="titre" style="font-size: 4rem; margin-bottom: 20px;">Détails de l'activité @id</h1>
 
-<h4 class="card-title sous-titre" style="width: 270px; margin: 10px 0px; color: #ffffff;">22 septembre 2026</h4>
+<h4 class="card-title sous-titre" style="width: 270px; margin: 10px 0px; color: #ffffff;">@activite?.DateHeur?.ToString("dd MMMM yyyy")</h4>
 
-@* REMPLACER LES CONTENUS CI-DESSOUS PAR LES INFORMATIONS RÉELLES QUI SONT DANS LA BD SELON LES IDS *@
 
 <img src="@activite?.ImageRef" alt="Activité @id" class="img-fluid" width="500" height="500" style="margin-top: 10px; margin-bottom: 15px;"/>
 
@@ -51,18 +50,18 @@
 
                 <div class="mb-3">
                     <label class="texte-courrant">Nom</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Nom" />
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Nom" placeholder = "John"/>
                     <ValidationMessage For="@(() => citoyen.Nom)" />
                 </div>
                 <div class="mb-3">
                     <label class="texte-courrant">Prénom</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Prenom" />
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Prenom" placeholder = "Doe" />
                     <ValidationMessage For="@(() => citoyen.Prenom)" />
                 </div>
 
                 <div class="mb-3">
                     <label class="texte-courrant">Adresse Courriel</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Email" />
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Email" placeholder = "exemple@gmail.com" />
                     <ValidationMessage For="@(() => citoyen.Email)" />
                     @if (!string.IsNullOrEmpty(emailError))
                         {
@@ -74,7 +73,7 @@
 
                 <div class="mb-3">
                     <label class="texte-courrant">Numéro de Telephone</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Telephone" />
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Telephone"  placeholder = "999-999-9999"/>
                     <ValidationMessage For="@(() => citoyen.Telephone)" />
                 </div>
 
