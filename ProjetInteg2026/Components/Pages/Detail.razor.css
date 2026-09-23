@@ -1,3 +1,77 @@
+.detail-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 3rem;
+}
+
+.detail-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.detail-image {
+    flex: 0 1 650px;
+    padding-top: 10px;
+    margin-right: 5rem;
+}
+
+.detail-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 650px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+
+.location-box {
+    margin-top: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(30, 73, 45, 0.35);
+    border-left: 6px solid #1E492D;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f5f8f2, #e7f0e3);
+    box-shadow: 0 5px 14px rgba(30, 73, 45, 0.16);
+}
+
+.location-title {
+    margin: 0;
+    padding-bottom: 0.75rem;
+    color: #1E492D;
+    border-bottom: 1px solid rgba(30, 73, 45, 0.25);
+}
+
+.location-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+}
+
+.location-item strong {
+    min-width: 3.5rem;
+    color: #1E492D;
+}
+
+.location-value {
+    flex: 1;
+    padding-bottom: 0.2rem;
+    border-bottom: 2px solid #68B545;
+}
+
+@media (max-width: 768px) {
+    .detail-layout {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .detail-image {
+        width: 100%;
+        padding-top: 0;
+    }
+}
+
 .modal-background {
     position: fixed;
     top: 0;

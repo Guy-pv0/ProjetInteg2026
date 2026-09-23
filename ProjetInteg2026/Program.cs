@@ -1,6 +1,7 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using ProjetInteg2026.Components;
 using ProjetInteg2026.Models;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using ProjetInteg2026.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
         connectionString,
         ServerVersion.AutoDetect(connectionString)
     ));
+builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 

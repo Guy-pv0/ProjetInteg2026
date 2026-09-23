@@ -1,5 +1,4 @@
 ﻿@page "/"
-@rendermode InteractiveServer
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext dbContext
@@ -35,7 +34,7 @@
                 <h4 class="card-title titre" style = "padding-top: 20px">@activite.Titre</h4>
                   <h5 class="card-title sous-titre">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
 
-                <p class= "card-text">Nombre de places restantes</p>
+                <p class= "card-text">Nombres de places restantes</p>
 
                 <h5 class="card-title sous-titre" >
                     @placesRestantes / @capaciteMax

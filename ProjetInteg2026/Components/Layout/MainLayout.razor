@@ -1,4 +1,7 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject EtatConnexion Etat
+@inject NavigationManager Navigation
 
 <div class="page">
     <main>
@@ -10,14 +13,39 @@
                 <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
                     <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Accueil
                 </NavLink>
-                <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Connexion">
-                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Connexion
-                </NavLink>
+                @if (Etat.isConnected)
+                {
+                    @if (Etat.isAdmin)
+                    {
+                        <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienAdmin">
+                            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Admin
+                        </NavLink>
+                        <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Inscription">
+                            <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Créer un compte
+                        </NavLink>
+                    }
+                    <button type="button" class="nav-link texte-courrant btn btn-link" style="font-size: 1rem; color: #ffffff; text-decoration: none;" @onclick="Deconnexion">
+                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Déconnexion
+                    </button>
+                }
+                else
+                {
+                    <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Connexion">
+                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Connexion
+                    </NavLink>
+                }
             </nav>
         </div>
 
         <article class="content px-4">
-            @Body
+            @if (Etat.EstRestaure)
+            {
+                @Body
+            }
+            else
+            {
+                <p class="texte-courrant">Chargement...</p>
+            }
         </article>
 
         <footer class="footer-menu">
@@ -29,7 +57,14 @@
                 <nav class="footer-column" aria-label="Navigation du pied de page">
                     <h3 class="titre" style="font-size: 1.5rem;">Navigation</h3>
                     <NavLink href="" Match="NavLinkMatch.All" class="texte-courrant">Accueil</NavLink>
-                    <NavLink href="Connexion" class="texte-courrant">Connexion</NavLink>
+                    @if (Etat.isConnected)
+                    {
+                        <button type="button" class="texte-courrant btn btn-link p-0 text-start" style="text-decoration: none;" @onclick="Deconnexion">Déconnexion</button>
+                    }
+                    else
+                    {
+                        <NavLink href="Connexion" class="texte-courrant">Connexion</NavLink>
+                    }
                 </nav>
                 <!--<nav class="footer-column" aria-label="Informations du pied de page">
                     <h3 class="titre" style="font-size: 1.5rem;">Informations</h3>
@@ -48,3 +83,27 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    // On relit la session avant de rendre la page : sinon les gardes des pages
+    // (ex. Admin) s'executent alors qu'on ne sait pas encore qui est connecte.
+    protected override async Task OnInitializedAsync()
+    {
+        Etat.OnChange += Rafraichir;
+        await Etat.RestaurerAsync();
+    }
+
+    // La route Admin exige l'id de l'utilisateur connecte.
+    private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
+    private void Rafraichir() => InvokeAsync(StateHasChanged);
+
+    // Vide l'etat du circuit ET la cle du session storage, puis retour a l'accueil.
+    private async Task Deconnexion()
+    {
+        await Etat.DeconnecterAsync();
+        Navigation.NavigateTo("/");
+    }
+
+    public void Dispose() => Etat.OnChange -= Rafraichir;
+}

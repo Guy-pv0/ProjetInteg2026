@@ -3,9 +3,13 @@
 @inject NavigationManager Navigation
 @using ProjetInteg2026.Services
 @inject AuthService AuthService
+@inject EtatConnexion Etat
 
 <PageTitle>Inscription</PageTitle>
 
+@* Seul un admin connecte peut creer des comptes : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
 <div class="d-flex justify-content-center">
     
 <EditForm Model="@inscription" OnValidSubmit="CreerCompte">
@@ -32,38 +36,64 @@
 
         @if (!string.IsNullOrEmpty(message))
         {
-            <p class="text-danger">@message</p>
-        }
-
-        @if (!string.IsNullOrEmpty(message))
-        {
-            <div class="alert alert-danger">
+            <div class="alert alert-danger mt-3">
                 @message
             </div>
         }
 
-        <button type="submit" class="btn btn-success font-ville">
-            Créer le compte
-        </button>
+        @if (!string.IsNullOrEmpty(succes))
+        {
+            <div class="alert alert-success mt-3">
+                @succes
+            </div>
+        }
 
         <br>
 
-        <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="/Connexion">
-            Vous avez déjà un compte ? Connectez-vous !
+        <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="@LienAdmin">
+            Retour à la page Admin
         </NavLink>
 
     </EditForm>
 </div>
+}
 
 @code {
 
     private string message = "";
+    private string succes = "";
 
     private InscriptionModel inscription = new InscriptionModel();
+
+    private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
+    protected override void OnInitialized()
+    {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
 
     private async Task CreerCompte()
     {
         message = "";
+        succes = "";
+
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(inscription.Identifiant) || string.IsNullOrWhiteSpace(inscription.MotDePasse))
         {
@@ -77,7 +107,7 @@
             return;
         }
 
-        var user = await AuthService.CreerAsync(inscription.Identifiant, inscription.MotDePasse, "citoyen");
+        var user = await AuthService.CreerAsync(inscription.Identifiant, inscription.MotDePasse);
 
         if (user is null)
         {
@@ -85,7 +115,8 @@
         }
         else
         {
-            Navigation.NavigateTo("/Connexion");
+            succes = $"Le compte « {user.Identifiant} » a été créé.";
+            inscription = new InscriptionModel();
         }
     }
 
@@ -96,5 +127,3 @@
         public string Confirmation { get; set; } = "";
     }
 }
-
-
