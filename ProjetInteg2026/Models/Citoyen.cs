@@ -10,11 +10,11 @@ public partial class Citoyen
     public int Id { get; set; }
 
     [Required(ErrorMessage = "Le nom est obligatoire.")]
-    [StringLength(20, ErrorMessage = "Le nom ne peut pas dépasser 20 caractères.")]
+    [StringLength(30, ErrorMessage = "Le nom ne peut pas dépasser 30 caractères.")]
     public string? Nom { get; set; }
 
-    [Required(ErrorMessage = "Le nom est obligatoire.")]
-    [StringLength(20, ErrorMessage = "Le nom ne peut pas dépasser 20 caractères.")]
+    [Required(ErrorMessage = "Le prénom est obligatoire.")]
+    [StringLength(30, ErrorMessage = "Le prénom ne peut pas dépasser 30 caractères.")]
     public string? Prenom { get; set; }
     
     [Required(ErrorMessage = "L'adresse courriel est obligatoire.")]
@@ -22,7 +22,10 @@ public partial class Citoyen
     public string? Email { get; set; }
 
     [Required(ErrorMessage = "Le numéro de téléphone est obligatoire.")]
-    [Phone(ErrorMessage = "Le numéro de téléphone n'est pas valide.")]
+    [RegularExpression(
+        @"^\d{3}-\d{3}-\d{4}$",
+        ErrorMessage = "Le numéro de téléphone doit avoir le format 999-999-9999."
+    )]    
     public string? Telephone { get; set; }
 
     public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
