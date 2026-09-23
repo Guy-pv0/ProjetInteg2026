@@ -117,6 +117,12 @@ public partial class AppDbContext : DbContext
 
             entity.HasIndex(e => e.Identifiant, "identifiant").IsUnique();
 
+            // MySQL autorise plusieurs NULL dans un index unique : les comptes
+            // sans courriel (crees avant cette fonctionnalite) restent valides.
+            entity.HasIndex(e => e.Courriel, "courriel").IsUnique();
+
+            entity.HasIndex(e => e.JetonValidation, "jetonValidation");
+
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Identifiant)
                 .HasMaxLength(32)
@@ -128,6 +134,17 @@ public partial class AppDbContext : DbContext
                 .HasColumnType("enum('admin','citoyen')")
                 .HasDefaultValue("admin")
                 .HasColumnName("role");
+            entity.Property(e => e.Courriel)
+                .HasMaxLength(255)
+                .HasColumnName("courriel");
+            entity.Property(e => e.EstValide)
+                .HasColumnName("estValide");
+            entity.Property(e => e.JetonValidation)
+                .HasMaxLength(128)
+                .HasColumnName("jetonValidation");
+            entity.Property(e => e.JetonExpiration)
+                .HasColumnType("datetime")
+                .HasColumnName("jetonExpiration");
         });
 
         OnModelCreatingPartial(modelBuilder);

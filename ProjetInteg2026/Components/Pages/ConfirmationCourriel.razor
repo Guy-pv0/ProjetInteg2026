@@ -1,0 +1,68 @@
+﻿@page "/ConfirmationCourriel"
+@using ProjetInteg2026.Services
+@inject AuthService AuthService
+
+<PageTitle>Confirmation du courriel</PageTitle>
+
+<div class="confirmation">
+
+    <h1 class="titre">Confirmation du courriel</h1>
+
+    @if (enCours)
+    {
+        <p class="texte-courrant">Validation en cours...</p>
+    }
+    else
+    {
+        <div class="alert @classeAlerte texte-courrant" role="alert">
+            @message
+        </div>
+
+        @if (resultat == ResultatValidation.Succes || resultat == ResultatValidation.DejaValide)
+        {
+            <a href="/Connexion" class="btn btn-success texte-courrant">Aller à la connexion</a>
+        }
+        else
+        {
+            <a href="/" class="btn btn-primary texte-courrant">Retour à l'accueil</a>
+        }
+    }
+</div>
+
+@code {
+    // Le lien du courriel arrive sous la forme /ConfirmationCourriel?jeton=...
+    [SupplyParameterFromQuery(Name = "jeton")]
+    public string? Jeton { get; set; }
+
+    private bool enCours = true;
+    private ResultatValidation resultat;
+    private string message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        (resultat, var user) = await AuthService.ValiderCourrielAsync(Jeton);
+
+        message = resultat switch
+        {
+            ResultatValidation.Succes =>
+                $"Merci ! L'adresse du compte « {user!.Identifiant} » est confirmée. Vous pouvez maintenant vous connecter.",
+            ResultatValidation.DejaValide =>
+                "Ce compte est déjà confirmé. Vous pouvez vous connecter.",
+            ResultatValidation.JetonExpire =>
+                "Ce lien de confirmation est expiré. Demandez à un administrateur de vous en renvoyer un.",
+            _ =>
+                "Ce lien de confirmation est invalide ou a déjà été utilisé."
+        };
+
+        classeAlerte = resultat switch
+        {
+            ResultatValidation.Succes => "alert-success",
+            ResultatValidation.DejaValide => "alert-info",
+            _ => "alert-danger"
+        };
+
+        enCours = false;
+    }
+
+    private string classeAlerte = "alert-info";
+}

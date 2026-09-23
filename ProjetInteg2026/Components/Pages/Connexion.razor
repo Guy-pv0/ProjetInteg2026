@@ -71,16 +71,23 @@
     {
         message = "";
 
-        var user = await AuthService.ConnexionAsync(connexion.Identifiant, connexion.MotDePasse);
+        var (resultat, user) = await AuthService.ConnexionAsync(connexion.Identifiant, connexion.MotDePasse);
 
-        if (user is null)
+        switch (resultat)
         {
-            message = "Identifiant ou mot de passe invalide.";
-        }
-        else
-        {
-            await Etat.ConnecterAsync(user);
-            Navigation.NavigateTo(PageDeDemarrage());
+            case ResultatConnexion.Invalide:
+                message = "Identifiant ou mot de passe invalide.";
+                break;
+
+            // Le mot de passe etait bon : on peut dire precisement ce qui manque.
+            case ResultatConnexion.CourrielNonValide:
+                message = $"Ce compte n'est pas encore activé. Cliquez sur le lien de confirmation envoyé à {user!.Courriel}.";
+                break;
+
+            default:
+                await Etat.ConnecterAsync(user!);
+                Navigation.NavigateTo(PageDeDemarrage());
+                break;
         }
     }
 

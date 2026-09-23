@@ -1,0 +1,32 @@
+namespace ProjetInteg2026.Services;
+
+/// <summary>
+/// Section « Courriel » de appsettings.json. Le mot de passe SMTP ne doit pas
+/// etre commite : utiliser « dotnet user-secrets » ou une variable
+/// d'environnement (Courriel__MotDePasse).
+/// </summary>
+public class OptionsCourriel
+{
+    /// <summary>Serveur SMTP. Vide = mode developpement (aucun envoi reel).</summary>
+    public string? Hote { get; set; }
+
+    public int Port { get; set; } = 587;
+
+    public bool Ssl { get; set; } = true;
+
+    public string? Utilisateur { get; set; }
+
+    public string? MotDePasse { get; set; }
+
+    public string Expediteur { get; set; } = "noreply@troisrivieres.ca";
+
+    public string NomExpediteur { get; set; } = "Activites Trois-Rivieres";
+
+    /// <summary>Ou deposer les courriels quand aucun serveur SMTP n'est configure.</summary>
+    public string DossierDeveloppement { get; set; } = "courriels-dev";
+
+    /// <summary>Duree de validite du lien de validation.</summary>
+    public int HeuresValiditeJeton { get; set; } = 24;
+
+    public bool SmtpConfigure => !string.IsNullOrWhiteSpace(Hote);
+}
