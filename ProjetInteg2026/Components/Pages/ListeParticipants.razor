@@ -2,10 +2,12 @@
 @page "/Participants/{idActivite:int}"
 
 
+@using System.Text
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 
 @inject AppDbContext db
+@inject IJSRuntime JS
 
 <PageTitle>Liste des participants</PageTitle>
 
@@ -13,7 +15,7 @@
 
     <h1>Participants de l'activité @idActivite</h1>
 
-    <button type="button" class="btn btn-success">
+    <button type="button" class="btn btn-success" @onclick="DownloadCsv">
         Exporter la liste de participants en csv
     </button>
 
@@ -121,6 +123,27 @@
         }
 
         ClosePopup();
+    }
+
+    //Csv exportation
+    public string GenerateCsv()
+    {
+        var csv = new StringBuilder();
+        csv.AppendLine("Nom,Prenom,Email,Telephone");
+
+        foreach (var citoyen in citoyens)
+        {
+            csv.AppendLine($"{citoyen.Nom},{citoyen.Prenom},{citoyen.Email},{citoyen.Telephone}");
+        }
+
+        return csv.ToString();
+    }
+
+        private async Task DownloadCsv()
+    {
+        var csvContent = GenerateCsv();
+
+        await JS.InvokeVoidAsync("downloadFile", "Participants.csv", csvContent);
     }
 
 }
