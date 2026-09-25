@@ -3,6 +3,7 @@ using ProjetInteg2026.Components;
 using ProjetInteg2026.Models;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using ProjetInteg2026.Services;
+using DnsClient;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -19,6 +20,20 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
 builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
+
+// Validation des adresses courriel et envoi des liens de confirmation.
+builder.Services.Configure<OptionsCourriel>(builder.Configuration.GetSection("Courriel"));
+
+// LookupClient est thread-safe et garde un cache DNS : un seul suffit.
+builder.Services.AddSingleton<ILookupClient>(_ => new LookupClient(new LookupClientOptions
+{
+    Timeout = TimeSpan.FromSeconds(3),
+    UseCache = true,
+    Retries = 1
+}));
+
+builder.Services.AddScoped<VerificateurCourriel>();
+builder.Services.AddScoped<ServiceCourriel>();
 
 var app = builder.Build();
 

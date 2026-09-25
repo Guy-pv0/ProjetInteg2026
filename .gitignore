@@ -237,3 +237,6 @@ PublishProfiles/
 
 _ReSharper*/
 *.DotSettings.user
+
+# Courriels ecrits sur disque quand aucun serveur SMTP n'est configure
+courriels-dev/
