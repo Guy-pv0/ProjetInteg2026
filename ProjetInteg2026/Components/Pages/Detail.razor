@@ -56,7 +56,12 @@
         <div class="modal-box">
 
             <h3 class="titre">Inscription</h3>
-
+            @if (!string.IsNullOrEmpty(fullActivityError))
+            {
+                <div class="alert alert-danger mt-3">
+                    @fullActivityError
+                </div>
+            }
             <EditForm Model="@citoyen" OnValidSubmit="SaveUser">
                 <DataAnnotationsValidator />
 
@@ -111,6 +116,7 @@
     [Parameter]
     public int id { get; set; }
     private string? emailError;
+    private string? fullActivityError;
 
     private int nombreInscriptions = 0;
 
@@ -134,36 +140,66 @@
         showPopup = false;
     }
     private async Task SaveUser()
-    {
-        emailError = null;
+{
+    emailError = null;
 
+    // 1. Use an explicit database transaction
+    using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+    try
+    {
+        // 2. Check if the activity is already full AT THE DATABASE LEVEL right now
+        var totalInscriptions = await dbContext.Inscriptions
+            .CountAsync(i => i.IdActivite == id);
+
+        if (activite == null || totalInscriptions >= activite.CapaciteMax)
+        {
+            fullActivityError = "Désolé, cette activité est déjà complète !";
+            await transaction.RollbackAsync();
+            return;
+        }
+
+        // 3. Verify duplicate email
         bool emailExiste = await dbContext.Citoyens
             .AnyAsync(c => c.Email == citoyen.Email);
 
         if (emailExiste)
         {
             emailError = "Cette adresse courriel est déjà utilisée.";
+            await transaction.RollbackAsync();
             return;
         }
 
+        // 4. Save Citoyen
         dbContext.Citoyens.Add(citoyen);
         await dbContext.SaveChangesAsync();
 
+        // 5. Save Inscription
         ProjetInteg2026.Models.Inscription inscription = new ProjetInteg2026.Models.Inscription
         {
             IdCitoyen = citoyen.Id,
             IdActivite = id,
-            DateInscription = DateTime.Now,
+            DateInscription = DateTime.UtcNow,
             Statut = "Confirmee"
         };
 
         dbContext.Inscriptions.Add(inscription);
         await dbContext.SaveChangesAsync();
 
+        // 6. Commit the atomic operation
+        await transaction.CommitAsync();
+
+        // Update local count & UI state
+        nombreInscriptions++;
         showPopup = false;
         citoyen = new Citoyen();
-        
     }
+    catch (Exception)
+    {
+        await transaction.RollbackAsync();
+        emailError = "Une erreur s'est produite lors de la réservation. Veuillez réessayer.";
+    }
+}
     protected override async Task OnInitializedAsync()
     {
         activite = await dbContext.Activites

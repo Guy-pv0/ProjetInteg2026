@@ -3,6 +3,9 @@
 @using ProjetInteg2026.Services
 @inject AuthService AuthService
 @inject EtatConnexion Etat
+@inject ILogger<Connexion> Journal
+@inject IWebHostEnvironment Environnement
+@using ProjetInteg2026.Models
 
 <PageTitle>Connexion</PageTitle>
 
@@ -71,7 +74,22 @@
     {
         message = "";
 
-        var (resultat, user) = await AuthService.ConnexionAsync(connexion.Identifiant, connexion.MotDePasse);
+        ResultatConnexion resultat;
+        Utilisateur? user;
+        try
+        {
+            (resultat, user) = await AuthService.ConnexionAsync(connexion.Identifiant, connexion.MotDePasse);
+        }
+        catch (Exception ex)
+        {
+            // Souvent une colonne manquante en BD (script du dossier Database
+            // pas encore execute) : sans ce catch, la page gele sans rien dire.
+            Journal.LogError(ex, "Connexion impossible pour {Identifiant}", connexion.Identifiant);
+            message = Environnement.IsDevelopment()
+                ? $"Erreur de base de données : {ex.GetBaseException().Message}"
+                : "Une erreur est survenue. Réessayez plus tard.";
+            return;
+        }
 
         switch (resultat)
         {
