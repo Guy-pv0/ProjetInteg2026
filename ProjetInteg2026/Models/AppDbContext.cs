@@ -18,6 +18,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Activite> Activites { get; set; }
 
+    public virtual DbSet<Categorie> Categories { get; set; }
+
     public virtual DbSet<Citoyen> Citoyens { get; set; }
 
     public virtual DbSet<Inscription> Inscriptions { get; set; }
@@ -56,6 +58,36 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Titre)
                 .HasMaxLength(520)
                 .HasColumnName("titre");
+
+            entity.HasMany(e => e.Categories)
+                .WithMany(e => e.Activites)
+                .UsingEntity<Dictionary<string, object>>(
+                    "activite_categorie",
+                    right => right.HasOne<Categorie>()
+                        .WithMany()
+                        .HasForeignKey("categorieId")
+                        .HasConstraintName("activite_categorie_ibfk_2"),
+                    left => left.HasOne<Activite>()
+                        .WithMany()
+                        .HasForeignKey("activiteId")
+                        .HasConstraintName("activite_categorie_ibfk_1"),
+                    join =>
+                    {
+                        join.HasKey("activiteId", "categorieId");
+                        join.ToTable("activite_categorie");
+                    });
+        });
+
+        modelBuilder.Entity<Categorie>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("categorie");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Nom)
+                .HasMaxLength(64)
+                .HasColumnName("nom");
         });
 
         modelBuilder.Entity<Citoyen>(entity =>

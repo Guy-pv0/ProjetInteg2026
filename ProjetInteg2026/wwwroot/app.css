@@ -133,6 +133,64 @@ h1:focus {
     font-weight: 400;
 }
 
+.filtre-categorie {
+    min-width: 220px;
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    border: 2px solid #68B545;
+    border-radius: 4px;
+    background-color: #e0e0e0;
+    color: #1e492d;
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 200;
+    text-align: left;
+    cursor: pointer;
+}
+
+.filtre-categorie:focus {
+    border-color: #1e492d;
+    box-shadow: 0 0 0 0.15rem rgba(104, 181, 69, 0.25);
+    outline: none;
+}
+
+.filtre-categorie-wrapper {
+    position: relative;
+}
+
+.filtre-categorie-menu {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 10;
+    width: 100%;
+    min-width: 220px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 0.5rem;
+    border: 1px solid #68B545;
+    border-radius: 4px;
+    background-color: #e0e0e0;
+    box-shadow: 0 0.25rem 0.75rem rgba(30, 73, 45, 0.2);
+}
+
+.filtre-categorie-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem;
+    color: #1e492d;
+    font-family: 'TT Hoves', sans-serif;
+    cursor: pointer;
+}
+
+.filtre-categorie-option:hover {
+    background-color: rgba(104, 181, 69, 0.2);
+}
+
+.filtre-categorie-option input {
+    accent-color: #68B545;
+}
+
 .nb-restant-places-good {
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
