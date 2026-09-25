@@ -17,11 +17,16 @@
         <h4 class="texte-courrant" style="width: 900px; padding-top: 20px; padding-bottom: 20px;">@activite?.Description</h4>
 
 
-        <h2 class="sous-titre" style="width: 415px;">Nombre de places restantes</h2>
+        <h2 class="sous-titre places-title">Nombre de places restantes</h2>
 
-        <h1 class="card-text nb-restant-places-good titre" style="width: 60px; margin: 15px 0px; background-color: #1E492D; color: white;">@(activite?.CapaciteMax - nombreInscriptions)</h1>
-
-        <button class="btn btn-primary texte-courrant" @onclick="OpenPopup" style="width: 130px; height: 65px;"> S'inscrire </button>
+        <div class="detail-actions">
+            <span class="places-count titre">
+                @(activite?.CapaciteMax - nombreInscriptions)
+                <span class="places-separator">/</span>
+                @activite?.CapaciteMax
+            </span>
+            <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">S'inscrire</button>
+        </div>
     </div>
 
     <div class="detail-image">
