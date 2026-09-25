@@ -13,10 +13,9 @@ public partial class Activite
     public string? Titre { get; set; }
     [Required(ErrorMessage = "La description est obligatoire.")]    
     public string? Description { get; set; }
-[Required(ErrorMessage = "L'heure et la date sont obligatoire.")]   
+    [Required(ErrorMessage = "L'heure et la date sont obligatoire.")]   
     public DateTime? DateHeur { get; set; }
-[Required(ErrorMessage = "Le lieu sont obligatoire.")]   
-
+    [Required(ErrorMessage = "Le lieu sont obligatoire.")]   
     public string? Lieu { get; set; }
     [Required(ErrorMessage = "La capacité maximum de l'activité est obligatoire.")]    
     public int? CapaciteMax { get; set; }
@@ -24,4 +23,5 @@ public partial class Activite
     public string? ImageRef { get; set; }
 
     public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
+    public virtual ICollection<Categorie> Categories { get; set; } = new List<Categorie>();
 }
