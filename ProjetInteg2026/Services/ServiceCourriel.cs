@@ -35,9 +35,15 @@ public class ServiceCourriel
             return;
         }
 
+        // Gmail n'envoie qu'au nom du compte connecte (ou d'un alias verifie) :
+        // sans expediteur explicite, on utilise le compte SMTP lui-meme.
+        var expediteur = string.IsNullOrWhiteSpace(_options.Expediteur)
+            ? _options.Utilisateur!
+            : _options.Expediteur;
+
         using var message = new MailMessage
         {
-            From = new MailAddress(_options.Expediteur, _options.NomExpediteur),
+            From = new MailAddress(expediteur, _options.NomExpediteur),
             Subject = sujet,
             Body = corpsHtml,
             IsBodyHtml = true
@@ -47,13 +53,19 @@ public class ServiceCourriel
         using var client = new SmtpClient(_options.Hote, _options.Port)
         {
             EnableSsl = _options.Ssl,
-            DeliveryMethod = SmtpDeliveryMethod.Network
+            DeliveryMethod = SmtpDeliveryMethod.Network,
+            // Le formulaire attend l'envoi : on echoue vite si le serveur ne repond pas.
+            Timeout = 15000
         };
 
         if (!string.IsNullOrWhiteSpace(_options.Utilisateur))
         {
+            // Google affiche le mot de passe d'application en groupes
+            // (« abcd efgh ijkl mnop ») : les espaces copies ne comptent pas.
+            var motDePasse = _options.MotDePasse?.Replace(" ", "");
+
             client.UseDefaultCredentials = false;
-            client.Credentials = new NetworkCredential(_options.Utilisateur, _options.MotDePasse);
+            client.Credentials = new NetworkCredential(_options.Utilisateur, motDePasse);
         }
 
         await client.SendMailAsync(message);

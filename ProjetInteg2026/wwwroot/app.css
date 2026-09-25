@@ -3,6 +3,30 @@ body {
     background-color: #e0e0e0;
 }
 
+html {
+    scrollbar-color: #1E492D #d5d9d2;
+    scrollbar-width: auto;
+}
+
+::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+}
+
+::-webkit-scrollbar-track {
+    background: #d5d9d2;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid #d5d9d2;
+    border-radius: 0;
+    background-color: #1E492D;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #68B545;
+}
+
 a, .btn-link {
     color: #006bb7;
 }

@@ -2,6 +2,12 @@
     display: flex;
     align-items: flex-start;
     gap: 3rem;
+    width: 100%;
+}
+
+.detail-layout,
+.detail-layout * {
+    box-sizing: border-box;
 }
 
 .detail-content {
@@ -9,8 +15,78 @@
     min-width: 0;
 }
 
+.detail-title {
+    margin-bottom: 1.25rem;
+    font-size: 10rem;
+    line-height: 0.9;
+    overflow-wrap: anywhere;
+}
+
+.detail-date {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0.6rem 0;
+}
+
+.detail-description {
+    width: 100%;
+    max-width: 900px;
+    padding: 1.25rem 0;
+    overflow-wrap: anywhere;
+}
+
+.places-title {
+    width: fit-content;
+    margin: 1.25rem 0 0.75rem;
+}
+
+.detail-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.places-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 62px;
+    height: 62px;
+    padding: 0 0.75rem;
+    border-radius: 4px;
+    background-color: #1e492d;
+    color: white;
+    font-size: 2.75rem;
+    line-height: 1;
+}
+
+.places-separator {
+    margin-left: 0.35rem;
+    margin-right: 0.35rem;
+    opacity: 0.75;
+}
+
+.inscription-button {
+    min-width: 140px;
+    height: 61px;
+    border: 2px solid #1e492d;
+    border-radius: 4px;
+    background-color: white;
+    color: #1e492d;
+    font-size: 1.05rem;
+    font-weight: bold;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.inscription-button:hover,
+.inscription-button:focus-visible {
+    background-color: #1e492d;
+    color: white;
+}
+
 .detail-image {
     flex: 0 1 650px;
+    min-width: 0;
     padding-top: 10px;
     margin-right: 5rem;
 }
@@ -60,15 +136,54 @@
     border-bottom: 2px solid #68B545;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1199.98px) {
     .detail-layout {
         flex-direction: column;
         gap: 1.5rem;
     }
 
+    .detail-content,
     .detail-image {
         width: 100%;
+        flex: none;
+        max-width: 100%;
+    }
+
+    .detail-image {
         padding-top: 0;
+        margin-right: 0;
+    }
+
+    .detail-title {
+        font-size: clamp(3.5rem, 16vw, 7rem);
+    }
+
+    .detail-actions {
+        flex-wrap: wrap;
+    }
+
+    .detail-description {
+        width: 100%;
+    }
+
+    .location-item {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 380px) {
+    .detail-title {
+        font-size: clamp(2.75rem, 15vw, 4rem);
+    }
+
+    .detail-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .places-count,
+    .inscription-button {
+        width: 100%;
     }
 }
 

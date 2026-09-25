@@ -18,7 +18,11 @@ public class OptionsCourriel
 
     public string? MotDePasse { get; set; }
 
-    public string Expediteur { get; set; } = "noreply@troisrivieres.ca";
+    /// <summary>
+    /// Adresse « De : ». Vide = l'adresse du compte SMTP (obligatoire avec
+    /// Gmail, qui refuse d'envoyer au nom d'un autre domaine).
+    /// </summary>
+    public string? Expediteur { get; set; }
 
     public string NomExpediteur { get; set; } = "Activites Trois-Rivieres";
 

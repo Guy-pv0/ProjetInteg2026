@@ -16,8 +16,7 @@
     margin: 0;
 }
 
-/* Les cartes se placent sur autant de colonnes que la largeur le permet,
-   puis descendent a la ligne : plus de defilement horizontal avec 100 activites. */
+
 .admin-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
@@ -51,8 +50,7 @@
     overflow-wrap: anywhere;
 }
 
-/* margin-top: auto colle les boutons en bas pour que les cartes
-   d'une meme rangee restent alignees malgre des titres de longueurs differentes. */
+
 .admin-card-actions {
     display: flex;
     flex-direction: column;
