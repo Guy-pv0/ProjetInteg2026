@@ -74,6 +74,12 @@
     {
         message = "";
 
+        if (string.IsNullOrWhiteSpace(connexion.Identifiant) || string.IsNullOrEmpty(connexion.MotDePasse))
+        {
+            message = "Entrez votre identifiant et votre mot de passe.";
+            return;
+        }
+
         ResultatConnexion resultat;
         Utilisateur? user;
         try
