@@ -1,9 +1,13 @@
-@page "/Inscription"
+﻿@page "/Inscription"
 @rendermode InteractiveServer
 @inject NavigationManager Navigation
 @using ProjetInteg2026.Services
 @inject AuthService AuthService
 @inject EtatConnexion Etat
+@inject VerificateurCourriel Verificateur
+@inject ServiceCourriel Courriel
+@inject ILogger<Inscription> Journal
+@inject Microsoft.Extensions.Options.IOptions<OptionsCourriel> OptionsCourriel
 
 <PageTitle>Inscription</PageTitle>
 
@@ -11,14 +15,20 @@
 @if (Etat.isAdmin)
 {
 <div class="d-flex justify-content-center">
-    
+
 <EditForm Model="@inscription" OnValidSubmit="CreerCompte">
 
         <h1 class="titre" style="font-size: 5rem;">Inscription</h1>
 
         <div>
             <label class="texte-courrant">Identifiant :</label>
-            <InputText @bind-Value="inscription.Identifiant" type="text" class="form-control texte-courrant" placeholder="Courriel ou Nom utilisateur" />
+            <InputText @bind-Value="inscription.Identifiant" type="text" class="form-control texte-courrant" placeholder="Nom utilisateur" />
+        </div>
+        <br>
+        <div>
+            <label class="texte-courrant">Courriel :</label>
+            <InputText @bind-Value="inscription.Courriel" type="email" class="form-control texte-courrant" placeholder="prenom.nom@exemple.com" />
+            <small class="texte-courrant text-muted">Un lien de confirmation y sera envoyé.</small>
         </div>
         <br>
         <div>
@@ -32,12 +42,29 @@
         </div>
         <br>
 
-        <button type="submit" class="btn btn-success texte-courrant">Créer le compte</button>
+        <button type="submit" class="btn btn-success texte-courrant" disabled="@enTraitement">
+            @(enTraitement ? "Traitement..." : "Créer le compte")
+        </button>
 
         @if (!string.IsNullOrEmpty(message))
         {
             <div class="alert alert-danger mt-3">
                 @message
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(avertissement))
+        {
+            <div class="alert alert-warning mt-3">
+                @avertissement
+
+                @if (idAttenteRenvoi is not null)
+                {
+                    <br>
+                    <button type="button" class="btn btn-warning mt-2 texte-courrant" disabled="@enTraitement" @onclick="RenvoyerCourriel">
+                        Renvoyer le courriel
+                    </button>
+                }
             </div>
         }
 
@@ -60,8 +87,18 @@
 
 @code {
 
+    // Doit correspondre a l'expiration reelle posee par AuthService.
+    private int HeuresValidite => OptionsCourriel.Value.HeuresValiditeJeton;
+
     private string message = "";
     private string succes = "";
+    private string avertissement = "";
+    private bool enTraitement;
+
+    // Compte cree dont le courriel n'est pas parti : permet de reessayer.
+    private int? idAttenteRenvoi;
+    private string? courrielAttenteRenvoi;
+    private string? identifiantAttenteRenvoi;
 
     private InscriptionModel inscription = new InscriptionModel();
 
@@ -87,6 +124,8 @@
     {
         message = "";
         succes = "";
+        avertissement = "";
+        idAttenteRenvoi = null;
 
         // On revalide au moment de l'action : le rendu seul n'est pas une securite.
         if (!Etat.isAdmin)
@@ -95,7 +134,9 @@
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(inscription.Identifiant) || string.IsNullOrWhiteSpace(inscription.MotDePasse))
+        if (string.IsNullOrWhiteSpace(inscription.Identifiant)
+            || string.IsNullOrWhiteSpace(inscription.Courriel)
+            || string.IsNullOrWhiteSpace(inscription.MotDePasse))
         {
             message = "Remplissez tous les champs.";
             return;
@@ -107,22 +148,132 @@
             return;
         }
 
-        var user = await AuthService.CreerAsync(inscription.Identifiant, inscription.MotDePasse);
+        enTraitement = true;
 
-        if (user is null)
+        try
         {
-            message = "Cet identifiant est déjà utilisé.";
+            // 1. L'adresse est-elle ecrite correctement, et son domaine
+            //    accepte-t-il du courriel ?
+            var etat = await Verificateur.VerifierAsync(inscription.Courriel);
+
+            if (etat == EtatCourriel.FormatInvalide)
+            {
+                message = "L'adresse courriel n'est pas valide.";
+                return;
+            }
+
+            if (etat == EtatCourriel.DomaineSansCourriel)
+            {
+                message = "Le domaine de cette adresse ne reçoit pas de courriel. Vérifiez l'orthographe.";
+                return;
+            }
+
+            // 2. Le compte est cree en attente : il ne peut pas se connecter
+            //    tant que le lien n'a pas ete clique.
+            var (resultat, user, jeton) = await AuthService.CreerAsync(
+                inscription.Identifiant, inscription.Courriel, inscription.MotDePasse);
+
+            if (resultat == ResultatCreation.IdentifiantDejaUtilise)
+            {
+                message = "Cet identifiant est déjà utilisé.";
+                return;
+            }
+
+            if (resultat == ResultatCreation.CourrielDejaUtilise)
+            {
+                message = "Cette adresse courriel est déjà associée à un compte.";
+                return;
+            }
+
+            // 3. Envoi du lien de confirmation.
+            if (await EnvoyerLienAsync(user!.Identifiant, user.Courriel!, jeton!))
+            {
+                succes = Courriel.EnvoiReel
+                    ? $"Le compte « {user.Identifiant} » a été créé. Un lien de confirmation a été envoyé à {user.Courriel}."
+                    : $"Le compte « {user.Identifiant} » a été créé. Aucun serveur SMTP n'est configuré : le courriel a été écrit dans le dossier « courriels-dev ».";
+
+                inscription = new InscriptionModel();
+            }
+            else
+            {
+                idAttenteRenvoi = user.Id;
+                courrielAttenteRenvoi = user.Courriel;
+                identifiantAttenteRenvoi = user.Identifiant;
+
+                avertissement = $"Le compte « {user.Identifiant} » a été créé, mais le courriel n'a pas pu être envoyé. Le compte reste inactif tant que le lien n'a pas été cliqué.";
+            }
         }
-        else
+        finally
         {
-            succes = $"Le compte « {user.Identifiant} » a été créé.";
-            inscription = new InscriptionModel();
+            enTraitement = false;
+        }
+    }
+
+    private async Task RenvoyerCourriel()
+    {
+        if (idAttenteRenvoi is null) return;
+
+        message = "";
+        succes = "";
+        enTraitement = true;
+
+        try
+        {
+            var jeton = await AuthService.RegenererJetonAsync(idAttenteRenvoi.Value);
+
+            if (jeton is null)
+            {
+                avertissement = "";
+                succes = "Ce compte est déjà confirmé.";
+                idAttenteRenvoi = null;
+                return;
+            }
+
+            if (await EnvoyerLienAsync(identifiantAttenteRenvoi!, courrielAttenteRenvoi!, jeton))
+            {
+                avertissement = "";
+                succes = $"Un nouveau lien de confirmation a été envoyé à {courrielAttenteRenvoi}.";
+                idAttenteRenvoi = null;
+                inscription = new InscriptionModel();
+            }
+            else
+            {
+                avertissement = "L'envoi a encore échoué. Vérifiez la configuration SMTP.";
+            }
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+    }
+
+    private async Task<bool> EnvoyerLienAsync(string identifiant, string destinataire, string jeton)
+    {
+        var lien = Navigation
+            .ToAbsoluteUri($"/ConfirmationCourriel?jeton={Uri.EscapeDataString(jeton)}")
+            .ToString();
+
+        try
+        {
+            await Courriel.EnvoyerAsync(
+                destinataire,
+                ModelesCourriel.SujetValidation,
+                ModelesCourriel.Validation(identifiant, lien, HeuresValidite));
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // On ne montre pas le detail SMTP a l'ecran, mais on le journalise.
+            Journal.LogError(ex, "Envoi du courriel de validation a {Destinataire} impossible", destinataire);
+            return false;
         }
     }
 
     public class InscriptionModel
     {
         public string Identifiant { get; set; } = "";
+        public string Courriel { get; set; } = "";
         public string MotDePasse { get; set; } = "";
         public string Confirmation { get; set; } = "";
     }
