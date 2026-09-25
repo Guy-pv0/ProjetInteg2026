@@ -137,13 +137,12 @@
     private async Task SaveUser()
 {
     emailError = null;
-
-    // 1. Use an explicit database transaction
+    fullActivityError = null;
     using var transaction = await dbContext.Database.BeginTransactionAsync();
 
     try
     {
-        // 2. Check if the activity is already full AT THE DATABASE LEVEL right now
+
         var totalInscriptions = await dbContext.Inscriptions
             .CountAsync(i => i.IdActivite == id);
 
@@ -154,7 +153,7 @@
             return;
         }
 
-        // 3. Verify duplicate email
+
         bool emailExiste = await dbContext.Citoyens
             .AnyAsync(c => c.Email == citoyen.Email);
 
@@ -165,11 +164,9 @@
             return;
         }
 
-        // 4. Save Citoyen
         dbContext.Citoyens.Add(citoyen);
         await dbContext.SaveChangesAsync();
 
-        // 5. Save Inscription
         ProjetInteg2026.Models.Inscription inscription = new ProjetInteg2026.Models.Inscription
         {
             IdCitoyen = citoyen.Id,
@@ -181,10 +178,8 @@
         dbContext.Inscriptions.Add(inscription);
         await dbContext.SaveChangesAsync();
 
-        // 6. Commit the atomic operation
         await transaction.CommitAsync();
 
-        // Update local count & UI state
         nombreInscriptions++;
         showPopup = false;
         citoyen = new Citoyen();
