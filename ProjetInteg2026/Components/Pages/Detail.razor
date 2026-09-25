@@ -8,13 +8,13 @@
 
 <div class="detail-layout">
     <div class="detail-content">
-        <h1 class="titre" style="font-size: 10rem; margin-bottom: 20px;">@activite?.Titre</h1>
+        <h1 class="titre detail-title">@activite?.Titre</h1>
 
-<h2 class="card-title sous-titre" style="width: 300px; margin: 10px 0px; color: #ffffff;">@activite?.DateHeur?.ToString("dd MMMM yyyy")</h2>
+        <h2 class="card-title sous-titre detail-date">@activite?.DateHeur?.ToString("dd MMMM yyyy")</h2>
 
 
 
-        <h4 class="texte-courrant" style="width: 900px; padding-top: 20px; padding-bottom: 20px;">@activite?.Description</h4>
+        <h4 class="texte-courrant detail-description">@activite?.Description</h4>
 
 
         <h2 class="sous-titre places-title">Nombre de places restantes</h2>
