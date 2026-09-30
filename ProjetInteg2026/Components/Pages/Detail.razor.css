@@ -232,3 +232,46 @@
     margin-top: 20px;
     border-radius: 10px;
 }
+.similar-activity-box {
+    margin-top: 20px;
+}
+
+.similar-activity-link {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 10px;
+
+    border: 2px solid #68B545;
+    border-radius: 4px;
+
+    color: #1e492d;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.similar-activity-link:hover {
+    background-color: #68B545;
+    color: white;
+}
+
+.similar-activity-image {
+    width: 100px;
+    height: 100px;
+    max-width: 100px;
+    max-height: 100px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.similar-activity-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.similar-activity-info h4 {
+    margin: 0;
+}
