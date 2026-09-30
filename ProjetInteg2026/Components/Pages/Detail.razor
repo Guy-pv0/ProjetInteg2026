@@ -43,6 +43,35 @@
                 <span class="texte-courrant location-value">@activite?.DateHeur?.ToString("dd MMMM yyyy")</span>
             </div>
         </div>
+        @if (activiteSimilaire != null)
+{
+    <div class="similar-activity-box">
+
+        <h4 class="sous-titre">
+            Activité similaire
+        </h4>
+
+        <a href="/Detail/@activiteSimilaire.Id"
+           class="similar-activity-link">
+
+            <img src="@activiteSimilaire.ImageRef"
+                 alt="@activiteSimilaire.Titre"
+                 class="similar-activity-image" />
+
+            <div class="similar-activity-info">
+                <h4 class="titre">
+                    @activiteSimilaire.Titre
+                </h4>
+
+                <span class="texte-courrant">
+                    @activiteSimilaire.DateHeur?.ToString("dd MMMM yyyy")
+                </span>
+            </div>
+
+        </a>
+
+    </div>
+}
     </div>
 </div>
 
@@ -123,6 +152,7 @@
     private bool mapLoaded = false;
 
     private Activite? activite;
+    private Activite? activiteSimilaire;
 
 
     private bool showPopup = false;
@@ -195,14 +225,43 @@
         emailError = "Une erreur s'est produite lors de la réservation. Veuillez réessayer.";
     }
 }
-    protected override async Task OnInitializedAsync()
-    {
-        activite = await dbContext.Activites
-            .FirstOrDefaultAsync(a => a.Id == id);
+  protected override async Task OnParametersSetAsync()
+{
+    // Réinitialise les informations de l'ancienne activité
+    activite = null;
+    activiteSimilaire = null;
+    mapLoaded = false;
 
-                nombreInscriptions = await dbContext.Inscriptions
-                .CountAsync(i => i.IdActivite == id);
+    // Charge la nouvelle activité
+    activite = await dbContext.Activites
+        .Include(a => a.Categories)
+        .FirstOrDefaultAsync(a => a.Id == id);
+
+    // Nombre d'inscriptions
+    nombreInscriptions = await dbContext.Inscriptions
+        .CountAsync(i => i.IdActivite == id);
+
+    if (activite != null)
+    {
+        var categorieIds = activite.Categories
+            .Select(c => c.Id)
+            .ToList();
+
+        var activitesSimilaires = await dbContext.Activites
+            .Include(a => a.Categories)
+            .Where(a =>
+                a.Id != activite.Id &&
+                a.Categories.Any(c => categorieIds.Contains(c.Id)))
+            .ToListAsync();
+
+        if (activitesSimilaires.Count > 0)
+        {
+            activiteSimilaire = activitesSimilaires[
+                Random.Shared.Next(activitesSimilaires.Count)
+            ];
+        }
     }
+}
 
     
 
