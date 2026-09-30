@@ -20,6 +20,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
 builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<ServiceArchive>();
 
 // Validation des adresses courriel et envoi des liens de confirmation.
 builder.Services.Configure<OptionsCourriel>(builder.Configuration.GetSection("Courriel"));

@@ -18,6 +18,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Activite> Activites { get; set; }
 
+    public virtual DbSet<Archive> Archives { get; set; }
+
     public virtual DbSet<Categorie> Categories { get; set; }
 
     public virtual DbSet<Citoyen> Citoyens { get; set; }
@@ -76,6 +78,36 @@ public partial class AppDbContext : DbContext
                         join.HasKey("activiteId", "categorieId");
                         join.ToTable("activite_categorie");
                     });
+        });
+
+        modelBuilder.Entity<Archive>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("archive");
+
+            entity.HasIndex(e => e.DateAction, "dateAction");
+
+            entity.HasIndex(e => new { e.TypeEntite, e.IdEntite }, "entite");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.DateAction)
+                .HasColumnType("datetime")
+                .HasColumnName("dateAction");
+            entity.Property(e => e.IdUtilisateur).HasColumnName("idUtilisateur");
+            entity.Property(e => e.Identifiant)
+                .HasMaxLength(32)
+                .HasColumnName("identifiant");
+            entity.Property(e => e.Action)
+                .HasMaxLength(32)
+                .HasColumnName("action");
+            entity.Property(e => e.TypeEntite)
+                .HasMaxLength(32)
+                .HasColumnName("typeEntite");
+            entity.Property(e => e.IdEntite).HasColumnName("idEntite");
+            entity.Property(e => e.Details)
+                .HasColumnType("text")
+                .HasColumnName("details");
         });
 
         modelBuilder.Entity<Categorie>(entity =>

@@ -2,7 +2,9 @@
 
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Services
 @inject NavigationManager Navigation
+@inject ServiceArchive Archive
 @inject IJSRuntime JSRuntime
 
 
@@ -65,6 +67,10 @@
         db.Activites.Add(activite);
 
         await db.SaveChangesAsync();
+
+        // Apres SaveChanges : l'id genere par la BD est maintenant connu.
+        await Archive.EnregistrerAsync(ServiceArchive.Creation, "Activité", activite.Id,
+            ServiceArchive.Instantane(activite));
 
         message = "L'activité a été créée avec succès !";
 
