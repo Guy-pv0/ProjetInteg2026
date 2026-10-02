@@ -26,6 +26,15 @@
                 @activite?.CapaciteMax
             </span>
             <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">S'inscrire</button>
+            @if (activite?.DateHeur is DateTime)
+            {
+                <a class="btn btn-outline-success texte-courrant" href="@GoogleCalendarUrl" target="_blank" rel="noopener noreferrer">
+                    Google Agenda
+                </a>
+                <a class="btn btn-outline-success texte-courrant" href="@OutlookCalendarUrl" target="_blank" rel="noopener noreferrer">
+                    Outlook
+                </a>
+            }
         </div>
     </div>
 
@@ -123,6 +132,16 @@
                     <ValidationMessage For="@(() => citoyen.Telephone)" />
                 </div>
 
+                <div class="form-check mb-3 text-start">
+                    <InputCheckbox id="consentement" class="form-check-input" @bind-Value="consentement" />
+                    <label class="form-check-label texte-courrant" for="consentement">
+                        J’accepte que mes renseignements personnels soient utilisés pour gérer mon inscription à cette activité.
+                    </label>
+                    @if (!string.IsNullOrEmpty(consentementError))
+                    {
+                        <div class="text-danger">@consentementError</div>
+                    }
+                </div>
 
 
                 <button type="submit" class="btn btn-success texte-courrant" >
@@ -146,6 +165,7 @@
     public int id { get; set; }
     private string? emailError;
     private string? fullActivityError;
+    private string? consentementError;
 
     private int nombreInscriptions = 0;
 
@@ -156,23 +176,64 @@
 
 
     private bool showPopup = false;
+    private bool consentement;
 
     private Citoyen citoyen = new Citoyen();
     private string currentTime = DateTime.Now.ToString("HH:mm");
-    
+
+    private string GoogleCalendarUrl
+    {
+        get
+        {
+            var debut = activite!.DateHeur!.Value;
+            var fin = debut.AddHours(1);
+            var dates = Uri.EscapeDataString($"{debut.ToString("yyyyMMdd'T'HHmmss")} / {fin.ToString("yyyyMMdd'T'HHmmss")}".Replace(" ", ""));
+            var titre = Uri.EscapeDataString(activite.Titre ?? "Activité");
+            var lieu = Uri.EscapeDataString(activite.Lieu ?? "");
+            var description = Uri.EscapeDataString(activite.Description ?? "");
+
+            return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={dates}&details={description}&location={lieu}&ctz=America%2FToronto";
+        }
+    }
+
+    private string OutlookCalendarUrl
+    {
+        get
+        {
+            var debut = activite!.DateHeur!.Value;
+            var fin = debut.AddHours(1);
+            var titre = Uri.EscapeDataString(activite.Titre ?? "Activité");
+            var lieu = Uri.EscapeDataString(activite.Lieu ?? "");
+            var description = Uri.EscapeDataString(activite.Description ?? "");
+            var debutEncode = Uri.EscapeDataString(debut.ToString("yyyy-MM-dd'T'HH:mm:ss"));
+            var finEncode = Uri.EscapeDataString(fin.ToString("yyyy-MM-dd'T'HH:mm:ss"));
+
+            return $"https://outlook.office.com/calendar/0/deeplink/compose?subject={titre}&startdt={debutEncode}&enddt={finEncode}&body={description}&location={lieu}";
+        }
+    }
 
     private void OpenPopup()
     {
+        consentement = false;
+        consentementError = null;
         showPopup = true;
     }
     private void ClosePopup()
     {
         showPopup = false;
     }
+
     private async Task SaveUser()
 {
     emailError = null;
     fullActivityError = null;
+    consentementError = null;
+    if (!consentement)
+    {
+        consentementError = "Vous devez accepter l’utilisation de vos renseignements pour vous inscrire.";
+        return;
+    }
+
     using var transaction = await dbContext.Database.BeginTransactionAsync();
 
     try
@@ -218,6 +279,7 @@
         nombreInscriptions++;
         showPopup = false;
         citoyen = new Citoyen();
+        consentement = false;
     }
     catch (Exception)
     {

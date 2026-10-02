@@ -4,6 +4,8 @@ using ProjetInteg2026.Models;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using ProjetInteg2026.Services;
 using DnsClient;
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -36,7 +38,49 @@ builder.Services.AddSingleton<ILookupClient>(_ => new LookupClient(new LookupCli
 builder.Services.AddScoped<VerificateurCourriel>();
 builder.Services.AddScoped<ServiceCourriel>();
 
+builder.Services.AddLocalization(options =>
+    options.ResourcesPath = "Resources");
+
+var langues = new[]
+{
+    new CultureInfo("fr-CA"),
+    new CultureInfo("en-CA")
+};
+
+IResult DefinirCulture(string culture, HttpContext httpContext)
+{
+    var langue = langues.FirstOrDefault(
+        candidate => string.Equals(candidate.Name, culture, StringComparison.OrdinalIgnoreCase));
+
+    if (langue is null)
+    {
+        return Results.BadRequest();
+    }
+
+    httpContext.Response.Cookies.Append(
+        CookieRequestCultureProvider.DefaultCookieName,
+        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(langue)),
+        new CookieOptions
+        {
+            Expires = DateTimeOffset.UtcNow.AddYears(1),
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax
+        });
+
+    var returnUrl = httpContext.Request.Query["returnUrl"].ToString();
+    return Results.LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/" : returnUrl);
+}
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture("fr-CA");
+    options.SupportedCultures = langues;
+    options.SupportedUICultures = langues;
+});
+
 var app = builder.Build();
+
+app.UseRequestLocalization();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -49,6 +93,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
+
+app.MapGet("/culture/{culture}", DefinirCulture);
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
