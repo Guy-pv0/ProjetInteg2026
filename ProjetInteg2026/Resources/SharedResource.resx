@@ -18,6 +18,7 @@
   <data name="ActivitiesAndLeisure" xml:space="preserve"><value>Activités et loisirs</value></data>
   <data name="ActivitiesCalendar" xml:space="preserve"><value>Calendrier des activités</value></data>
   <data name="AvailableActivities" xml:space="preserve"><value>Activités disponibles</value></data>
+  <data name="SearchActivity" xml:space="preserve"><value>Rechercher une activité...</value></data>
   <data name="Categories" xml:space="preserve"><value>Catégories :</value></data>
   <data name="AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
   <data name="SelectedCategories" xml:space="preserve"><value>{0} catégorie(s) sélectionnée(s)</value></data>

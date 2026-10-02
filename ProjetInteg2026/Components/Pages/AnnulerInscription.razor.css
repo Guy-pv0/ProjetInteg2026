@@ -1,0 +1,9 @@
+.annulation {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem 0;
+}
+
+.annulation .btn {
+    margin-right: 0.5rem;
+}

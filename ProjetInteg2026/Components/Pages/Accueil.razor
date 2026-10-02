@@ -16,9 +16,8 @@
 <br />
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-<<<<<<< Updated upstream
 
-    <h3 class="titre mb-0">Activités disponibles</h3>
+    <h3 class="titre mb-0">@L["AvailableActivities"]</h3>
 
     <div class="d-flex align-items-center gap-3 flex-wrap">
 
@@ -26,40 +25,15 @@
         <div class="recherche-activite">
             <input type="text"
                    class="form-control"
-                   placeholder="Rechercher une activité..."
+                   placeholder="@L["SearchActivity"]"
                    @bind="recherche"
                    @bind:event="oninput" />
-=======
-    <h3 class="titre mb-0">@L["AvailableActivities"]</h3>
-    <div class="d-flex align-items-center gap-2">
-        <span class="titre mb-0">@L["Categories"]</span>
-        <div class="filtre-categorie-wrapper">
-            <button type="button" class="filtre-categorie" aria-expanded="@menuCategoriesOuvert" @onclick="BasculerMenuCategories">
-                @(categoriesSelectionneesIds.Count == 0
-                    ? L["AllCategories"].Value
-                    : L["SelectedCategories", categoriesSelectionneesIds.Count].Value)
-            </button>
-            @if (menuCategoriesOuvert)
-            {
-                <div class="filtre-categorie-menu">
-                    @foreach (var categorie in categories)
-                    {
-                        <label @key="categorie.Id" class="filtre-categorie-option">
-                            <input type="checkbox"
-                                   checked="@categoriesSelectionneesIds.Contains(categorie.Id)"
-                                   @onchange="(args) => ModifierSelectionCategorie(categorie.Id, args)" />
-                            <span>@categorie.Nom</span>
-                        </label>
-                    }
-                </div>
-            }
->>>>>>> Stashed changes
         </div>
 
         <!-- Catégories -->
         <div class="d-flex align-items-center gap-2">
 
-            <span class="titre mb-0">Catégories :</span>
+            <span class="titre mb-0">@L["Categories"]</span>
 
             <div class="filtre-categorie-wrapper">
 
@@ -69,8 +43,8 @@
                         @onclick="BasculerMenuCategories">
 
                     @(categoriesSelectionneesIds.Count == 0
-                        ? "Toutes les catégories"
-                        : $"{categoriesSelectionneesIds.Count} catégorie(s) sélectionnée(s)")
+                        ? L["AllCategories"].Value
+                        : L["SelectedCategories", categoriesSelectionneesIds.Count].Value)
 
                 </button>
 
