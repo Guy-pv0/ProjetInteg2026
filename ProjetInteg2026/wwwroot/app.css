@@ -254,3 +254,21 @@ h1:focus {
     color: #1e492d;
     opacity: 0.7;
 }
+
+.filtre-distance {
+    width: 100px;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #68B545;
+    border-radius: 4px;
+    background-color: #e0e0e0;
+    color: #1e492d;
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 200;
+    outline: none;
+}
+
+.filtre-distance:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: #1e492d;
+}
