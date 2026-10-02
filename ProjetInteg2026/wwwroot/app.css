@@ -231,3 +231,26 @@ h1:focus {
     font-family: 'TT Hoves', sans-serif;
     font-weight: 400;
 }
+
+.recherche-activite {
+    min-width: 220px;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #68B545;
+    border-radius: 4px;
+    background-color: #e0e0e0;
+    color: #1e492d;
+    font-family: 'TT Hoves', sans-serif;
+    font-weight: 200;
+    outline: none;
+}
+
+.recherche-activite:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: #68B545;
+}
+
+.recherche-activite::placeholder {
+    color: #1e492d;
+    opacity: 0.7;
+}

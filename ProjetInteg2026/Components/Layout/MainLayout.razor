@@ -2,38 +2,46 @@
 @implements IDisposable
 @inject EtatConnexion Etat
 @inject NavigationManager Navigation
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+@using System.Globalization
 
 <div class="page">
     <main>
         <div class="top-row navbar navbar-dark px-4">
             <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
-                <div class="navbar-brand titre">Activités Trois-Rivières</div>
+                <div class="navbar-brand titre">@L["Brand"]</div>
             </NavLink>
             <nav class="nav top-nav">
                 <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
-                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Accueil
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> @L["Home"]
                 </NavLink>
                 @if (Etat.isConnected)
                 {
                     @if (Etat.isAdmin)
                     {
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienAdmin">
-                            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Admin
+                            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> @L["Admin"]
                         </NavLink>
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Inscription">
-                            <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Créer un compte
+                            <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["CreateAccount"]
                         </NavLink>
                     }
                     <button type="button" class="nav-link texte-courrant btn btn-link" style="font-size: 1rem; color: #ffffff; text-decoration: none;" @onclick="Deconnexion">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Déconnexion
+                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["Logout"]
                     </button>
                 }
                 else
                 {
                     <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Connexion">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Connexion
+                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["Login"]
                     </NavLink>
                 }
+                <div class="d-flex align-items-center gap-2 ms-2" role="group" aria-label="@L["Language"]">
+                    <a class="btn btn-sm @(CultureInfo.CurrentUICulture.Name == "fr-CA" ? "btn-light" : "btn-outline-light")"
+                       href="@LienCulture("fr-CA")" data-enhance-nav="false" lang="fr-CA" aria-label="Français">FR</a>
+                    <a class="btn btn-sm @(CultureInfo.CurrentUICulture.Name == "en-CA" ? "btn-light" : "btn-outline-light")"
+                       href="@LienCulture("en-CA")" data-enhance-nav="false" lang="en-CA" aria-label="English">EN</a>
+                </div>
             </nav>
         </div>
 
@@ -52,18 +60,18 @@
             <div class="footer-content">
                 <div class="footer-column footer-brand">
                     <h2 class="titre" style="font-size: 2rem;">Trois-Rivières</h2>
-                    <p class="texte-courrant">Des activités pour toute la communauté.</p>
+                    <p class="texte-courrant">@L["Tagline"]</p>
                 </div>
                 <nav class="footer-column" aria-label="Navigation du pied de page">
-                    <h3 class="titre" style="font-size: 1.5rem;">Navigation</h3>
-                    <NavLink href="" Match="NavLinkMatch.All" class="texte-courrant">Accueil</NavLink>
+                        <h3 class="titre" style="font-size: 1.5rem;">@L["Navigation"]</h3>
+                        <NavLink href="" Match="NavLinkMatch.All" class="texte-courrant">@L["Home"]</NavLink>
                     @if (Etat.isConnected)
                     {
                         <button type="button" class="texte-courrant btn btn-link p-0 text-start" style="text-decoration: none;" @onclick="Deconnexion"></button>
                     }
                     else
                     {
-                        <NavLink href="Connexion" class="texte-courrant">Connexion</NavLink>
+                        <NavLink href="Connexion" class="texte-courrant">@L["Login"]</NavLink>
                     }
                 </nav>
                 <!--<nav class="footer-column" aria-label="Informations du pied de page">
@@ -72,7 +80,7 @@
                     <a href="/" class="texte-courrant">Vie privée</a>
                 </nav>-->
             </div>
-            <div class="footer-bottom texte-courrant">© 2026 Trois-Rivières. Tous droits réservés.</div>
+            <div class="footer-bottom texte-courrant">@L["Copyright"]</div>
             <img src="images/vtr_noir.svg" alt="Trois-Rivières" class="footer-logo" />
         </footer>
     </main>
@@ -95,6 +103,12 @@
 
     // La route Admin exige l'id de l'utilisateur connecte.
     private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
+    private string LienCulture(string culture)
+    {
+        var pageActuelle = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        return $"/culture/{culture}?returnUrl={Uri.EscapeDataString(pageActuelle)}";
+    }
 
     private void Rafraichir() => InvokeAsync(StateHasChanged);
 

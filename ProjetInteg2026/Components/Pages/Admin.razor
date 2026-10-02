@@ -5,6 +5,7 @@
 
 @inject AppDbContext db
 @inject EtatConnexion Etat
+@inject ServiceArchive Archive
 @inject NavigationManager Navigation
 
 
@@ -93,8 +94,12 @@
         Activite? activite = await db.Activites.FindAsync(id);
         if (activite != null)
         {
+            // Copie prise avant la suppression : c'est tout ce qu'il restera de l'activité.
+            var instantane = ServiceArchive.Instantane(activite);
+
             db.Activites.Remove(activite);
             await db.SaveChangesAsync();
+            await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Activité", id, instantane);
             activites.Remove(activite);
 
             ClosePopup();
