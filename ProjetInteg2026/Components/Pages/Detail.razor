@@ -28,12 +28,12 @@
             <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">S'inscrire</button>
             @if (activite?.DateHeur is DateTime)
             {
-                <a class="btn btn-outline-success texte-courrant" href="@GoogleCalendarUrl" target="_blank" rel="noopener noreferrer">
-                    Google Agenda
-                </a>
-                <a class="btn btn-outline-success texte-courrant" href="@OutlookCalendarUrl" target="_blank" rel="noopener noreferrer">
-                    Outlook
-                </a>
+                <button type="button" class="btn-outline-success texte-courrant" style="border-radius: 5px;" @onclick="OpenGoogleCalendar" aria-label="Ajouter à Google Agenda">
+                    <img src="/images/agenda.png" style="width: 55px; height: 55px;" alt="" class="calendar-icon" />
+                </button>
+                <button type="button" class="btn-outline-success texte-courrant" style="border-radius: 5px; width: 60px; height: 60px;" @onclick="OpenOutlookCalendar" aria-label="Ajouter à Outlook">
+                    <img src="/images/outlook.webp" style="width: 45px; height: 45px;" alt="" class="calendar-icon" />
+                </button>
             }
         </div>
     </div>
@@ -210,6 +210,16 @@
 
             return $"https://outlook.office.com/calendar/0/deeplink/compose?subject={titre}&startdt={debutEncode}&enddt={finEncode}&body={description}&location={lieu}";
         }
+    }
+
+    private async Task OpenGoogleCalendar()
+    {
+        await JS.InvokeVoidAsync("open", GoogleCalendarUrl, "_blank");
+    }
+
+    private async Task OpenOutlookCalendar()
+    {
+        await JS.InvokeVoidAsync("open", OutlookCalendarUrl, "_blank");
     }
 
     private void OpenPopup()

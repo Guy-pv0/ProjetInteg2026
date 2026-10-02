@@ -9,8 +9,9 @@
 @inject AppDbContext db
 
 
-<h1 class="d-flex justify-content-center">Modifié une activité</h1>
-<div class="d-flex justify-content-center align-items-center">
+<div class="activity-form-page">
+<h1 class="titre activity-form-title">Modifier une activité</h1>
+<div class="activity-form-wrapper">
 
     @if (activite == null)
 {
@@ -18,54 +19,54 @@
 }
 else
 {
-    <EditForm Model="activite" OnValidSubmit="ModifierActivite">
+    <EditForm Model="activite" OnValidSubmit="ModifierActivite" class="activity-form">
         <DataAnnotationsValidator />
-        
-        <label>Titre de l'activité :</label>
-        <br>
-        <InputText @bind-Value="activite.Titre" class="form-input" />
-    <ValidationMessage For="@(() => activite.Titre)" />
 
-        <br>
-        <label>Description :</label>
-        <br>
-        <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
-        <ValidationMessage For="@(() => activite.Description)" />
+        <div class="activity-form-grid">
+            <div class="form-field form-field-wide">
+                <label class="texte-courrant" for="titre">Titre de l'activité</label>
+                <InputText id="titre" @bind-Value="activite.Titre" class="form-control form-input texte-courrant" />
+                <ValidationMessage For="@(() => activite.Titre)" />
+            </div>
 
-        <br>
-        <label>Date et heure :</label>
-        <br>
+            <div class="form-field form-field-wide">
+                <label class="texte-courrant" for="description">Description</label>
+                <InputTextArea id="description" @bind-Value="activite.Description" class="form-control form-textarea texte-courrant" />
+                <ValidationMessage For="@(() => activite.Description)" />
+            </div>
 
-        <input type="datetime-local" @bind="activite.DateHeur" class="form-input" />
+            <div class="form-field">
+                <label class="texte-courrant" for="date-heure">Date et heure</label>
+                <input id="date-heure" type="datetime-local" @bind="activite.DateHeur" class="form-control form-input texte-courrant" />
+                <ValidationMessage For="@(() => activite.DateHeur)" />
+            </div>
 
-    <ValidationMessage For="@(() => activite.DateHeur)" />
+            <div class="form-field">
+                <label class="texte-courrant" for="capacite">Capacité maximale</label>
+                <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" class="form-control form-input texte-courrant" />
+                <ValidationMessage For="@(() => activite.CapaciteMax)" />
+            </div>
 
-        <br>
-        <label>Capacité maximale :</label>
-        <br>
-        <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
-    <ValidationMessage For="@(() => activite.CapaciteMax)" />
+            <div class="form-field">
+                <label class="texte-courrant" for="lieu">Lieu</label>
+                <InputText id="lieu" @bind-Value="activite.Lieu" class="form-control form-input texte-courrant" />
+                <ValidationMessage For="@(() => activite.Lieu)" />
+            </div>
 
-        <br>
-        <label>Lieu :</label>
-        <br>
-        <InputText @bind-Value="activite.Lieu" class="form-input" />
-    <ValidationMessage For="@(() => activite.Lieu)" />
+            <div class="form-field">
+                <label class="texte-courrant" for="image">Image</label>
+                <InputText id="image" @bind-Value="activite.ImageRef" class="form-control form-input texte-courrant" />
+                <ValidationMessage For="@(() => activite.ImageRef)" />
+            </div>
+        </div>
 
-        <br>
-        <label>Image :</label>
-        <br>
-        <InputText @bind-Value="activite.ImageRef" class="form-input" />
-    <ValidationMessage For="@(() => activite.ImageRef)" />
-
-        <br><br>
-
-        <button type="submit" class="btn btn-success">
-            Modifier
-        </button>
+        <div class="activity-form-actions">
+            <button type="submit" class="btn btn-success texte-courrant">Modifier</button>
+        </div>
 
     </EditForm>
 }
+</div>
 </div>
 
 @code {
