@@ -2,19 +2,21 @@
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext dbContext
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Accueil</PageTitle>
+<PageTitle>@L["Home"]</PageTitle>
 
 <section class="background-section" style="padding-left: 20px;">
     <div class="section-content" style="padding-left: 20px;">
-        <h5 class="titre" style="font-size: 3.7rem;">Activités et loisirs</h5>
-        <h2 class="titre" style="font-size: 4rem; font-weight: bold;">Calendrier des activités</h2>
+        <h5 class="titre" style="font-size: 3.7rem;">@L["ActivitiesAndLeisure"]</h5>
+        <h2 class="titre" style="font-size: 4rem; font-weight: bold;">@L["ActivitiesCalendar"]</h2>
     </div>
 </section>
 
 <br />
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+<<<<<<< Updated upstream
 
     <h3 class="titre mb-0">Activités disponibles</h3>
 
@@ -27,6 +29,31 @@
                    placeholder="Rechercher une activité..."
                    @bind="recherche"
                    @bind:event="oninput" />
+=======
+    <h3 class="titre mb-0">@L["AvailableActivities"]</h3>
+    <div class="d-flex align-items-center gap-2">
+        <span class="titre mb-0">@L["Categories"]</span>
+        <div class="filtre-categorie-wrapper">
+            <button type="button" class="filtre-categorie" aria-expanded="@menuCategoriesOuvert" @onclick="BasculerMenuCategories">
+                @(categoriesSelectionneesIds.Count == 0
+                    ? L["AllCategories"].Value
+                    : L["SelectedCategories", categoriesSelectionneesIds.Count].Value)
+            </button>
+            @if (menuCategoriesOuvert)
+            {
+                <div class="filtre-categorie-menu">
+                    @foreach (var categorie in categories)
+                    {
+                        <label @key="categorie.Id" class="filtre-categorie-option">
+                            <input type="checkbox"
+                                   checked="@categoriesSelectionneesIds.Contains(categorie.Id)"
+                                   @onchange="(args) => ModifierSelectionCategorie(categorie.Id, args)" />
+                            <span>@categorie.Nom</span>
+                        </label>
+                    }
+                </div>
+            }
+>>>>>>> Stashed changes
         </div>
 
         <!-- Catégories -->
@@ -88,7 +115,7 @@
                 <img src="@activite.ImageRef" alt="@activite.Titre" class="card-img-top" width="200" height="200" />
                 <h4 class="card-title titre" style="padding-top: 20px">@activite.Titre</h4>
                 <h5 class="card-title sous-titre">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
-                <p class="card-text">Nombres de places restantes</p>
+                <p class="card-text">@L["RemainingPlaces"]</p>
                 <h5 class="card-title sous-titre">@placesRestantes / @capaciteMax</h5>
             </div>
         </a>

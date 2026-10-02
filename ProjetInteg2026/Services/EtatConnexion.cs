@@ -41,8 +41,10 @@ public class EtatConnexion
             if (resultat.Success && resultat.Value > 0)
             {
                 using var db = await _factory.CreateDbContextAsync();
+                // Le compte doit encore exister ET etre confirme : un compte
+                // supprime ou invalide entre-temps perd sa session.
                 Utilisateur = await db.Utilisateurs
-                    .FirstOrDefaultAsync(u => u.Id == resultat.Value);
+                    .FirstOrDefaultAsync(u => u.Id == resultat.Value && u.EstValide);
             }
         }
         catch (Exception)

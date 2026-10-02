@@ -5,8 +5,10 @@
 @using System.Text
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Services
 
 @inject AppDbContext db
+@inject ServiceArchive Archive
 @inject IJSRuntime JS
 
 <PageTitle>Liste des participants</PageTitle>
@@ -118,6 +120,18 @@
             // On supprime la participation, pas le citoyen lui-même.
             db.Inscriptions.Remove(inscription);
             await db.SaveChangesAsync();
+
+            var citoyen = citoyens.FirstOrDefault(c => c.Id == idCitoyen);
+            await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new
+            {
+                inscription.IdActivite,
+                inscription.IdCitoyen,
+                citoyen?.Prenom,
+                citoyen?.Nom,
+                citoyen?.Email,
+                inscription.DateInscription,
+                inscription.Statut
+            });
 
             citoyens.RemoveAll(c => c.Id == idCitoyen);
         }

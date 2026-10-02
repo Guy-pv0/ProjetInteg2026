@@ -2,7 +2,9 @@
 
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Services
 @inject NavigationManager Navigation
+@inject ServiceArchive Archive
 @inject IJSRuntime JSRuntime
 @inject AppDbContext db
 
@@ -82,7 +84,14 @@ private async Task ModifierActivite()
     if (activite == null)
         return;
 
+    // Lu avant SaveChanges, sinon EF oublie les anciennes valeurs.
+    var changements = ServiceArchive.Changements(db.Entry(activite));
+
     await db.SaveChangesAsync();
+
+    // Rien a archiver si l'admin a soumis le formulaire sans rien changer.
+    if (changements.Count > 0)
+        await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activite.Id, changements);
 
     await JSRuntime.InvokeVoidAsync("history.back");
 }
