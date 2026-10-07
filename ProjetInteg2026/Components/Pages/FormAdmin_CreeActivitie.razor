@@ -6,26 +6,26 @@
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
 @inject IJSRuntime JSRuntime
-
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @inject AppDbContext db
 
 
 <h1 class="d-flex justify-content-center">
-    Créer une nouvelle activité
+    @L["CreateNewActivity"]
 </h1>
 
 <div class="d-flex justify-content-center align-items-center">
 
     <EditForm Model="activite" OnValidSubmit="CreerActivite">
 
-    <label>Titre de l'activité :</label>
+    <label>@L["ActivityTitle"] :</label>
     <InputText @bind-Value="activite.Titre" class="form-input" />
 
-    <label>Description :</label>
+    <label>@L["ActivityDescription"] :</label>
     <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
 
-    <label>Date et heure :</label>
+    <label>@L["DateTime"] :</label>
 
     <input type="datetime-local"
        @bind="activite.DateHeur"
@@ -34,13 +34,13 @@
     <ValidationMessage For="@(() => activite.DateHeur)" />
 
 
-    <label>Capacité maximale :</label>
+    <label>@L["MaximumCapacity"] :</label>
     <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
 
-    <label>Lieu :</label>
+    <label>@L["Location"] :</label>
     <InputText @bind-Value="activite.Lieu" class="form-input" />
 
-    <label>Image :</label>
+    <label>@L["Image"] :</label>
     <InputText @bind-Value="activite.ImageRef" class="form-input" />
 
     <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
@@ -48,7 +48,7 @@
     @if (champsSupplementaires.Any())
     {
         <hr />
-        <h4>Informations supplémentaires</h4>
+        <h4>@L["AdditionalInformation"]</h4>
 
         @foreach (var champ in champsSupplementaires)
         {
@@ -92,7 +92,7 @@
     }
 
     <br><br>
-    <button type="submit" class="btn btn-success">Créer</button>
+    <button type="submit" class="btn btn-success">@L["Create"]</button>
 
 </EditForm>
 
@@ -164,7 +164,7 @@
         await Archive.EnregistrerAsync(ServiceArchive.Creation, "Activité", activite.Id,
             ServiceArchive.Instantane(activite));
 
-        message = "L'activité a été créée avec succès !";
+        message = L["ActivityCreatedSuccess"];
 
         activite = new();
         await JSRuntime.InvokeVoidAsync("history.back");

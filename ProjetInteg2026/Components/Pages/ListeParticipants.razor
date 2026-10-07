@@ -12,10 +12,14 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 
+<PageTitle>@L["ParticipantsDeLActivite", idActivite]</PageTitle>
 
-<PageTitle>@L["Participants"] - @NomActivite</PageTitle>
 
-<div class="participants-page">
+    <h1>@L["ParticipantsDeLActivite", idActivite]</h1>
+
+    <button type="button" class="btn btn-success" @onclick="DownloadCsv">
+        @L["ExportParticipantsCsv"]
+    </button>
 
     <h1 class="titre participants-titre" style="font-size: 5rem; margin-bottom: 1rem;">@NomActivite</h1>
 
@@ -33,16 +37,16 @@
         <ul class="participants-liste">
             @foreach (var citoyen in citoyens)
             {
-                <li class="participant-carte">
-                    <div class="participant-infos">
-                        <span class="participant-nom titre">@citoyen.Prenom @citoyen.Nom</span>
-                        <span class="participant-contact texte-courrant">@citoyen.Email</span>
-                        @if (!string.IsNullOrWhiteSpace(citoyen.Telephone))
-                        {
-                            <span class="participant-contact texte-courrant">@citoyen.Telephone</span>
-                        }
-                    </div>
-                    <button type="button" class="btn btn-danger" @onclick="() => OpenPopup(citoyen.Id)">@L["RetirerParticipant"]</button>
+                <li class="list-group-item">
+
+                    @citoyen.Prenom @citoyen.Nom
+
+                    <button type="button"
+                            @onclick="() => OpenPopup(citoyen.Id)"
+                            class="btn btn-danger">
+                        @L["DeleteThisParticipant"]
+                    </button>
+
                 </li>
             }
         </ul>
@@ -53,11 +57,20 @@
     <div class="modal-background">
         <div class="modal-box">
 
-            <h3>@L["ConfirmerRetraitParticipant"]</h3>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-danger" @onclick="ClosePopup">@L["Non"]</button>
-                <button type="button" class="btn btn-success" @onclick="SupprimerParticipant">@L["Oui"]</button>
-            </div>
+            <h3>@L["AreYouSure"]</h3>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    @onclick="ClosePopup">
+                @L["No"]
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="SupprimerParticipant">
+                @L["Yes"]
+            </button>
+
         </div>
     </div>
 }

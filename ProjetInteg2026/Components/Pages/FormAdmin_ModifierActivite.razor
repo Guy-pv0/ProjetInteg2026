@@ -7,15 +7,16 @@
 @inject ServiceArchive Archive
 @inject IJSRuntime JSRuntime
 @inject AppDbContext db
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 
 <div class="activity-form-page">
-<h1 class="titre activity-form-title">Modifier une activité</h1>
+<h1 class="titre activity-form-title">@L["ChangeActivity"]</h1>
 <div class="activity-form-wrapper">
 
     @if (activite == null)
 {
-    <p>Chargement de l'activité...</p>
+    <p>@L["LoadingActivity"]</p>
 }
 else
 {
@@ -24,37 +25,37 @@ else
 
         <div class="activity-form-grid">
             <div class="form-field form-field-wide">
-                <label class="texte-courrant" for="titre">Titre de l'activité</label>
+                <label class="texte-courrant" for="titre">@L["ActivityTitle"]</label>
                 <InputText id="titre" @bind-Value="activite.Titre" class="form-control form-input texte-courrant" />
                 <ValidationMessage For="@(() => activite.Titre)" />
             </div>
 
             <div class="form-field form-field-wide">
-                <label class="texte-courrant" for="description">Description</label>
+                <label class="texte-courrant" for="description">@L["ActivityDescription"]</label>
                 <InputTextArea id="description" @bind-Value="activite.Description" class="form-control form-textarea texte-courrant" />
                 <ValidationMessage For="@(() => activite.Description)" />
             </div>
 
             <div class="form-field">
-                <label class="texte-courrant" for="date-heure">Date et heure</label>
+                <label class="texte-courrant" for="date-heure">@L["DateTime"]</label>
                 <input id="date-heure" type="datetime-local" @bind="activite.DateHeur" class="form-control form-input texte-courrant" />
                 <ValidationMessage For="@(() => activite.DateHeur)" />
             </div>
 
             <div class="form-field">
-                <label class="texte-courrant" for="capacite">Capacité maximale</label>
+                <label class="texte-courrant" for="capacite">@L["MaximumCapacity"]</label>
                 <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" class="form-control form-input texte-courrant" />
                 <ValidationMessage For="@(() => activite.CapaciteMax)" />
             </div>
 
             <div class="form-field">
-                <label class="texte-courrant" for="lieu">Lieu</label>
+                <label class="texte-courrant" for="lieu">@L["Location"]</label>
                 <InputText id="lieu" @bind-Value="activite.Lieu" class="form-control form-input texte-courrant" />
                 <ValidationMessage For="@(() => activite.Lieu)" />
             </div>
 
             <div class="form-field">
-                <label class="texte-courrant" for="image">Image</label>
+                <label class="texte-courrant" for="image">@L["Image"]</label>
                 <InputText id="image" @bind-Value="activite.ImageRef" class="form-control form-input texte-courrant" />
                 <ValidationMessage For="@(() => activite.ImageRef)" />
             </div>
@@ -114,7 +115,7 @@ else
         <br><br>
 
         <button type="submit" class="btn btn-success">
-            Modifier
+            @L["Modify"]
         </button>
 
     </EditForm>

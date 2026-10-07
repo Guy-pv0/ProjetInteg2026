@@ -35,9 +35,9 @@
                     <h3 class="card-title admin-card-title titre">@activite.Titre</h3>
                     <h4 class="card-text texte-courrant">@placesRestantes / @capaciteMax</h4>
                     <div class="admin-card-actions">
-                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning">@L["ModifyActivity"]</a>
-                        <button type="button" class="btn btn-danger" @onclick="() => OpenPopup(activite.Id)"> @L["DeleteActivity"]</button>
-                        <a href="Participants/@activite.Id" class="btn btn-primary">@L["ViewParticipants"]</a>
+                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
+                        <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
+                        <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">@L["ViewParticipants"]</a>
                     </div>
                 </div>
             </div>

@@ -1,21 +1,22 @@
 @inject AppDbContext Db
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 <section class="mb-4 p-3 border rounded">
     <div class="d-flex flex-wrap gap-2 align-items-end">
         <div>
-            <label class="form-label">Nom du champ</label>
+            <label class="form-label">@L["FieldName"]</label>
             <input class="form-control" @bind="nouveauChamp.Nom" />
         </div>
         <div>
-            <label class="form-label">Type</label>
+            <label class="form-label">@L["FieldType"]</label>
             <select class="form-select" @bind="nouveauChamp.TypeChamp">
-                <option value="text">Texte</option>
-                <option value="number">Nombre</option>
-                <option value="date">Date</option>
-                <option value="bool">Oui / Non</option>
+                <option value="text">@L["Text"]</option>
+                <option value="number">@L["Number"]</option>
+                <option value="date">@L["Date"]</option>
+                <option value="bool">@L["YesNo"]</option>
             </select>
         </div>
-        <button type="button" class="btn btn-primary" @onclick="AjouterChamp">Ajouter le champ</button>
+        <button type="button" class="btn btn-primary" @onclick="AjouterChamp">@L["AddField"]</button>
     </div>
 
     @if (Champs.Any())
@@ -26,7 +27,7 @@
                 <li class="d-flex justify-content-between align-items-center gap-3 mb-2">
                     <span>@champ.Nom (@champ.TypeChamp)</span>
                     <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => DesactiverChamp(champ.Id)">
-                        Désactiver
+                        @L["Disable"]
                     </button>
                 </li>
             }

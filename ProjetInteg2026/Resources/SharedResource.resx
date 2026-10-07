@@ -18,6 +18,7 @@
   <data name="ActivitiesAndLeisure" xml:space="preserve"><value>Activités et loisirs</value></data>
   <data name="ActivitiesCalendar" xml:space="preserve"><value>Calendrier des activités</value></data>
   <data name="AvailableActivities" xml:space="preserve"><value>Activités disponibles</value></data>
+  <data name="SearchActivity" xml:space="preserve"><value>Rechercher une activité...</value></data>
   <data name="Categories" xml:space="preserve"><value>Catégories :</value></data>
   <data name="AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
   <data name="SelectedCategories" xml:space="preserve"><value>{0} catégorie(s) sélectionnée(s)</value></data>
@@ -29,13 +30,76 @@
   <data name="DeleteActivity" xml:space="preserve"><value>Supprimer l'activité</value></data>
   <data name="ChangeActivity" xml:space="preserve"><value>Modifier l'activité</value></data>
   <data name="ViewParticipants" xml:space="preserve"><value>Voir les participants</value></data>
-  <data name="Participants" xml:space="preserve"><value>Participants</value></data>
-  <data name="RetourAdmin" xml:space="preserve"><value>← Retour à la liste des activités</value></data>
-  <data name="ExporterCsv" xml:space="preserve"><value>Exporter en CSV</value></data>
-  <data name="AucunParticipant" xml:space="preserve"><value>Aucun participant n'est inscrit à cette activité.</value></data>
-  <data name="RetirerParticipant" xml:space="preserve"><value>Retirer le participant</value></data>
-  <data name="ConfirmerRetraitParticipant" xml:space="preserve"><value>Êtes-vous sûr de vouloir retirer ce participant ?</value></data>
-  <data name="Oui" xml:space="preserve"><value>Oui</value></data>
-  <data name="Non" xml:space="preserve"><value>Non</value></data>
-
+  <data name="Portail" xml:space="preserve"><value>Portail</value></data>
+  <data name="ContactUs" xml:space="preserve"><value>Nous joindre</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Vie privée</value></data>
+  <data name="FooterNavigation" xml:space="preserve"><value>Navigation du pied de page</value></data>
+  <data name="CreateNewActivity" xml:space="preserve"><value>Créer une nouvelle activité</value></data>
+  <data name="ActivityTitle" xml:space="preserve"><value>Titre de l'activité</value></data>
+  <data name="ActivityDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="DateTime" xml:space="preserve"><value>Date et heure</value></data>
+  <data name="MaximumCapacity" xml:space="preserve"><value>Capacité maximale</value></data>
+  <data name="Location" xml:space="preserve"><value>Lieu</value></data>
+  <data name="Image" xml:space="preserve"><value>Image</value></data>
+  <data name="AdditionalInformation" xml:space="preserve"><value>Informations supplémentaires</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Nom du champ</value></data>
+  <data name="FieldType" xml:space="preserve"><value>Type</value></data>
+  <data name="AddField" xml:space="preserve"><value>Ajouter le champ</value></data>
+  <data name="Disable" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="Text" xml:space="preserve"><value>Texte</value></data>
+  <data name="Number" xml:space="preserve"><value>Nombre</value></data>
+  <data name="YesNo" xml:space="preserve"><value>Oui / Non</value></data>
+  <data name="Create" xml:space="preserve"><value>Créer</value></data>
+  <data name="Modify" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Registration" xml:space="preserve"><value>Inscription</value></data>
+  <data name="Username" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="EnterUsername" xml:space="preserve"><value>Entrez votre identifiant</value></data>
+  <data name="EmailAddress" xml:space="preserve"><value>Courriel</value></data>
+  <data name="Password" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="EnterPassword" xml:space="preserve"><value>Entrez votre mot de passe</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>Afficher</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>Cacher</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Répéter votre mot de passe</value></data>
+  <data name="Submit" xml:space="preserve"><value>Soumettre</value></data>
+  <data name="EnterCredentials" xml:space="preserve"><value>Entrez votre identifiant et votre mot de passe.</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Identifiant ou mot de passe invalide.</value></data>
+  <data name="AccountNotActivated" xml:space="preserve"><value>Ce compte n'est pas encore activé. Cliquez sur le lien de confirmation envoyé à {0}.</value></data>
+  <data name="EmailConfirmationLink" xml:space="preserve"><value>Un lien de confirmation y sera envoyé.</value></data>
+  <data name="CreateAccountButton" xml:space="preserve"><value>Créer le compte</value></data>
+  <data name="Processing" xml:space="preserve"><value>Traitement...</value></data>
+  <data name="ResendEmail" xml:space="preserve"><value>Renvoyer le courriel</value></data>
+  <data name="ReturnToAdmin" xml:space="preserve"><value>Retour à la page Admin</value></data>
+  <data name="CreateAccountPlaceholder" xml:space="preserve"><value>Nom utilisateur</value></data>
+  <data name="EmailPlaceholder" xml:space="preserve"><value>prenom.nom@exemple.com</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>Entrer votre mot de passe</value></data>
+  <data name="ConfirmPasswordPlaceholder" xml:space="preserve"><value>Entrer votre mot de passe</value></data>
+  <data name="FillAllFields" xml:space="preserve"><value>Remplissez tous les champs.</value></data>
+  <data name="PasswordsDoNotMatch" xml:space="preserve"><value>Les mots de passe ne correspondent pas.</value></data>
+  <data name="ActivityCreatedSuccess" xml:space="preserve"><value>L'activité a été créée avec succès !</value></data>
+  <data name="LoadingActivity" xml:space="preserve"><value>Chargement de l'activité...</value></data>
+  <data name="DeleteActivityConfirmation" xml:space="preserve"><value>Êtes-vous sur de vouloir supprimer l'activité ?</value></data>
+  <data name="Yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="No" xml:space="preserve"><value>Non</value></data>
+  <data name="Inscriptions" xml:space="preserve"><value>Inscriptions</value></data>
+  <data name="Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="Paiements" xml:space="preserve"><value>Paiements</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Préférences</value></data>
+  <data name="UserPortal" xml:space="preserve"><value>Portail utilisateur</value></data>
+  <data name="UserPortalDescription" xml:space="preserve"><value>Retrouvez vos inscriptions, documents, paiements et préférences.</value></data>
+  <data name="MyRegistrations" xml:space="preserve"><value>Mes inscriptions</value></data>
+  <data name="NoActiveRegistration" xml:space="preserve"><value>Aucune inscription active.</value></data>
+  <data name="Activity" xml:space="preserve"><value>Activité</value></data>
+  <data name="Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>Confirmée</value></data>
+  <data name="ThisSectionComingSoon" xml:space="preserve"><value>Cette section sera bientôt disponible.</value></data>
+  <data name="MyDocuments" xml:space="preserve"><value>Mes documents</value></data>
+  <data name="MyPayments" xml:space="preserve"><value>Mes paiements</value></data>
+  <data name="MyPreferences" xml:space="preserve"><value>Mes préférences</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>Afficher le mot de passe</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>Cacher le mot de passe</value></data>
+  <data name="ParticipantsDeLActivite" xml:space="preserve"><value>Participants de l'activité {0}</value></data>
+  <data name="ExportParticipantsCsv" xml:space="preserve"><value>Exporter la liste de participants en CSV</value></data>
+  <data name="DeleteThisParticipant" xml:space="preserve"><value>Supprimer ce participant</value></data>
+  <data name="AreYouSure" xml:space="preserve"><value>Êtes-vous sûr ?</value></data>
 </root>
