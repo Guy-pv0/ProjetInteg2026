@@ -1,0 +1,112 @@
+@page "/portail"
+@using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@inject AppDbContext dbContext
+@inject EtatConnexion Etat
+
+<PageTitle>Portail utilisateur</PageTitle>
+
+<main class="container py-4">
+	<div class="mb-4">
+		<h1 class="display-6 fw-bold">Portail utilisateur</h1>
+		<p class="text-muted">Retrouvez vos inscriptions, documents, paiements et préférences.</p>
+	</div>
+
+	<div class="row g-4">
+		<div class="col-12 col-md-4 col-lg-3">
+			<div class="list-group shadow-sm">
+				<button type="button" class="list-group-item list-group-item-action @(section == "inscriptions" ? "active" : "")" @onclick='() => ChangerSection("inscriptions")'>
+					<span class="me-2">📝</span> Inscriptions
+				</button>
+				<button type="button" class="list-group-item list-group-item-action @(section == "documents" ? "active" : "")" @onclick='() => ChangerSection("documents")'>
+					<span class="me-2">📄</span> Documents
+				</button>
+				<button type="button" class="list-group-item list-group-item-action @(section == "paiements" ? "active" : "")" @onclick='() => ChangerSection("paiements")'>
+					<span class="me-2">💳</span> Paiements
+				</button>
+				<button type="button" class="list-group-item list-group-item-action @(section == "preferences" ? "active" : "")" @onclick='() => ChangerSection("preferences")'>
+					<span class="me-2">⚙️</span> Préférences
+				</button>
+			</div>
+		</div>
+
+		<div class="col-12 col-md-8 col-lg-9">
+			<section class="card border-0 shadow-sm">
+				<div class="card-body p-4">
+					@if (section == "inscriptions")
+					{
+						<h2 class="h4 mb-4">Mes inscriptions</h2>
+						@if (inscriptionsActives.Count == 0)
+						{
+							<div class="alert alert-light border mb-0">Aucune inscription active.</div>
+						}
+						else
+						{
+							<div class="table-responsive">
+								<table class="table align-middle mb-0">
+									<thead>
+										<tr>
+											<th>Activité</th>
+											<th>Date</th>
+											<th>Statut</th>
+										</tr>
+									</thead>
+									<tbody>
+										@foreach (var inscription in inscriptionsActives)
+										{
+											<tr>
+												<td>@inscription.IdActiviteNavigation.Titre</td>
+												<td>@inscription.IdActiviteNavigation.DateHeur?.ToString("dd MMMM yyyy")</td>
+												<td><span class="badge text-bg-success">Confirmée</span></td>
+											</tr>
+										}
+									</tbody>
+								</table>
+							</div>
+						}
+					}
+					else
+					{
+						<h2 class="h4 mb-3">@Titres[section]</h2>
+						<div class="alert alert-light border mb-0">Cette section sera bientôt disponible.</div>
+					}
+				</div>
+			</section>
+		</div>
+	</div>
+</main>
+
+@code {
+	private string section = "inscriptions";
+	private List<ProjetInteg2026.Models.Inscription> inscriptionsActives = new();
+
+	private readonly Dictionary<string, string> Titres = new()
+	{
+		["documents"] = "Mes documents",
+		["paiements"] = "Mes paiements",
+		["preferences"] = "Mes préférences"
+	};
+
+	private void ChangerSection(string nouvelleSection)
+	{
+		section = nouvelleSection;
+	}
+
+	protected override async Task OnInitializedAsync()
+	{
+		await Etat.RestaurerAsync();
+
+		var courriel = Etat.Utilisateur?.Courriel;
+		if (string.IsNullOrWhiteSpace(courriel))
+		{
+			return;
+		}
+
+		inscriptionsActives = await dbContext.Inscriptions
+			.Include(i => i.IdActiviteNavigation)
+			.Where(i => i.IdCitoyenNavigation.Email == courriel && i.Statut == "Confirmee")
+			.OrderBy(i => i.IdActiviteNavigation.DateHeur)
+			.ToListAsync();
+	}
+}
