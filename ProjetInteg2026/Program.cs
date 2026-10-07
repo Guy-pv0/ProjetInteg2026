@@ -13,7 +13,8 @@ var connectionString =
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents(options =>
+        options.DetailedErrors = builder.Environment.IsDevelopment());
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseMySql(
         connectionString,

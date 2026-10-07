@@ -3,6 +3,7 @@
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext dbContext
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+@inject IJSRuntime JS
 
 <PageTitle>@L["Home"]</PageTitle>
 
@@ -16,74 +17,62 @@
 <br />
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-    <h3 class="titre mb-0">@L["AvailableActivities"]</h3>
-    <div class="d-flex align-items-center gap-2">
-        <span class="titre mb-0">@L["Categories"]</span>
-        <div class="filtre-categorie-wrapper">
-            <button type="button" class="filtre-categorie" aria-expanded="@menuCategoriesOuvert" @onclick="BasculerMenuCategories">
-                @(categoriesSelectionneesIds.Count == 0
-                    ? L["AllCategories"].Value
-                    : L["SelectedCategories", categoriesSelectionneesIds.Count].Value)
-            </button>
-            @if (menuCategoriesOuvert)
-            {
-                <div class="filtre-categorie-menu">
-                    @foreach (var categorie in categories)
-                    {
-                        <label @key="categorie.Id" class="filtre-categorie-option">
-                            <input type="checkbox"
-                                   checked="@categoriesSelectionneesIds.Contains(categorie.Id)"
-                                   @onchange="(args) => ModifierSelectionCategorie(categorie.Id, args)" />
-                            <span>@categorie.Nom</span>
-                        </label>
-                    }
-                </div>
-            }
+
+    <h3 class="titre mb-0">Activités disponibles</h3>
+
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="recherche-activite">
+            <input type="text"
+                   class="form-control"
+                   placeholder="@L["SearchActivity"]"
+                   @bind="recherche"
+                   @bind:event="oninput" />
         </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="titre mb-0">Distance :</span>
+
+            <input type="number"
+                class="filtre-distance"
+                @bind="distanceMax"
+                 @bind:event="oninput"
+                min="1"
+                placeholder="Ex: 10" />
+
+            <span class="texte-courrant">km</span>
+
+        </div>
+        
 
         <!-- Catégories -->
         <div class="d-flex align-items-center gap-2">
-
-            <span class="titre mb-0">Catégories :</span>
-
+            <span class="titre mb-0">@L["Categories"]</span>
             <div class="filtre-categorie-wrapper">
-
                 <button type="button"
                         class="filtre-categorie"
                         aria-expanded="@menuCategoriesOuvert"
                         @onclick="BasculerMenuCategories">
-
                     @(categoriesSelectionneesIds.Count == 0
-                        ? "Toutes les catégories"
-                        : $"{categoriesSelectionneesIds.Count} catégorie(s) sélectionnée(s)")
-
+                        ? L["AllCategories"].Value
+                        : L["SelectedCategories", categoriesSelectionneesIds.Count].Value)
                 </button>
 
                 @if (menuCategoriesOuvert)
                 {
                     <div class="filtre-categorie-menu">
-
                         @foreach (var categorie in categories)
                         {
-                            <label @key="categorie.Id"
-                                   class="filtre-categorie-option">
-
+                            <label @key="categorie.Id" class="filtre-categorie-option">
                                 <input type="checkbox"
                                        checked="@categoriesSelectionneesIds.Contains(categorie.Id)"
                                        @onchange="(args) => ModifierSelectionCategorie(categorie.Id, args)" />
-
                                 <span>@categorie.Nom</span>
-
                             </label>
                         }
-
                     </div>
                 }
-
             </div>
-
         </div>
-
     </div>
 </div>
 
@@ -112,11 +101,16 @@
     private List<Activite> activites = new();
     private Dictionary<int, int> inscriptionsParActivite = new();
     private List<Categorie> categories = new();
-
+    private double? distanceMax;
+    private double? latitudeUtilisateur;
+    private double? longitudeUtilisateur;
     private List<int> categoriesSelectionneesIds = new();
     private bool menuCategoriesOuvert;
+    private Dictionary<int, double> distancesActivites = new();
 
-   private IEnumerable<Activite> ActivitesFiltrees
+
+
+private IEnumerable<Activite> ActivitesFiltrees
 {
     get
     {
@@ -138,6 +132,17 @@
                 a.Titre.Contains(
                     recherche,
                     StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Filtre par distance
+        if (distanceMax.HasValue &&
+            distanceMax.Value > 0 &&
+            latitudeUtilisateur.HasValue &&
+            longitudeUtilisateur.HasValue)
+        {
+            resultat = resultat.Where(a =>
+                distancesActivites.ContainsKey(a.Id) &&
+                distancesActivites[a.Id] <= distanceMax.Value);
         }
 
         return resultat;
@@ -176,5 +181,83 @@
             .GroupBy(i => i.IdActivite)
             .Select(g => new { IdActivite = g.Key, Nombre = g.Count() })
             .ToDictionaryAsync(x => x.IdActivite, x => x.Nombre);
+    }
+
+    private async Task ObtenirPosition()
+    {
+        try
+        {
+            var position =
+                await JS.InvokeAsync<PositionUtilisateur>(
+                    "googleMaps.getUserLocation"
+                );
+
+            latitudeUtilisateur = position.Latitude;
+            longitudeUtilisateur = position.Longitude;
+
+            Console.WriteLine(
+                $"Position : {latitudeUtilisateur}, {longitudeUtilisateur}"
+            );
+
+            await CalculerDistances();
+
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(
+                $"Impossible d'obtenir la position : {ex.Message}"
+            );
+        }
+    }
+    private async Task CalculerDistances()
+    {
+        if (latitudeUtilisateur == null ||
+            longitudeUtilisateur == null)
+        {
+            return;
+        }
+
+        distancesActivites.Clear();
+
+        foreach (var activite in activites)
+        {
+            if (string.IsNullOrWhiteSpace(activite.Lieu))
+            {
+                continue;
+            }
+
+            string adresse =
+                $"{activite.Lieu}, Trois-Rivières, QC, Canada";
+
+            double distance =
+                await JS.InvokeAsync<double>(
+                    "googleMaps.getDistanceFromUser",
+                    latitudeUtilisateur.Value,
+                    longitudeUtilisateur.Value,
+                    adresse
+                );
+
+            if (distance >= 0)
+            {
+                distancesActivites[activite.Id] = distance;
+
+                Console.WriteLine(
+                    $"{activite.Titre} : {distance:F2} km"
+                );
+            }
+        }
+    }
+    public class PositionUtilisateur
+    {
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ObtenirPosition();
+        }
     }
 }

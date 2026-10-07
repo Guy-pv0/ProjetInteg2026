@@ -60,9 +60,66 @@ else
             </div>
         </div>
 
-        <div class="activity-form-actions">
-            <button type="submit" class="btn btn-success texte-courrant">Modifier</button>
-        </div>
+        <br>
+        <label>Image :</label>
+        <br>
+        <InputText @bind-Value="activite.ImageRef" class="form-input" />
+    <ValidationMessage For="@(() => activite.ImageRef)" />
+
+        <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+
+        @if (champsSupplementaires.Any())
+        {
+            <hr />
+            <h4>Informations supplémentaires</h4>
+
+            @foreach (var champ in champsSupplementaires)
+            {
+                var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
+
+                if (valeur == null)
+                {
+                    valeur = new ValeurChampSupplementaire
+                    {
+                        IdChampSupplementaire = champ.Id,
+                        IdActivite = activite.Id
+                    };
+                    valeursSupplementaires.Add(valeur);
+                }
+
+                <div class="mb-3">
+                    <label class="form-label">@champ.Nom</label>
+
+                    @switch (champ.TypeChamp)
+                    {
+                        case "text":
+                            <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
+                            break;
+                        case "number":
+                            <InputNumber @bind-Value="valeur.ValeurNombre" class="form-control" />
+                            break;
+                        case "date":
+                            <InputDate @bind-Value="valeur.ValeurDate" class="form-control" />
+                            break;
+                        case "bool":
+                            <label class="d-flex align-items-center gap-2">
+                                <InputCheckbox @bind-Value="valeur.ValeurBool" />
+                                <span>@champ.Nom</span>
+                            </label>
+                            break;
+                        default:
+                            <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
+                            break;
+                    }
+                </div>
+            }
+        }
+
+        <br><br>
+
+        <button type="submit" class="btn btn-success">
+            Modifier
+        </button>
 
     </EditForm>
 }
@@ -73,28 +130,80 @@ else
     [Parameter]
     public int id { get; set; }
     private Activite? activite;
+    private List<ChampSupplementaire> champsSupplementaires = new();
+    private List<ValeurChampSupplementaire> valeursSupplementaires = new();
 
-protected override async Task OnInitializedAsync()
-{
-    activite = await db.Activites
-        .FirstOrDefaultAsync(a => a.Id == id);
-}
+    protected override async Task OnInitializedAsync()
+    {
+        activite = await db.Activites
+            .FirstOrDefaultAsync(a => a.Id == id);
 
-private async Task ModifierActivite()
-{
-    if (activite == null)
-        return;
+        champsSupplementaires = await db.ChampSupplementaire
+            .Where(c => c.EstActif)
+            .OrderBy(c => c.Ordre)
+            .ToListAsync();
 
-    // Lu avant SaveChanges, sinon EF oublie les anciennes valeurs.
-    var changements = ServiceArchive.Changements(db.Entry(activite));
+        valeursSupplementaires = await db.ValeurChampSupplementaire
+            .Where(v => v.IdActivite == id)
+            .ToListAsync();
+    }
 
-    await db.SaveChangesAsync();
+    private async Task RechargerChampsSupplementaires()
+    {
+        champsSupplementaires = await db.ChampSupplementaire
+            .Where(c => c.EstActif)
+            .OrderBy(c => c.Ordre)
+            .ToListAsync();
 
-    // Rien a archiver si l'admin a soumis le formulaire sans rien changer.
-    if (changements.Count > 0)
-        await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activite.Id, changements);
+        foreach (var champ in champsSupplementaires)
+        {
+            if (!valeursSupplementaires.Any(v => v.IdChampSupplementaire == champ.Id))
+            {
+                valeursSupplementaires.Add(new ValeurChampSupplementaire
+                {
+                    IdChampSupplementaire = champ.Id,
+                    IdActivite = id
+                });
+            }
+        }
+    }
 
-    await JSRuntime.InvokeVoidAsync("history.back");
-}
+    private async Task ModifierActivite()
+    {
+        if (activite == null)
+            return;
+
+        var changements = ServiceArchive.Changements(db.Entry(activite));
+
+        foreach (var champ in champsSupplementaires)
+        {
+            var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
+            if (valeur == null)
+                continue;
+
+            var existant = await db.ValeurChampSupplementaire
+                .FirstOrDefaultAsync(v => v.IdActivite == activite.Id && v.IdChampSupplementaire == valeur.IdChampSupplementaire);
+
+            if (existant == null)
+            {
+                valeur.IdActivite = activite.Id;
+                db.ValeurChampSupplementaire.Add(valeur);
+            }
+            else
+            {
+                existant.ValeurTexte = valeur.ValeurTexte;
+                existant.ValeurNombre = valeur.ValeurNombre;
+                existant.ValeurDate = valeur.ValeurDate;
+                existant.ValeurBool = valeur.ValeurBool;
+            }
+        }
+
+        await db.SaveChangesAsync();
+
+        if (changements.Count > 0)
+            await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activite.Id, changements);
+
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
 
 }

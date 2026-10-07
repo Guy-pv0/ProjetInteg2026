@@ -7,17 +7,19 @@
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
 @inject NavigationManager Navigation
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
 
 
 <PageTitle>Admins</PageTitle>
 
 <div class="admin-page">
 
-    <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">Page Admin</h1>
+    <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
 
     <div class="admin-header">
-        <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">Liste des activités</h1>
-        <a href="Activites_Creee/@idAdmin" class="btn btn-primary">+ Créer une activitée</a>
+        <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">@L["ActivityList"]</h1>
+        <a href="Activites_Creee/@idAdmin" class="btn btn-primary">@L["CreateActivity"]</a>
     </div>
 
     <div class="admin-grid">
@@ -33,9 +35,9 @@
                     <h3 class="card-title admin-card-title titre">@activite.Titre</h3>
                     <h4 class="card-text texte-courrant">@placesRestantes / @capaciteMax</h4>
                     <div class="admin-card-actions">
-                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">Modifier l'activité</a>
-                        <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">Supprimer l'activité</button>
-                        <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">Voir la liste des participants</a>
+                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning">@L["ModifyActivity"]</a>
+                        <button type="button" class="btn btn-danger" @onclick="() => OpenPopup(activite.Id)"> @L["DeleteActivity"]</button>
+                        <a href="Participants/@activite.Id" class="btn btn-primary">@L["ViewParticipants"]</a>
                     </div>
                 </div>
             </div>
@@ -65,7 +67,6 @@
     private List<Activite> activites = new();
     private Dictionary<int, int> inscriptionsParActivite = new();
 
-
     protected override async Task OnInitializedAsync()
     {
         if (!Etat.isAdmin)
@@ -75,6 +76,7 @@
         }
 
         activites = await db.Activites.ToListAsync();
+
         inscriptionsParActivite = await db.Inscriptions
             .GroupBy(i => i.IdActivite)
             .Select(g => new
@@ -86,7 +88,6 @@
                 x => x.IdActivite,
                 x => x.Nombre
             ); 
-        
     }
 
     public async Task DeleteActivite(int id)

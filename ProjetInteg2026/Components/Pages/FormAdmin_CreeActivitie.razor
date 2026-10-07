@@ -42,6 +42,55 @@
 
     <label>Image :</label>
     <InputText @bind-Value="activite.ImageRef" class="form-input" />
+
+    <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+
+    @if (champsSupplementaires.Any())
+    {
+        <hr />
+        <h4>Informations supplémentaires</h4>
+
+        @foreach (var champ in champsSupplementaires)
+        {
+            var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
+
+            if (valeur == null)
+            {
+                valeur = new ValeurChampSupplementaire
+                {
+                    IdChampSupplementaire = champ.Id
+                };
+                valeursSupplementaires.Add(valeur);
+            }
+
+            <div class="mb-3">
+                <label class="form-label">@champ.Nom</label>
+
+                @switch (champ.TypeChamp)
+                {
+                    case "text":
+                        <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
+                        break;
+                    case "number":
+                        <InputNumber @bind-Value="valeur.ValeurNombre" class="form-control" />
+                        break;
+                    case "date":
+                        <InputDate @bind-Value="valeur.ValeurDate" class="form-control" />
+                        break;
+                    case "bool":
+                        <label class="d-flex align-items-center gap-2">
+                            <InputCheckbox @bind-Value="valeur.ValeurBool" />
+                            <span>@champ.Nom</span>
+                        </label>
+                        break;
+                    default:
+                        <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
+                        break;
+                }
+            </div>
+        }
+    }
+
     <br><br>
     <button type="submit" class="btn btn-success">Créer</button>
 
@@ -59,12 +108,55 @@
     public int id { get; set; }
 
     private Activite activite = new();
-
     private string? message;
+    private List<ChampSupplementaire> champsSupplementaires = new();
+    private List<ValeurChampSupplementaire> valeursSupplementaires = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        champsSupplementaires = await db.ChampSupplementaire
+            .Where(c => c.EstActif)
+            .OrderBy(c => c.Ordre)
+            .ToListAsync();
+
+        valeursSupplementaires = champsSupplementaires
+            .Select(c => new ValeurChampSupplementaire
+            {
+                IdChampSupplementaire = c.Id
+            })
+            .ToList();
+    }
+
+    private async Task RechargerChampsSupplementaires()
+    {
+        champsSupplementaires = await db.ChampSupplementaire
+            .Where(c => c.EstActif)
+            .OrderBy(c => c.Ordre)
+            .ToListAsync();
+
+        foreach (var champ in champsSupplementaires)
+        {
+            if (!valeursSupplementaires.Any(v => v.IdChampSupplementaire == champ.Id))
+            {
+                valeursSupplementaires.Add(new ValeurChampSupplementaire
+                {
+                    IdChampSupplementaire = champ.Id
+                });
+            }
+        }
+    }
 
     private async Task CreerActivite()
     {
         db.Activites.Add(activite);
+        await db.SaveChangesAsync();
+
+        var idsChampsActifs = champsSupplementaires.Select(champ => champ.Id).ToHashSet();
+        foreach (var valeur in valeursSupplementaires.Where(valeur => idsChampsActifs.Contains(valeur.IdChampSupplementaire)))
+        {
+            valeur.IdActivite = activite.Id;
+            db.ValeurChampSupplementaire.Add(valeur);
+        }
 
         await db.SaveChangesAsync();
 
