@@ -8,7 +8,7 @@ namespace ProjetInteg2026.Services;
 
 /// <summary>
 /// Tache de fond : a intervalle regulier, envoie un rappel par courriel aux
-/// citoyens inscrits a une activite qui approche (par defaut 7 jours et
+/// citoyens inscrits a une activite qui approche (par defaut 3 jours et
 /// 1 jour avant). Chaque envoi est consigne dans la table rappel.
 /// </summary>
 public class ServiceRappels : BackgroundService
@@ -170,7 +170,7 @@ public class ServiceRappels : BackgroundService
 
     /// <summary>
     /// Rappel a envoyer maintenant, ou null. Un seul delai s'applique a la
-    /// fois : a 3 jours de l'activite, c'est encore le rappel J-7 (en retard),
+    /// fois : a 2 jours de l'activite, c'est encore le rappel J-3 (en retard),
     /// a 20 heures c'est le J-1. On ne rattrape donc jamais deux rappels d'un coup.
     /// </summary>
     private string? TypeApplicable(DateTime debut, DateTime? dateInscriptionUtc, DateTime maintenant, int[] delais)

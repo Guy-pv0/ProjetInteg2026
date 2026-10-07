@@ -38,7 +38,7 @@ builder.Services.AddSingleton<ILookupClient>(_ => new LookupClient(new LookupCli
 builder.Services.AddScoped<VerificateurCourriel>();
 builder.Services.AddScoped<ServiceCourriel>();
 
-// Rappels automatiques (J-7, J-1) aux citoyens inscrits.
+// Rappels automatiques (J-3, J-1) aux citoyens inscrits.
 builder.Services.Configure<OptionsRappels>(builder.Configuration.GetSection("Rappels"));
 builder.Services.AddHostedService<ServiceRappels>();
 

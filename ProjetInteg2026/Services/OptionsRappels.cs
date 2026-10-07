@@ -7,7 +7,7 @@ public class OptionsRappels
     public bool Actif { get; set; } = true;
 
     /// <summary>Delais avant l'activite, en jours. Un rappel par delai.</summary>
-    public int[] DelaisJours { get; set; } = [7, 1];
+    public int[] DelaisJours { get; set; } = [3, 1];
 
     /// <summary>Frequence de verification des activites a venir.</summary>
     public int IntervalleMinutes { get; set; } = 15;
