@@ -1,0 +1,152 @@
+@page "/AnnulerInscription"
+@using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@inject IDbContextFactory<AppDbContext> Factory
+@inject ServiceArchive Archive
+
+<PageTitle>Annuler mon inscription</PageTitle>
+
+<div class="annulation">
+
+    <h1 class="titre">Annuler mon inscription</h1>
+
+    @if (etat == Etat.Chargement)
+    {
+        <p class="texte-courrant">Chargement...</p>
+    }
+    else if (etat == Etat.Confirmation)
+    {
+        <p class="texte-courrant">
+            Voulez-vous vraiment annuler votre inscription à l'activité
+            <strong>@titre</strong> du @dateActivite?.ToString("dd MMMM yyyy 'à' HH'h'mm") ?
+        </p>
+        <p class="texte-courrant">Votre place sera libérée pour une autre personne.</p>
+
+        <button class="btn btn-danger texte-courrant" disabled="@enTraitement" @onclick="Annuler">
+            Oui, annuler mon inscription
+        </button>
+        <a href="/" class="btn btn-secondary texte-courrant">Non, je garde ma place</a>
+    }
+    else
+    {
+        <div class="alert @(etat == Etat.Annulee ? "alert-success" : "alert-danger") texte-courrant" role="alert">
+            @message
+        </div>
+
+        <a href="/" class="btn btn-primary texte-courrant">Retour à l'accueil</a>
+    }
+</div>
+
+@code {
+    private enum Etat { Chargement, Confirmation, Annulee, Erreur }
+
+    // Le lien du courriel de rappel arrive sous la forme /AnnulerInscription?jeton=...
+    [SupplyParameterFromQuery(Name = "jeton")]
+    public string? Jeton { get; set; }
+
+    private Etat etat = Etat.Chargement;
+    private bool enTraitement;
+    private string message = "";
+    private string? titre;
+    private DateTime? dateActivite;
+
+    // On n'annule pas au chargement de la page : certains logiciels de
+    // courriel ouvrent les liens pour les analyser. Il faut cliquer.
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await Factory.CreateDbContextAsync();
+
+        var inscription = await TrouverInscriptionAsync(db);
+
+        if (inscription is null)
+        {
+            return;
+        }
+
+        titre = inscription.IdActiviteNavigation.Titre;
+        dateActivite = inscription.IdActiviteNavigation.DateHeur;
+        etat = Etat.Confirmation;
+    }
+
+    private async Task Annuler()
+    {
+        enTraitement = true;
+
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+
+            // On relit tout : l'inscription a pu etre supprimee entre-temps.
+            var inscription = await TrouverInscriptionAsync(db);
+
+            if (inscription is null)
+            {
+                return;
+            }
+
+            db.Inscriptions.Remove(inscription);
+            await db.SaveChangesAsync();
+
+            var citoyen = inscription.IdCitoyenNavigation;
+            await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new
+            {
+                Origine = "Annulation par le citoyen (lien du rappel)",
+                inscription.IdActivite,
+                inscription.IdCitoyen,
+                citoyen.Prenom,
+                citoyen.Nom,
+                citoyen.Email,
+                inscription.DateInscription,
+                inscription.Statut
+            });
+
+            etat = Etat.Annulee;
+            message = $"Votre inscription à « {titre} » est annulée. Merci de nous avoir prévenus !";
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+    }
+
+    /// <summary>Inscription liee au jeton, ou null (et message d'erreur) si elle ne peut plus etre annulee.</summary>
+    private async Task<ProjetInteg2026.Models.Inscription?> TrouverInscriptionAsync(AppDbContext db)
+    {
+        etat = Etat.Erreur;
+        message = "Ce lien d'annulation est invalide, ou l'inscription a déjà été annulée.";
+
+        if (string.IsNullOrWhiteSpace(Jeton))
+        {
+            return null;
+        }
+
+        var idInscription = await db.Rappels
+            .Where(r => r.JetonAnnulation == Jeton)
+            .Select(r => (int?)r.IdInscription)
+            .FirstOrDefaultAsync();
+
+        if (idInscription is null)
+        {
+            return null;
+        }
+
+        var inscription = await db.Inscriptions
+            .Include(i => i.IdActiviteNavigation)
+            .Include(i => i.IdCitoyenNavigation)
+            .FirstOrDefaultAsync(i => i.Id == idInscription);
+
+        if (inscription is null)
+        {
+            return null;
+        }
+
+        if (inscription.IdActiviteNavigation.DateHeur <= DateTime.Now)
+        {
+            message = "Cette activité est déjà commencée ou terminée : l'inscription ne peut plus être annulée.";
+            return null;
+        }
+
+        return inscription;
+    }
+}
