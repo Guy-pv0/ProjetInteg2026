@@ -22,4 +22,12 @@
   <data name="AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
   <data name="SelectedCategories" xml:space="preserve"><value>{0} catégorie(s) sélectionnée(s)</value></data>
   <data name="RemainingPlaces" xml:space="preserve"><value>Nombre de places restantes</value></data>
+  <data name="SearchActivity" xml:space="preserve"><value>Rechercher une activité...</value></data>
+  <data name="AdminPage" xml:space="preserve"><value>Page Admin</value></data>
+  <data name="ActivityList" xml:space="preserve"><value>Liste des activités</value></data>
+  <data name="CreateActivity" xml:space="preserve"><value>+ Créer une activité</value></data>
+  <data name="DeleteActivity" xml:space="preserve"><value>Supprimer l'activité</value></data>
+  <data name="ChangeActivity" xml:space="preserve"><value>Modifier l'activité</value></data>
+  <data name="ViewParticipants" xml:space="preserve"><value>Voir les participants</value></data>
+
 </root>

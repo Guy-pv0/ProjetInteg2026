@@ -1,0 +1,74 @@
+@inject AppDbContext Db
+
+<section class="mb-4 p-3 border rounded">
+    <div class="d-flex flex-wrap gap-2 align-items-end">
+        <div>
+            <label class="form-label">Nom du champ</label>
+            <input class="form-control" @bind="nouveauChamp.Nom" />
+        </div>
+        <div>
+            <label class="form-label">Type</label>
+            <select class="form-select" @bind="nouveauChamp.TypeChamp">
+                <option value="text">Texte</option>
+                <option value="number">Nombre</option>
+                <option value="date">Date</option>
+                <option value="bool">Oui / Non</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-primary" @onclick="AjouterChamp">Ajouter le champ</button>
+    </div>
+
+    @if (Champs.Any())
+    {
+        <ul class="list-unstyled mt-3 mb-0">
+            @foreach (var champ in Champs)
+            {
+                <li class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                    <span>@champ.Nom (@champ.TypeChamp)</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => DesactiverChamp(champ.Id)">
+                        Désactiver
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public List<ChampSupplementaire> Champs { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnChampsModifies { get; set; }
+
+    private ChampSupplementaire nouveauChamp = new();
+
+    private async Task AjouterChamp()
+    {
+        if (string.IsNullOrWhiteSpace(nouveauChamp.Nom))
+            return;
+
+        Db.ChampSupplementaire.Add(new ChampSupplementaire
+        {
+            Nom = nouveauChamp.Nom.Trim(),
+            TypeChamp = nouveauChamp.TypeChamp,
+            Ordre = Champs.Count == 0 ? 0 : Champs.Max(champ => champ.Ordre) + 1,
+            EstActif = true
+        });
+
+        await Db.SaveChangesAsync();
+        nouveauChamp = new();
+        await OnChampsModifies.InvokeAsync();
+    }
+
+    private async Task DesactiverChamp(int idChamp)
+    {
+        var champ = await Db.ChampSupplementaire.FindAsync(idChamp);
+        if (champ is null || !champ.EstActif)
+            return;
+
+        champ.EstActif = false;
+        await Db.SaveChangesAsync();
+        await OnChampsModifies.InvokeAsync();
+    }
+}
