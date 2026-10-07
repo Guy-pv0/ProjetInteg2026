@@ -60,17 +60,13 @@ else
             </div>
         </div>
 
-        <br>
-        <label>Image :</label>
-        <br>
-        <InputText @bind-Value="activite.ImageRef" class="form-input" />
     <ValidationMessage For="@(() => activite.ImageRef)" />
 
         <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
 
         @if (champsSupplementaires.Any())
         {
-            <hr />
+            <hr/>
             <h4>Informations supplémentaires</h4>
 
             @foreach (var champ in champsSupplementaires)

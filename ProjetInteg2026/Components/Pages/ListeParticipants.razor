@@ -1,78 +1,66 @@
-﻿
 @page "/Participants/{idActivite:int}"
-
-
 @using System.Text
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
 
 @inject AppDbContext db
+@inject EtatConnexion Etat
 @inject ServiceArchive Archive
+@inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Liste des participants</PageTitle>
 
-<div class="mt-5 pt-5">
 
-    <h1>Participants de l'activité @idActivite</h1>
+<PageTitle>@L["Participants"] - @NomActivite</PageTitle>
 
-    <button type="button" class="btn btn-success" @onclick="DownloadCsv">
-        Exporter la liste de participants en csv
-    </button>
+<div class="participants-page">
 
-    <div class="pt-2">
+    <h1 class="titre participants-titre" style="font-size: 5rem; margin-bottom: 1rem;">@NomActivite</h1>
 
-        <ul class="list-group">
-
-            @foreach (var citoyen in citoyens)
-            {
-                <li class="list-group-item">
-
-                    @citoyen.Prenom @citoyen.Nom
-
-                    <button type="button"
-                            @onclick="() => OpenPopup(citoyen.Id)"
-                            class="btn btn-danger">
-                        Supprimer ce participant
-                    </button>
-
-                </li>
-            }
-
-        </ul>
-
+    <div class="participants-entete">
+        <h2 class="titre" style="font-size: 4rem; margin: 0;">@L["Participants"] (@citoyens.Count)</h2>
+        <button type="button" class="btn btn-primary" @onclick="DownloadCsv" disabled="@(citoyens.Count == 0)">@L["ExporterCsv"]</button>
     </div>
 
+    @if (citoyens.Count == 0)
+    {
+        <p class="texte-courrant participants-vide">@L["AucunParticipant"]</p>
+    }
+    else
+    {
+        <ul class="participants-liste">
+            @foreach (var citoyen in citoyens)
+            {
+                <li class="participant-carte">
+                    <div class="participant-infos">
+                        <span class="participant-nom titre">@citoyen.Prenom @citoyen.Nom</span>
+                        <span class="participant-contact texte-courrant">@citoyen.Email</span>
+                        @if (!string.IsNullOrWhiteSpace(citoyen.Telephone))
+                        {
+                            <span class="participant-contact texte-courrant">@citoyen.Telephone</span>
+                        }
+                    </div>
+                    <button type="button" class="btn btn-danger" @onclick="() => OpenPopup(citoyen.Id)">@L["RetirerParticipant"]</button>
+                </li>
+            }
+        </ul>
+    }
 </div>
-
-
 @if (showPopup)
 {
     <div class="modal-background">
-
         <div class="modal-box">
 
-            <h3>Êtes-vous sûr ?</h3>
-
-            <button type="button"
-                    class="btn btn-secondary"
-                    @onclick="ClosePopup">
-                Non
-            </button>
-
-            <button type="button"
-                    class="btn btn-danger"
-                    @onclick="SupprimerParticipant">
-                Oui
-            </button>
-
+            <h3>@L["ConfirmerRetraitParticipant"]</h3>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" @onclick="ClosePopup">@L["Non"]</button>
+                <button type="button" class="btn btn-success" @onclick="SupprimerParticipant">@L["Oui"]</button>
+            </div>
         </div>
-
     </div>
 }
-
-
 @code {
 
     [Parameter]
@@ -84,9 +72,27 @@
 
     private List<Citoyen> citoyens = new();
 
+    private string? titreActivite;
+
+    private string NomActivite => titreActivite ?? idActivite.ToString();
+
+    // La route Admin exige l'id de l'utilisateur connecte.
+    private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
 
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        titreActivite = await db.Activites
+            .Where(a => a.Id == idActivite)
+            .Select(a => a.Titre)
+            .FirstOrDefaultAsync();
+
         citoyens = await db.Citoyens
             .Where(c => db.Inscriptions
                 .Any(i =>
@@ -161,4 +167,3 @@
     }
 
 }
-
