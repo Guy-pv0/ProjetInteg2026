@@ -10,15 +10,17 @@
 @inject AppDbContext db
 @inject ServiceArchive Archive
 @inject IJSRuntime JS
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Liste des participants</PageTitle>
+
+<PageTitle>@L["ParticipantsDeLActivite", idActivite]</PageTitle>
 
 <div class="mt-5 pt-5">
 
-    <h1>Participants de l'activité @idActivite</h1>
+    <h1>@L["ParticipantsDeLActivite", idActivite]</h1>
 
     <button type="button" class="btn btn-success" @onclick="DownloadCsv">
-        Exporter la liste de participants en csv
+        @L["ExportParticipantsCsv"]
     </button>
 
     <div class="pt-2">
@@ -34,7 +36,7 @@
                     <button type="button"
                             @onclick="() => OpenPopup(citoyen.Id)"
                             class="btn btn-danger">
-                        Supprimer ce participant
+                        @L["DeleteThisParticipant"]
                     </button>
 
                 </li>
@@ -53,18 +55,18 @@
 
         <div class="modal-box">
 
-            <h3>Êtes-vous sûr ?</h3>
+            <h3>@L["AreYouSure"]</h3>
 
             <button type="button"
                     class="btn btn-secondary"
                     @onclick="ClosePopup">
-                Non
+                @L["No"]
             </button>
 
             <button type="button"
                     class="btn btn-danger"
                     @onclick="SupprimerParticipant">
-                Oui
+                @L["Yes"]
             </button>
 
         </div>
