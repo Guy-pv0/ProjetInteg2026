@@ -233,70 +233,108 @@
         showPopup = false;
     }
 
-    private async Task SaveUser()
-{
-    emailError = null;
-    fullActivityError = null;
-    consentementError = null;
-    if (!consentement)
+   private async Task SaveUser()
     {
-        consentementError = "Vous devez accepter l’utilisation de vos renseignements pour vous inscrire.";
-        return;
-    }
+        emailError = null;
+        fullActivityError = null;
+        consentementError = null;
 
-    using var transaction = await dbContext.Database.BeginTransactionAsync();
-
-    try
-    {
-
-        var totalInscriptions = await dbContext.Inscriptions
-            .CountAsync(i => i.IdActivite == id);
-
-        if (activite == null || totalInscriptions >= activite.CapaciteMax)
+        if (!consentement)
         {
-            fullActivityError = "Désolé, cette activité est déjà complète !";
-            await transaction.RollbackAsync();
+            consentementError =
+                "Vous devez accepter l’utilisation de vos renseignements pour vous inscrire.";
             return;
         }
 
+        using var transaction =
+            await dbContext.Database.BeginTransactionAsync();
 
-        bool emailExiste = await dbContext.Citoyens
-            .AnyAsync(c => c.Email == citoyen.Email);
-
-        if (emailExiste)
+        try
         {
-            emailError = "Cette adresse courriel est déjà utilisée.";
-            await transaction.RollbackAsync();
-            return;
+            // Vérifier si l'activité est complète
+            var totalInscriptions = await dbContext.Inscriptions
+                .CountAsync(i => i.IdActivite == id);
+
+            if (activite == null ||
+                totalInscriptions >= activite.CapaciteMax)
+            {
+                fullActivityError =
+                    "Désolé, cette activité est déjà complète !";
+
+                await transaction.RollbackAsync();
+                return;
+            }
+
+            // Chercher si le citoyen existe déjà avec cet email
+            var citoyenExistant = await dbContext.Citoyens
+                .FirstOrDefaultAsync(c => c.Email == citoyen.Email);
+
+            int citoyenId;
+
+            if (citoyenExistant != null)
+            {
+                // Le citoyen existe déjà.
+                // Vérifier s'il est déjà inscrit à CETTE activité.
+                bool dejaInscrit = await dbContext.Inscriptions
+                    .AnyAsync(i =>
+                        i.IdCitoyen == citoyenExistant.Id &&
+                        i.IdActivite == id);
+
+                if (dejaInscrit)
+                {
+                    emailError =
+                        "Vous êtes déjà inscrit à cette activité.";
+
+                    await transaction.RollbackAsync();
+                    return;
+                }
+
+                // Il existe, mais pas pour cette activité.
+                // On réutilise son ID.
+                citoyenId = citoyenExistant.Id;
+            }
+            else
+            {
+                // Nouveau citoyen
+                dbContext.Citoyens.Add(citoyen);
+                await dbContext.SaveChangesAsync();
+
+                citoyenId = citoyen.Id;
+            }
+
+            // Créer l'inscription
+            var inscription = new ProjetInteg2026.Models.Inscription
+            {
+                IdCitoyen = citoyenId,
+                IdActivite = id,
+                DateInscription = DateTime.UtcNow,
+                Statut = "Confirmee"
+            };
+
+            dbContext.Inscriptions.Add(inscription);
+
+            await dbContext.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            nombreInscriptions++;
+
+            showPopup = false;
+
+            citoyen = new Citoyen();
+
+            consentement = false;
         }
-
-        dbContext.Citoyens.Add(citoyen);
-        await dbContext.SaveChangesAsync();
-
-        ProjetInteg2026.Models.Inscription inscription = new ProjetInteg2026.Models.Inscription
+        catch (Exception ex)
         {
-            IdCitoyen = citoyen.Id,
-            IdActivite = id,
-            DateInscription = DateTime.UtcNow,
-            Statut = "Confirmee"
-        };
+            await transaction.RollbackAsync();
 
-        dbContext.Inscriptions.Add(inscription);
-        await dbContext.SaveChangesAsync();
+            Console.WriteLine(ex.Message);
 
-        await transaction.CommitAsync();
-
-        nombreInscriptions++;
-        showPopup = false;
-        citoyen = new Citoyen();
-        consentement = false;
+            emailError =
+                "Une erreur s'est produite lors de la réservation. Veuillez réessayer.";
+        }
     }
-    catch (Exception)
-    {
-        await transaction.RollbackAsync();
-        emailError = "Une erreur s'est produite lors de la réservation. Veuillez réessayer.";
-    }
-}
   protected override async Task OnParametersSetAsync()
 {
     // Réinitialise les informations de l'ancienne activité
