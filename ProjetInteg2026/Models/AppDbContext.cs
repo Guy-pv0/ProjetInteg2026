@@ -28,6 +28,10 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Utilisateur> Utilisateurs { get; set; }
 
+    public virtual DbSet<ChampSupplementaire> ChampSupplementaire { get; set; }
+
+    public virtual DbSet<ValeurChampSupplementaire> ValeurChampSupplementaire { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.UseMySql("name=ConnectionStrings:Default", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.0.40-mysql"));
 
@@ -60,6 +64,11 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Titre)
                 .HasMaxLength(520)
                 .HasColumnName("titre");
+
+            entity.HasMany(e => e.ValeursChampSupplementaire)
+                .WithOne(v => v.Activite)
+                .HasForeignKey(v => v.IdActivite)
+                .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasMany(e => e.Categories)
                 .WithMany(e => e.Activites)
@@ -209,6 +218,37 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.JetonExpiration)
                 .HasColumnType("datetime")
                 .HasColumnName("jetonExpiration");
+        });
+
+        modelBuilder.Entity<ChampSupplementaire>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+            entity.ToTable("champ_supplementaire");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Nom).HasMaxLength(100).HasColumnName("nom");
+            entity.Property(e => e.TypeChamp).HasMaxLength(50).HasColumnName("typeChamp");
+            entity.Property(e => e.Ordre).HasColumnName("ordre");
+            entity.Property(e => e.EstActif).HasColumnName("estActif");
+        });
+
+        modelBuilder.Entity<ValeurChampSupplementaire>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+            entity.ToTable("valeur_champ_supplementaire");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.IdActivite).HasColumnName("idActivite");
+            entity.Property(e => e.IdChampSupplementaire).HasColumnName("idChampSupplementaire");
+            entity.Property(e => e.ValeurTexte).HasColumnType("text").HasColumnName("valeurTexte");
+            entity.Property(e => e.ValeurNombre).HasColumnType("decimal(18,2)").HasColumnName("valeurNombre");
+            entity.Property(e => e.ValeurDate).HasColumnType("datetime").HasColumnName("valeurDate");
+            entity.Property(e => e.ValeurBool).HasColumnName("valeurBool");
+
+            entity.HasOne(d => d.ChampSupplementaire)
+                .WithMany()
+                .HasForeignKey(d => d.IdChampSupplementaire)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         OnModelCreatingPartial(modelBuilder);
