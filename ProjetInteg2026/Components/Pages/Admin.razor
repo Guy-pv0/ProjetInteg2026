@@ -37,9 +37,6 @@
                         <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
                         <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
                         <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">@L["ViewParticipants"]</a>
-                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">Modifier l'activité</a>
-                        <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">Supprimer l'activité</button>
-                        <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">Voir la liste des participants</a>
                     </div>
                 </div>
             </div>
@@ -66,15 +63,10 @@
 {
     <div class="modal-background">
         <div class="modal-box">
-
-            <h3>Êtes-vous sûr de vouloir supprimer l'activitée ?</h3>
+            <h3>Êtes-vous sûr de vouloir supprimer l'activité ?</h3>
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
-                <button type="button" class="btn btn-success" @onclick="()=> DeleteActivite(idActivite)">Oui</button>
-            <h3>Êtes-vous sur de vouloir supprimer l'activité ?</h3>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
-                <button type="button" class="btn btn-danger" @onclick="() => DeleteActivite(idActivite)">Oui</button>
+                <button type="button" class="btn btn-success" @onclick="() => DeleteActivite(idActivite)">Oui</button>
             </div>
         </div>
     </div>
@@ -83,6 +75,7 @@
 @code {
     [Parameter]
     public int idAdmin { get; set; }
+
     public int id { get; set; }
     public int idActivite { get; set; }
 
@@ -113,6 +106,7 @@
             .Include(c => c.Traductions)
             .OrderBy(c => c.Nom)
             .ToListAsync();
+
         categoriesTraductions = categories.Select(c => new CategorieTraductionEdition
         {
             Categorie = c,
@@ -127,10 +121,7 @@
                 IdActivite = g.Key,
                 Nombre = g.Count()
             })
-            .ToDictionaryAsync(
-                x => x.IdActivite,
-                x => x.Nombre
-            );
+            .ToDictionaryAsync(x => x.IdActivite, x => x.Nombre);
     }
 
     public async Task DeleteActivite(int id)
@@ -177,8 +168,6 @@
         public Categorie Categorie { get; set; } = null!;
         public CategorieTraduction Traduction { get; set; } = null!;
     }
-
-    private bool showPopup = false;
 
     private void OpenPopup(int id)
     {
