@@ -72,21 +72,14 @@ else
             </div>
         </div>
 
-        <div class="activity-form-actions">
-            <button type="submit" class="btn btn-success texte-courrant">@L["Modify"]</button>
-        </div>
-        <br>
-        <label>@L["Image"] :</label>
-        <br>
-        <InputText @bind-Value="activite.ImageRef" class="form-input" />
-        <ValidationMessage For="@(() => activite.ImageRef)" />
+    <ValidationMessage For="@(() => activite.ImageRef)" />
 
         <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
 
         @if (champsSupplementaires.Any())
         {
-            <hr />
-            <h4>@L["AdditionalInformation"]</h4>
+            <hr/>
+            <h4>Informations supplémentaires</h4>
 
             @foreach (var champ in champsSupplementaires)
             {

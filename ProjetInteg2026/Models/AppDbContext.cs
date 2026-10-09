@@ -26,6 +26,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Inscription> Inscriptions { get; set; }
 
+    public virtual DbSet<Rappel> Rappels { get; set; }
+
     public virtual DbSet<Utilisateur> Utilisateurs { get; set; }
 
     public virtual DbSet<ChampSupplementaire> ChampSupplementaire { get; set; }
@@ -206,6 +208,48 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.IdCitoyen)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("inscription_ibfk_2");
+        });
+
+        modelBuilder.Entity<Rappel>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("rappel");
+
+            entity.HasIndex(e => new { e.IdInscription, e.TypeRappel }, "inscription_type").IsUnique();
+
+            entity.HasIndex(e => e.JetonAnnulation, "jetonAnnulation").IsUnique();
+
+            entity.HasIndex(e => new { e.Courriel, e.DateEnvoi }, "courriel_envoi");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.IdInscription).HasColumnName("idInscription");
+            entity.Property(e => e.IdActivite).HasColumnName("idActivite");
+            entity.Property(e => e.Courriel)
+                .HasMaxLength(100)
+                .HasColumnName("courriel");
+            entity.Property(e => e.TypeRappel)
+                .HasMaxLength(16)
+                .HasColumnName("typeRappel");
+            entity.Property(e => e.Statut)
+                .HasMaxLength(16)
+                .HasColumnName("statut");
+            entity.Property(e => e.Tentatives).HasColumnName("tentatives");
+            entity.Property(e => e.JetonAnnulation)
+                .HasMaxLength(64)
+                .HasColumnName("jetonAnnulation");
+            entity.Property(e => e.DateCreation)
+                .HasColumnType("datetime")
+                .HasColumnName("dateCreation");
+            entity.Property(e => e.DateDerniereTentative)
+                .HasColumnType("datetime")
+                .HasColumnName("dateDerniereTentative");
+            entity.Property(e => e.DateEnvoi)
+                .HasColumnType("datetime")
+                .HasColumnName("dateEnvoi");
+            entity.Property(e => e.Erreur)
+                .HasColumnType("text")
+                .HasColumnName("erreur");
         });
 
         modelBuilder.Entity<Utilisateur>(entity =>
