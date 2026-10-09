@@ -87,8 +87,8 @@
   <data name="DeleteActivityConfirmation" xml:space="preserve"><value>Are you sure you want to delete the activity?</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
-  <data name="ShowPassword" xml:space="preserve"><value>Show password</value></data>
-  <data name="HidePassword" xml:space="preserve"><value>Hide password</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>Show</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>Hide</value></data>
   <data name="ParticipantsDeLActivite" xml:space="preserve"><value>Participants of activity {0}</value></data>
   <data name="ExportParticipantsCsv" xml:space="preserve"><value>Export participant list as CSV</value></data>
   <data name="DeleteThisParticipant" xml:space="preserve"><value>Remove this participant</value></data>
