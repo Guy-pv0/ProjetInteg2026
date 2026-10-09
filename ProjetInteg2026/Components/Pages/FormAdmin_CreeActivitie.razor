@@ -6,10 +6,8 @@
 @using System.Globalization
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
-@inject IJSRuntime JSRuntime
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
-
-@inject AppDbContext db
+@inject IDbContextFactory<AppDbContext> DbFactory
 
 
 <h1 class="d-flex justify-content-center">
@@ -19,6 +17,8 @@
 <div class="d-flex justify-content-center align-items-center">
 
     <EditForm Model="activite" OnValidSubmit="CreerActivite">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
 
     <label>@L["ActivityTitleFrench"] :</label>
     <InputText @bind-Value="activite.Titre" class="form-input" />
@@ -137,6 +137,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
             .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
@@ -153,6 +154,7 @@
 
     private async Task RechargerChampsSupplementaires()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
             .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
@@ -173,6 +175,7 @@
 
     private async Task CreerActivite()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         db.Activites.Add(activite);
         await db.SaveChangesAsync();
 
@@ -205,6 +208,6 @@
         activite = new();
         titreAnglais = string.Empty;
         descriptionAnglaise = string.Empty;
-        await JSRuntime.InvokeVoidAsync("history.back");
+        Navigation.NavigateTo($"/Admin/{id}");
     }
 }
