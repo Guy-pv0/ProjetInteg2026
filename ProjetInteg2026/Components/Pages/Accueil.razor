@@ -30,7 +30,22 @@
                    @bind:event="oninput" />
         </div>
 
+
         <!-- Catégories -->
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="titre mb-0">Distance :</span>
+
+            <input type="number"
+                   class="filtre-distance"
+                   @bind="distanceMax"
+                   @bind:event="oninput"
+                   min="1"
+                   placeholder="Ex: 10" />
+
+            <span class="texte-courrant">km</span>
+        </div>
+
         <div class="d-flex align-items-center gap-2">
 
             <span class="titre mb-0">@L["Categories"]</span>

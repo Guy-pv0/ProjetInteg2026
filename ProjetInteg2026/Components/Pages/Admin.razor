@@ -11,12 +11,9 @@
 @inject NavigationManager Navigation
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-
-
 <PageTitle>Admins</PageTitle>
 
 <div class="admin-page">
-
     <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
 
     <div class="admin-header">
@@ -40,6 +37,9 @@
                         <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
                         <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
                         <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">@L["ViewParticipants"]</a>
+                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">Modifier l'activité</a>
+                        <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">Supprimer l'activité</button>
+                        <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">Voir la liste des participants</a>
                     </div>
                 </div>
             </div>
@@ -61,6 +61,7 @@
         </div>
     </section>
 </div>
+
 @if (showPopup)
 {
     <div class="modal-background">
@@ -70,12 +71,16 @@
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
                 <button type="button" class="btn btn-success" @onclick="()=> DeleteActivite(idActivite)">Oui</button>
+            <h3>Êtes-vous sur de vouloir supprimer l'activité ?</h3>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
+                <button type="button" class="btn btn-danger" @onclick="() => DeleteActivite(idActivite)">Oui</button>
             </div>
         </div>
     </div>
 }
-@code {
 
+@code {
     [Parameter]
     public int idAdmin { get; set; }
     public int id { get; set; }
@@ -84,6 +89,7 @@
     private List<Activite> activites = new();
     private Dictionary<int, int> inscriptionsParActivite = new();
     private List<CategorieTraductionEdition> categoriesTraductions = new();
+    private bool showPopup = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -124,7 +130,7 @@
             .ToDictionaryAsync(
                 x => x.IdActivite,
                 x => x.Nombre
-            ); 
+            );
     }
 
     public async Task DeleteActivite(int id)
@@ -132,7 +138,6 @@
         Activite? activite = await db.Activites.FindAsync(id);
         if (activite != null)
         {
-            // Copie prise avant la suppression : c'est tout ce qu'il restera de l'activité.
             var instantane = ServiceArchive.Instantane(activite);
 
             db.Activites.Remove(activite);
@@ -185,4 +190,4 @@
     {
         showPopup = false;
     }
-    }
+}

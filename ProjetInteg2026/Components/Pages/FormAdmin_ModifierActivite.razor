@@ -10,7 +10,6 @@
 @inject AppDbContext db
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-
 <div class="activity-form-page">
 <h1 class="titre activity-form-title">@L["ChangeActivity"]</h1>
 <div class="activity-form-wrapper">
@@ -80,25 +79,67 @@ else
         {
             <hr/>
             <h4>Informations supplémentaires</h4>
+    <h1 class="titre activity-form-title">Modifier une activité</h1>
+    <div class="activity-form-wrapper">
+        @if (activite == null)
+        {
+            <p>Chargement de l'activité...</p>
+        }
+        else
+        {
+            <EditForm Model="activite" OnValidSubmit="ModifierActivite" class="activity-form">
+                <DataAnnotationsValidator />
 
-            @foreach (var champ in champsSupplementaires)
-            {
-                var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
+                <div class="activity-form-grid">
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="titre">Titre de l'activité</label>
+                        <InputText id="titre" @bind-Value="activite.Titre" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.Titre)" />
+                    </div>
 
-                if (valeur == null)
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="description">Description</label>
+                        <InputTextArea id="description" @bind-Value="activite.Description" class="form-control form-textarea texte-courrant" />
+                        <ValidationMessage For="@(() => activite.Description)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="date-heure">Date et heure</label>
+                        <input id="date-heure" type="datetime-local" @bind="activite.DateHeur" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.DateHeur)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="capacite">Capacité maximale</label>
+                        <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.CapaciteMax)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="lieu">Lieu</label>
+                        <InputText id="lieu" @bind-Value="activite.Lieu" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.Lieu)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="image">Image</label>
+                        <InputText id="image" @bind-Value="activite.ImageRef" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.ImageRef)" />
+                    </div>
+                </div>
+
+                <div class="activity-form-actions">
+                    <button type="submit" class="btn btn-success texte-courrant">Modifier</button>
+                </div>
+
+                <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+
+                @if (champsSupplementaires.Any())
                 {
-                    valeur = new ValeurChampSupplementaire
-                    {
-                        IdChampSupplementaire = champ.Id,
-                        IdActivite = activite.Id
-                    };
-                    valeursSupplementaires.Add(valeur);
-                }
+                    <hr />
+                    <h4>Informations supplémentaires</h4>
 
-                <div class="mb-3">
-                    <label class="form-label">@NomChampAffiche(champ)</label>
-
-                    @switch (champ.TypeChamp)
+                    @foreach (var champ in champsSupplementaires)
                     {
                         case "text":
                             <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
@@ -119,8 +160,8 @@ else
                             <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
                             break;
                     }
-                </div>
-            }
+                }
+            </EditForm>
         }
 
         <br><br>
@@ -137,6 +178,7 @@ else
 @code {
     [Parameter]
     public int id { get; set; }
+
     private Activite? activite;
     private string titreAnglais = string.Empty;
     private string descriptionAnglaise = string.Empty;
@@ -258,5 +300,5 @@ else
 
         await JSRuntime.InvokeVoidAsync("history.back");
     }
-
+}
 }
