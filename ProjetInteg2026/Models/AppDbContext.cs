@@ -32,6 +32,12 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<ValeurChampSupplementaire> ValeurChampSupplementaire { get; set; }
 
+    public DbSet<ActiviteTraduction> ActiviteTraductions { get; set; }
+
+    public DbSet<CategorieTraduction> CategorieTraductions { get; set; }
+
+    public DbSet<ChampSupplementaireTraduction> ChampSupplementaireTraductions { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.UseMySql("name=ConnectionStrings:Default", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.0.40-mysql"));
 
@@ -129,6 +135,26 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Nom)
                 .HasMaxLength(64)
                 .HasColumnName("nom");
+        });
+
+        modelBuilder.Entity<CategorieTraduction>(entity =>
+        {
+            entity.ToTable("categorie_traduction");
+            entity.HasKey(t => t.Id);
+
+            entity.Property(t => t.Id).HasColumnName("id");
+            entity.Property(t => t.IdCategorie).HasColumnName("id_categorie");
+            entity.Property(t => t.Culture)
+                .HasMaxLength(10)
+                .HasColumnName("culture");
+            entity.Property(t => t.Nom)
+                .HasMaxLength(255)
+                .HasColumnName("nom");
+
+            entity.HasOne<Categorie>()
+                .WithMany(c => c.Traductions)
+                .HasForeignKey(t => t.IdCategorie)
+                .HasConstraintName("fk_categorie_traduction_categorie");
         });
 
         modelBuilder.Entity<Citoyen>(entity =>
@@ -232,6 +258,26 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.EstActif).HasColumnName("estActif");
         });
 
+        modelBuilder.Entity<ChampSupplementaireTraduction>(entity =>
+        {
+            entity.ToTable("champ_supplementaire_traduction");
+            entity.HasKey(t => t.Id);
+
+            entity.Property(t => t.Id).HasColumnName("id");
+            entity.Property(t => t.IdChampSupplementaire).HasColumnName("id_champ_supplementaire");
+            entity.Property(t => t.Culture)
+                .HasMaxLength(10)
+                .HasColumnName("culture");
+            entity.Property(t => t.Nom)
+                .HasMaxLength(255)
+                .HasColumnName("nom");
+
+            entity.HasOne<ChampSupplementaire>()
+                .WithMany(c => c.Traductions)
+                .HasForeignKey(t => t.IdChampSupplementaire)
+                .HasConstraintName("fk_champ_supplementaire_traduction_champ_supplementaire");
+        });
+
         modelBuilder.Entity<ValeurChampSupplementaire>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
@@ -250,6 +296,28 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.IdChampSupplementaire)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        modelBuilder.Entity<ActiviteTraduction>(entity =>
+            {
+                entity.ToTable("activite_traduction");
+                entity.HasKey(t => t.Id);
+
+                entity.Property(t => t.Id).HasColumnName("id");
+                entity.Property(t => t.IdActivite).HasColumnName("id_activite");
+                entity.Property(t => t.Culture)
+                    .HasMaxLength(10)
+                    .HasColumnName("culture");
+                entity.Property(t => t.Titre)
+                    .HasMaxLength(255)
+                    .HasColumnName("titre");
+                entity.Property(t => t.Description)
+                    .HasColumnType("text")
+                    .HasColumnName("description");
+
+                entity.HasOne<Activite>()
+                    .WithMany(a => a.Traductions)
+                    .HasForeignKey(t => t.IdActivite)
+                    .HasConstraintName("fk_activite_traduction_activite");
+            });
 
         OnModelCreatingPartial(modelBuilder);
     }

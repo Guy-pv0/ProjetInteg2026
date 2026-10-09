@@ -36,6 +36,14 @@
   <data name="CreateNewActivity" xml:space="preserve"><value>Créer une nouvelle activité</value></data>
   <data name="ActivityTitle" xml:space="preserve"><value>Titre de l'activité</value></data>
   <data name="ActivityDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="ActivityTitleFrench" xml:space="preserve"><value>Titre de l'activité (français)</value></data>
+  <data name="ActivityDescriptionFrench" xml:space="preserve"><value>Description (français)</value></data>
+  <data name="ActivityTitleEnglish" xml:space="preserve"><value>Titre de l'activité (anglais)</value></data>
+  <data name="ActivityDescriptionEnglish" xml:space="preserve"><value>Description (anglais)</value></data>
+  <data name="CategoryNameEnglish" xml:space="preserve"><value>Nom anglais</value></data>
+  <data name="FieldNameEnglish" xml:space="preserve"><value>Nom anglais du champ</value></data>
+  <data name="FieldNameFrench" xml:space="preserve"><value>Nom du champ (français)</value></data>
+  <data name="SaveTranslation" xml:space="preserve"><value>Enregistrer la traduction</value></data>
   <data name="Date" xml:space="preserve"><value>Date</value></data>
   <data name="DateTime" xml:space="preserve"><value>Date et heure</value></data>
   <data name="MaximumCapacity" xml:space="preserve"><value>Capacité maximale</value></data>
@@ -95,10 +103,35 @@
   <data name="MyDocuments" xml:space="preserve"><value>Mes documents</value></data>
   <data name="MyPayments" xml:space="preserve"><value>Mes paiements</value></data>
   <data name="MyPreferences" xml:space="preserve"><value>Mes préférences</value></data>
-  <data name="ShowPassword" xml:space="preserve"><value>Afficher le mot de passe</value></data>
-  <data name="HidePassword" xml:space="preserve"><value>Cacher le mot de passe</value></data>
   <data name="ParticipantsDeLActivite" xml:space="preserve"><value>Participants de l'activité {0}</value></data>
   <data name="ExportParticipantsCsv" xml:space="preserve"><value>Exporter la liste de participants en CSV</value></data>
   <data name="DeleteThisParticipant" xml:space="preserve"><value>Supprimer ce participant</value></data>
   <data name="AreYouSure" xml:space="preserve"><value>Êtes-vous sûr ?</value></data>
+  <data name="ActivityDetails" xml:space="preserve"><value>Détails de l'activité</value></data>
+  <data name="Register" xml:space="preserve"><value>S'inscrire</value></data>
+  <data name="AddGoogleCalendar" xml:space="preserve"><value>Ajouter à Google Agenda</value></data>
+  <data name="AddOutlookCalendar" xml:space="preserve"><value>Ajouter à Outlook</value></data>
+  <data name="ActivityImageAlt" xml:space="preserve"><value>Image de l'activité {0}</value></data>
+  <data name="LocationAndDate" xml:space="preserve"><value>Lieu et date</value></data>
+  <data name="SimilarActivity" xml:space="preserve"><value>Activité similaire</value></data>
+  <data name="LastName" xml:space="preserve"><value>Nom</value></data>
+  <data name="LastNamePlaceholder" xml:space="preserve"><value>Tremblay</value></data>
+  <data name="FirstName" xml:space="preserve"><value>Prénom</value></data>
+  <data name="FirstNamePlaceholder" xml:space="preserve"><value>Jean</value></data>
+  <data name="TelephonePlaceholder" xml:space="preserve"><value>555-555-5555</value></data>
+  <data name="Telephone" xml:space="preserve"><value>Numéro de téléphone</value></data>
+  <data name="PersonalDataConsent" xml:space="preserve"><value>J'accepte que mes renseignements personnels soient utilisés pour gérer mon inscription à cette activité.</value></data>
+  <data name="ConsentRequired" xml:space="preserve"><value>Vous devez accepter l'utilisation de vos renseignements pour vous inscrire.</value></data>
+  <data name="ActivityFull" xml:space="preserve"><value>Désolé, cette activité est déjà complète !</value></data>
+  <data name="AlreadyRegistered" xml:space="preserve"><value>Vous êtes déjà inscrit à cette activité.</value></data>
+  <data name="RegistrationError" xml:space="preserve"><value>Une erreur s'est produite lors de la réservation. Veuillez réessayer.</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="CitizenNameRequired" xml:space="preserve"><value>Le nom est obligatoire.</value></data>
+  <data name="CitizenNameLength" xml:space="preserve"><value>Le nom ne peut pas dépasser 30 caractères.</value></data>
+  <data name="CitizenFirstNameRequired" xml:space="preserve"><value>Le prénom est obligatoire.</value></data>
+  <data name="CitizenFirstNameLength" xml:space="preserve"><value>Le prénom ne peut pas dépasser 30 caractères.</value></data>
+  <data name="CitizenEmailRequired" xml:space="preserve"><value>L'adresse courriel est obligatoire.</value></data>
+  <data name="CitizenEmailInvalid" xml:space="preserve"><value>L'adresse courriel n'est pas valide.</value></data>
+  <data name="CitizenTelephoneRequired" xml:space="preserve"><value>Le numéro de téléphone est obligatoire.</value></data>
+  <data name="CitizenTelephoneFormat" xml:space="preserve"><value>Le numéro de téléphone doit avoir le format 999-999-9999.</value></data>
 </root>

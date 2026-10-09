@@ -24,6 +24,8 @@ builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ServiceArchive>();
+builder.Services.AddHttpClient<ServiceTraduction>(client =>
+    client.Timeout = TimeSpan.FromSeconds(10));
 
 // Validation des adresses courriel et envoi des liens de confirmation.
 builder.Services.Configure<OptionsCourriel>(builder.Configuration.GetSection("Courriel"));

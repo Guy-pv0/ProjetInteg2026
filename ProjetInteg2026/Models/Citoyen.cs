@@ -9,22 +9,23 @@ public partial class Citoyen
     
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Le nom est obligatoire.")]
-    [StringLength(30, ErrorMessage = "Le nom ne peut pas dépasser 30 caractères.")]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenNameRequired))]
+    [StringLength(30, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenNameLength))]
     public string? Nom { get; set; }
 
-    [Required(ErrorMessage = "Le prénom est obligatoire.")]
-    [StringLength(30, ErrorMessage = "Le prénom ne peut pas dépasser 30 caractères.")]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenFirstNameRequired))]
+    [StringLength(30, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenFirstNameLength))]
     public string? Prenom { get; set; }
     
-    [Required(ErrorMessage = "L'adresse courriel est obligatoire.")]
-    [EmailAddress(ErrorMessage = "L'adresse courriel n'est pas valide.")]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenEmailRequired))]
+    [EmailAddress(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenEmailInvalid))]
     public string? Email { get; set; }
 
-    [Required(ErrorMessage = "Le numéro de téléphone est obligatoire.")]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenTelephoneRequired))]
     [RegularExpression(
         @"^\d{3}-\d{3}-\d{4}$",
-        ErrorMessage = "Le numéro de téléphone doit avoir le format 999-999-9999."
+        ErrorMessageResourceType = typeof(ValidationMessages),
+        ErrorMessageResourceName = nameof(ValidationMessages.CitizenTelephoneFormat)
     )]    
     public string? Telephone { get; set; }
 
