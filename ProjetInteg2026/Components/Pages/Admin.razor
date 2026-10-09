@@ -2,10 +2,12 @@
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
+@using System.Globalization
 
 @inject AppDbContext db
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
+@inject ServiceTraduction serviceTraduction
 @inject NavigationManager Navigation
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
@@ -15,8 +17,8 @@
     <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
 
     <div class="admin-header">
-        <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">Liste des activités</h1>
-        <a href="Activites_Creee/@idAdmin" class="btn btn-primary">+ Créer une activité</a>
+        <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">@L["ActivityList"]</h1>
+        <a href="Activites_Creee/@idAdmin" class="btn btn-primary">@L["CreateActivity"]</a>
     </div>
 
     <div class="admin-grid">
@@ -29,9 +31,12 @@
             <div class="card admin-card" style="background-color: #68B545;">
                 <img src="@activite.ImageRef" alt="Activité" class="card-img-top admin-card-img" />
                 <div class="card-body admin-card-body">
-                    <h3 class="card-title admin-card-title titre">@activite.Titre</h3>
+                    <h3 class="card-title admin-card-title titre">@TitreActiviteAffiche(activite)</h3>
                     <h4 class="card-text texte-courrant">@placesRestantes / @capaciteMax</h4>
                     <div class="admin-card-actions">
+                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
+                        <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
+                        <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">@L["ViewParticipants"]</a>
                         <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">Modifier l'activité</a>
                         <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">Supprimer l'activité</button>
                         <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">Voir la liste des participants</a>
@@ -40,12 +45,32 @@
             </div>
         }
     </div>
+
+    <section class="mt-5">
+        <h2 class="titre">@L["Categories"]</h2>
+        <div class="d-grid gap-3">
+            @foreach (var categorie in categoriesTraductions)
+            {
+                <div @key="categorie.Categorie.Id" class="d-flex flex-wrap align-items-center gap-3">
+                    <span class="texte-courrant">@categorie.Categorie.Nom</span>
+                    <label class="visually-hidden" for="categorie-en-@categorie.Categorie.Id" lang="en-CA">@L["CategoryNameEnglish"]</label>
+                    <input id="categorie-en-@categorie.Categorie.Id" class="form-control" maxlength="255" lang="en-CA" @bind="categorie.Traduction.Nom" />
+                    <button type="button" class="btn btn-outline-primary" @onclick="() => EnregistrerTraductionCategorie(categorie)">@L["SaveTranslation"]</button>
+                </div>
+            }
+        </div>
+    </section>
 </div>
 
 @if (showPopup)
 {
     <div class="modal-background">
         <div class="modal-box">
+
+            <h3>Êtes-vous sûr de vouloir supprimer l'activitée ?</h3>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
+                <button type="button" class="btn btn-success" @onclick="()=> DeleteActivite(idActivite)">Oui</button>
             <h3>Êtes-vous sur de vouloir supprimer l'activité ?</h3>
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
@@ -63,6 +88,7 @@
 
     private List<Activite> activites = new();
     private Dictionary<int, int> inscriptionsParActivite = new();
+    private List<CategorieTraductionEdition> categoriesTraductions = new();
     private bool showPopup = false;
 
     protected override async Task OnInitializedAsync()
@@ -73,7 +99,26 @@
             return;
         }
 
-        activites = await db.Activites.ToListAsync();
+        activites = await db.Activites
+            .Include(a => a.Traductions)
+            .ToListAsync();
+
+        string culture = CultureInfo.CurrentUICulture.Name;
+        foreach (var activite in activites)
+        {
+            await serviceTraduction.ObtenirTitreActiviteAsync(db, activite, culture);
+        }
+
+        var categories = await db.Categories
+            .Include(c => c.Traductions)
+            .OrderBy(c => c.Nom)
+            .ToListAsync();
+        categoriesTraductions = categories.Select(c => new CategorieTraductionEdition
+        {
+            Categorie = c,
+            Traduction = c.Traductions.FirstOrDefault(t => t.Culture == "en-CA")
+                ?? new CategorieTraduction { IdCategorie = c.Id, Culture = "en-CA" }
+        }).ToList();
 
         inscriptionsParActivite = await db.Inscriptions
             .GroupBy(i => i.IdActivite)
@@ -103,6 +148,37 @@
             ClosePopup();
         }
     }
+
+    private static string TitreActiviteAffiche(Activite activite)
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return activite.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Titre))?.Titre
+               ?? activite.Traductions.FirstOrDefault(t =>
+                   t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Titre))?.Titre
+               ?? activite.Titre
+               ?? string.Empty;
+    }
+
+    private async Task EnregistrerTraductionCategorie(CategorieTraductionEdition categorie)
+    {
+        if (categorie.Traduction.Id == 0)
+            db.CategorieTraductions.Add(categorie.Traduction);
+
+        await db.SaveChangesAsync();
+    }
+
+    private sealed class CategorieTraductionEdition
+    {
+        public Categorie Categorie { get; set; } = null!;
+        public CategorieTraduction Traduction { get; set; } = null!;
+    }
+
+    private bool showPopup = false;
 
     private void OpenPopup(int id)
     {

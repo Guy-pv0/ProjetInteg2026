@@ -55,7 +55,7 @@
             }
             else
             {
-                <p class="texte-courrant">Chargement...</p>
+                <p class="texte-courrant">@L["Loading"]</p>
             }
         </article>
 
@@ -65,7 +65,7 @@
                     <h2 class="titre" style="font-size: 2rem;">Trois-Rivières</h2>
                     <p class="texte-courrant">@L["Tagline"]</p>
                 </div>
-                <nav class="footer-column" aria-label="Navigation du pied de page">
+                <nav class="footer-column" aria-label="@L["FooterNavigation"]">
                         <h3 class="titre" style="font-size: 1.5rem;">@L["Navigation"]</h3>
                         <NavLink href="" Match="NavLinkMatch.All" class="texte-courrant">@L["Home"]</NavLink>
                     @if (Etat.isConnected)
@@ -77,10 +77,10 @@
                         <NavLink href="Connexion" class="texte-courrant">@L["Login"]</NavLink>
                     }
                 </nav>
-                <!--<nav class="footer-column" aria-label="Informations du pied de page">
-                    <h3 class="titre" style="font-size: 1.5rem;">Informations</h3>
-                    <a href="mailto:info@troisrivieres.ca" class="texte-courrant">Nous joindre</a>
-                    <a href="/" class="texte-courrant">Vie privée</a>
+                <!--<nav class="footer-column" aria-label="@L["FooterInfo"]">
+                    <h3 class="titre" style="font-size: 1.5rem;">@L["Information"]</h3>
+                    <a href="mailto:info@troisrivieres.ca" class="texte-courrant">@L["ContactUs"]</a>
+                    <a href="/" class="texte-courrant">@L["Privacy"]</a>
                 </nav>-->
             </div>
             <div class="footer-bottom texte-courrant">@L["Copyright"]</div>

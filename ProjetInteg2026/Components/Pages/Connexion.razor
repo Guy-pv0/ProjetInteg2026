@@ -6,8 +6,10 @@
 @inject ILogger<Connexion> Journal
 @inject IWebHostEnvironment Environnement
 @using ProjetInteg2026.Models
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Connexion</PageTitle>
+
+<PageTitle>@L["Login"]</PageTitle>
 
 <div class="container" style="margin-top: -120px;">
     <div class="d-flex justify-content-center align-items-center form-connexion">
@@ -15,20 +17,20 @@
         <EditForm Model="@connexion"  FormName="connexion" OnValidSubmit="SeConnecter">
 
             <h1 class="titre" style="font-size:5rem; margin-bottom: -20px;">
-                Connexion
+                @L["Login"]
             </h1>
             <br>
             <div>
-                <label class="texte-courrant">Identifiant :</label>
-                <InputText @bind-Value="connexion.Identifiant" type="text" class="form-control texte-courrant" placeholder="Entrer votre identifiant" />
+                <label class="texte-courrant">@L["Username"] :</label>
+                <InputText @bind-Value="connexion.Identifiant" type="text" class="form-control texte-courrant" placeholder="@L["EnterUsername"]" />
             </div>
             <br>
             <div>
-                <label class="texte-courrant">Mot de passe :</label>
+                <label class="texte-courrant">@L["Password"] :</label>
                 <div class="d-flex">
-                    <InputText @bind-Value="connexion.MotDePasse" type="@TxtType" class="form-control texte-courrant" placeholder="Entrer votre mot de passe" />
+                    <InputText @bind-Value="connexion.MotDePasse" type="@TxtType" class="form-control texte-courrant" placeholder="@L["EnterPassword"]" />
                     <button type="button" class="btn btn-secondary ms-2 texte-courrant" @onclick="ShowPassword">
-                        @(TxtType == "password" ? "Afficher" : "Cacher")
+                        @(TxtType == "password" ? L["ShowPassword"] : L["HidePassword"])
                     </button>
                 </div>
             </div>
@@ -36,7 +38,7 @@
             <br>
 
             <button type="submit" class="btn btn-success texte-courrant">
-                Soumettre
+                @L["Submit"]
             </button>
 
 
@@ -76,7 +78,7 @@
 
         if (string.IsNullOrWhiteSpace(connexion.Identifiant) || string.IsNullOrEmpty(connexion.MotDePasse))
         {
-            message = "Entrez votre identifiant et votre mot de passe.";
+            message = L["EnterCredentials"];
             return;
         }
 
@@ -100,12 +102,12 @@
         switch (resultat)
         {
             case ResultatConnexion.Invalide:
-                message = "Identifiant ou mot de passe invalide.";
+                message = L["InvalidCredentials"];
                 break;
 
             // Le mot de passe etait bon : on peut dire precisement ce qui manque.
             case ResultatConnexion.CourrielNonValide:
-                message = $"Ce compte n'est pas encore activé. Cliquez sur le lien de confirmation envoyé à {user!.Courriel}.";
+                message = string.Format(L["AccountNotActivated"], user!.Courriel);
                 break;
 
             default:

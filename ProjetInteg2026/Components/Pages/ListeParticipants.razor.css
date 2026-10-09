@@ -1,3 +1,70 @@
+.participants-page {
+    width: 100%;
+    max-width: 100%;
+}
+
+.participants-titre {
+    line-height: 0.95;
+    overflow-wrap: anywhere;
+}
+
+.participants-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.participants-vide {
+    padding: 1.25rem;
+    border: 2px dashed #68B545;
+    border-radius: 4px;
+    color: #1e492d;
+}
+
+.participants-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.participant-carte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-left: 6px solid #68B545;
+    border-radius: 4px;
+    background-color: white;
+    box-shadow: 0 0.15rem 0.5rem rgba(30, 73, 45, 0.12);
+}
+
+.participant-infos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.participant-nom {
+    font-size: 2rem;
+    line-height: 1;
+    color: #1e492d;
+    overflow-wrap: anywhere;
+}
+
+.participant-contact {
+    font-size: 1rem;
+    color: #555;
+    overflow-wrap: anywhere;
+}
+
 .modal-background {
     position: fixed;
     top: 0;
@@ -15,6 +82,8 @@
     justify-content: center;
     align-items: center;
 
+    padding: 1rem;
+
     z-index: 1000;
 
 }
@@ -27,13 +96,27 @@
     border-radius: 10px;
 
     width: 450px;
-    max-width: 90%;
+    max-width: 100%;
 
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
 
 }
-.btn-quit 
-{
- float: right;
+
+.modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
 }
 
+@media (max-width: 575px) {
+    .participants-entete {
+        align-items: stretch;
+    }
+
+    .participants-entete .btn,
+    .participant-carte .btn {
+        width: 100%;
+    }
+}
