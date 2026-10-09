@@ -8,8 +8,9 @@
 @inject ServiceCourriel Courriel
 @inject ILogger<Inscription> Journal
 @inject Microsoft.Extensions.Options.IOptions<OptionsCourriel> OptionsCourriel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Inscription</PageTitle>
+<PageTitle>@L["Registration"]</PageTitle>
 
 @* Seul un admin connecte peut creer des comptes : on ne rend rien aux autres. *@
 @if (Etat.isAdmin)
@@ -18,32 +19,32 @@
 
 <EditForm Model="@inscription" OnValidSubmit="CreerCompte">
 
-        <h1 class="titre" style="font-size: 5rem;">Inscription</h1>
+        <h1 class="titre" style="font-size: 5rem;">@L["Registration"]</h1>
 
         <div>
-            <label class="texte-courrant">Identifiant :</label>
-            <InputText @bind-Value="inscription.Identifiant" type="text" class="form-control texte-courrant" placeholder="Nom utilisateur" />
+            <label class="texte-courrant">@L["Username"] :</label>
+            <InputText @bind-Value="inscription.Identifiant" type="text" class="form-control texte-courrant" placeholder="@L["CreateAccountPlaceholder"]" />
         </div>
         <br>
         <div>
-            <label class="texte-courrant">Courriel :</label>
-            <InputText @bind-Value="inscription.Courriel" type="email" class="form-control texte-courrant" placeholder="prenom.nom@exemple.com" />
-            <small class="texte-courrant text-muted">Un lien de confirmation y sera envoyé.</small>
+            <label class="texte-courrant">@L["EmailAddress"] :</label>
+            <InputText @bind-Value="inscription.Courriel" type="email" class="form-control texte-courrant" placeholder="@L["EmailPlaceholder"]" />
+            <small class="texte-courrant text-muted">@L["EmailConfirmationLink"]</small>
         </div>
         <br>
         <div>
-            <label class="texte-courrant">Mot de passe :</label>
-            <InputText @bind-Value="inscription.MotDePasse" type="password" class="form-control texte-courrant" placeholder="Entrer votre mot de passe" />
+            <label class="texte-courrant">@L["Password"] :</label>
+            <InputText @bind-Value="inscription.MotDePasse" type="password" class="form-control texte-courrant" placeholder="@L["PasswordPlaceholder"]" />
         </div>
         <br>
         <div>
-            <label class="texte-courrant">Répéter votre mot de passe :</label>
-            <InputText @bind-Value="inscription.Confirmation" type="password" class="form-control texte-courrant" placeholder="Entrer votre mot de passe" />
+            <label class="texte-courrant">@L["ConfirmPassword"] :</label>
+            <InputText @bind-Value="inscription.Confirmation" type="password" class="form-control texte-courrant" placeholder="@L["ConfirmPasswordPlaceholder"]" />
         </div>
         <br>
 
         <button type="submit" class="btn btn-success texte-courrant" disabled="@enTraitement">
-            @(enTraitement ? "Traitement..." : "Créer le compte")
+            @(enTraitement ? L["Processing"] : L["CreateAccountButton"])
         </button>
 
         @if (!string.IsNullOrEmpty(message))
@@ -62,7 +63,7 @@
                 {
                     <br>
                     <button type="button" class="btn btn-warning mt-2 texte-courrant" disabled="@enTraitement" @onclick="RenvoyerCourriel">
-                        Renvoyer le courriel
+                        @L["ResendEmail"]
                     </button>
                 }
             </div>
@@ -78,7 +79,7 @@
         <br>
 
         <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="@LienAdmin">
-            Retour à la page Admin
+            @L["ReturnToAdmin"]
         </NavLink>
 
     </EditForm>
@@ -138,13 +139,13 @@
             || string.IsNullOrWhiteSpace(inscription.Courriel)
             || string.IsNullOrWhiteSpace(inscription.MotDePasse))
         {
-            message = "Remplissez tous les champs.";
+            message = L["FillAllFields"];
             return;
         }
 
         if (inscription.MotDePasse != inscription.Confirmation)
         {
-            message = "Les mots de passe ne correspondent pas.";
+            message = L["PasswordsDoNotMatch"];
             return;
         }
 

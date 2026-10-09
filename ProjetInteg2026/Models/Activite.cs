@@ -23,5 +23,7 @@ public partial class Activite
     public string? ImageRef { get; set; }
 
     public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
+    public virtual ICollection<ValeurChampSupplementaire> ValeursChampSupplementaire { get; set; } = new List<ValeurChampSupplementaire>();
     public virtual ICollection<Categorie> Categories { get; set; } = new List<Categorie>();
+    public virtual ICollection<ActiviteTraduction> Traductions { get; set; } = new List<ActiviteTraduction>();
 }

@@ -9,4 +9,6 @@ public partial class Categorie
     public string? Nom { get; set; }
 
     public virtual ICollection<Activite> Activites { get; set; } = new List<Activite>();
+
+    public virtual ICollection<CategorieTraduction> Traductions { get; set; } = new List<CategorieTraduction>();
 }

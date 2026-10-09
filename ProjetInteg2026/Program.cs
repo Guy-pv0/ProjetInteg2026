@@ -13,7 +13,8 @@ var connectionString =
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents(options =>
+        options.DetailedErrors = builder.Environment.IsDevelopment());
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseMySql(
         connectionString,
@@ -23,6 +24,8 @@ builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ServiceArchive>();
+builder.Services.AddHttpClient<ServiceTraduction>(client =>
+    client.Timeout = TimeSpan.FromSeconds(10));
 
 // Validation des adresses courriel et envoi des liens de confirmation.
 builder.Services.Configure<OptionsCourriel>(builder.Configuration.GetSection("Courriel"));
@@ -37,6 +40,10 @@ builder.Services.AddSingleton<ILookupClient>(_ => new LookupClient(new LookupCli
 
 builder.Services.AddScoped<VerificateurCourriel>();
 builder.Services.AddScoped<ServiceCourriel>();
+
+// Rappels automatiques (J-3, J-1) aux citoyens inscrits.
+builder.Services.Configure<OptionsRappels>(builder.Configuration.GetSection("Rappels"));
+builder.Services.AddHostedService<ServiceRappels>();
 
 builder.Services.AddLocalization(options =>
     options.ResourcesPath = "Resources");

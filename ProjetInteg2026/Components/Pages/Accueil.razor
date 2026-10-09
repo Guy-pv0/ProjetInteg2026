@@ -2,8 +2,10 @@
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext dbContext
+@inject ServiceTraduction serviceTraduction
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 @inject IJSRuntime JS
+@using System.Globalization
 
 <PageTitle>@L["Home"]</PageTitle>
 
@@ -17,78 +19,63 @@
 <br />
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
-    <h3 class="titre mb-0">Activités disponibles</h3>
+    <h3 class="titre mb-0">@L["AvailableActivities"]</h3>
 
     <div class="d-flex align-items-center gap-3 flex-wrap">
-
-        <!-- Recherche -->
         <div class="recherche-activite">
             <input type="text"
                    class="form-control"
-                   placeholder="Rechercher une activité..."
+                   placeholder="@L["SearchActivity"]"
                    @bind="recherche"
                    @bind:event="oninput" />
         </div>
+
+
+        <!-- Catégories -->
 
         <div class="d-flex align-items-center gap-2">
             <span class="titre mb-0">Distance :</span>
 
             <input type="number"
-                class="filtre-distance"
-                @bind="distanceMax"
-                 @bind:event="oninput"
-                min="1"
-                placeholder="Ex: 10" />
+                   class="filtre-distance"
+                   @bind="distanceMax"
+                   @bind:event="oninput"
+                   min="1"
+                   placeholder="Ex: 10" />
 
             <span class="texte-courrant">km</span>
-
         </div>
-        
 
-        <!-- Catégories -->
         <div class="d-flex align-items-center gap-2">
 
-            <span class="titre mb-0">Catégories :</span>
+            <span class="titre mb-0">@L["Categories"]</span>
 
             <div class="filtre-categorie-wrapper">
-
                 <button type="button"
                         class="filtre-categorie"
                         aria-expanded="@menuCategoriesOuvert"
                         @onclick="BasculerMenuCategories">
-
                     @(categoriesSelectionneesIds.Count == 0
-                        ? "Toutes les catégories"
-                        : $"{categoriesSelectionneesIds.Count} catégorie(s) sélectionnée(s)")
-
+                        ? L["AllCategories"].Value
+                        : L["SelectedCategories", categoriesSelectionneesIds.Count].Value)
                 </button>
 
                 @if (menuCategoriesOuvert)
                 {
                     <div class="filtre-categorie-menu">
-
                         @foreach (var categorie in categories)
                         {
-                            <label @key="categorie.Id"
-                                   class="filtre-categorie-option">
-
+                            <label @key="categorie.Id" class="filtre-categorie-option">
                                 <input type="checkbox"
                                        checked="@categoriesSelectionneesIds.Contains(categorie.Id)"
                                        @onchange="(args) => ModifierSelectionCategorie(categorie.Id, args)" />
-
-                                <span>@categorie.Nom</span>
-
+                                <span>@NomCategorieAffiche(categorie)</span>
                             </label>
                         }
-
                     </div>
                 }
-
             </div>
-
         </div>
-
     </div>
 </div>
 
@@ -102,8 +89,8 @@
 
         <a href="/Detail/@activite.Id" class="card activity-card text-decoration-none">
             <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
-                <img src="@activite.ImageRef" alt="@activite.Titre" class="card-img-top" width="200" height="200" />
-                <h4 class="card-title titre" style="padding-top: 20px">@activite.Titre</h4>
+                <img src="@activite.ImageRef" alt="@TitreActiviteAffiche(activite)" class="card-img-top" width="200" height="200" />
+                <h4 class="card-title titre" style="padding-top: 20px">@TitreActiviteAffiche(activite)</h4>
                 <h5 class="card-title sous-titre">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
                 <p class="card-text">@L["RemainingPlaces"]</p>
                 <h5 class="card-title sous-titre">@placesRestantes / @capaciteMax</h5>
@@ -123,6 +110,36 @@
     private List<int> categoriesSelectionneesIds = new();
     private bool menuCategoriesOuvert;
     private Dictionary<int, double> distancesActivites = new();
+
+    private static string TitreActiviteAffiche(Activite activite)
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return activite.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Titre))?.Titre
+               ?? activite.Traductions.FirstOrDefault(t =>
+                   t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Titre))?.Titre
+               ?? activite.Titre
+               ?? string.Empty;
+    }
+
+    private static string NomCategorieAffiche(Categorie categorie)
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return categorie.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? categorie.Traductions.FirstOrDefault(t =>
+                   t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? categorie.Nom
+               ?? string.Empty;
+    }
 
 
 
@@ -144,8 +161,7 @@ private IEnumerable<Activite> ActivitesFiltrees
         if (!string.IsNullOrWhiteSpace(recherche))
         {
             resultat = resultat.Where(a =>
-                !string.IsNullOrEmpty(a.Titre) &&
-                a.Titre.Contains(
+                TitreActiviteAffiche(a).Contains(
                     recherche,
                     StringComparison.OrdinalIgnoreCase));
         }
@@ -187,11 +203,20 @@ private IEnumerable<Activite> ActivitesFiltrees
     {
         activites = await dbContext.Activites
             .Include(a => a.Categories)
+            .Include(a => a.Traductions)
             .ToListAsync();
 
-        categories = await dbContext.Categories
-            .OrderBy(c => c.Nom)
-            .ToListAsync();
+        string culture = CultureInfo.CurrentUICulture.Name;
+        foreach (var activite in activites)
+        {
+            await serviceTraduction.ObtenirTitreActiviteAsync(dbContext, activite, culture);
+        }
+
+        categories = (await dbContext.Categories
+            .Include(c => c.Traductions)
+            .ToListAsync())
+            .OrderBy(NomCategorieAffiche)
+            .ToList();
 
         inscriptionsParActivite = await dbContext.Inscriptions
             .GroupBy(i => i.IdActivite)

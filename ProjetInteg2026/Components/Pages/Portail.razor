@@ -1,32 +1,36 @@
 @page "/portail"
+@rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Models
 @using ProjetInteg2026.Services
 @inject AppDbContext dbContext
 @inject EtatConnexion Etat
+@inject NavigationManager Navigation
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Portail utilisateur</PageTitle>
+
+<PageTitle>@L["UserPortal"]</PageTitle>
 
 <main class="container py-4">
 	<div class="mb-4">
-		<h1 class="display-6 fw-bold">Portail utilisateur</h1>
-		<p class="text-muted">Retrouvez vos inscriptions, documents, paiements et préférences.</p>
+		<h1 class="display-6 fw-bold">@L["UserPortal"]</h1>
+		<p class="text-muted">@L["UserPortalDescription"]</p>
 	</div>
 
 	<div class="row g-4">
 		<div class="col-12 col-md-4 col-lg-3">
 			<div class="list-group shadow-sm">
 				<button type="button" class="list-group-item list-group-item-action @(section == "inscriptions" ? "active" : "")" @onclick='() => ChangerSection("inscriptions")'>
-					<span class="me-2">📝</span> Inscriptions
+					<span class="me-2">📝</span> @L["Inscriptions"]
 				</button>
 				<button type="button" class="list-group-item list-group-item-action @(section == "documents" ? "active" : "")" @onclick='() => ChangerSection("documents")'>
-					<span class="me-2">📄</span> Documents
+					<span class="me-2">📄</span> @L["Documents"]
 				</button>
 				<button type="button" class="list-group-item list-group-item-action @(section == "paiements" ? "active" : "")" @onclick='() => ChangerSection("paiements")'>
-					<span class="me-2">💳</span> Paiements
+					<span class="me-2">💳</span> @L["Paiements"]
 				</button>
 				<button type="button" class="list-group-item list-group-item-action @(section == "preferences" ? "active" : "")" @onclick='() => ChangerSection("preferences")'>
-					<span class="me-2">⚙️</span> Préférences
+					<span class="me-2">⚙️</span> @L["Preferences"]
 				</button>
 			</div>
 		</div>
@@ -36,10 +40,10 @@
 				<div class="card-body p-4">
 					@if (section == "inscriptions")
 					{
-						<h2 class="h4 mb-4">Mes inscriptions</h2>
+						<h2 class="h4 mb-4">@L["MyRegistrations"]</h2>
 						@if (inscriptionsActives.Count == 0)
 						{
-							<div class="alert alert-light border mb-0">Aucune inscription active.</div>
+							<div class="alert alert-light border mb-0">@L["NoActiveRegistration"]</div>
 						}
 						else
 						{
@@ -47,9 +51,9 @@
 								<table class="table align-middle mb-0">
 									<thead>
 										<tr>
-											<th>Activité</th>
-											<th>Date</th>
-											<th>Statut</th>
+											<th>@L["Activity"]</th>
+											<th>@L["Date"]</th>
+											<th>@L["Status"]</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -58,7 +62,7 @@
 											<tr>
 												<td>@inscription.IdActiviteNavigation.Titre</td>
 												<td>@inscription.IdActiviteNavigation.DateHeur?.ToString("dd MMMM yyyy")</td>
-												<td><span class="badge text-bg-success">Confirmée</span></td>
+												<td><span class="badge text-bg-success">@L["Confirmed"]</span></td>
 											</tr>
 										}
 									</tbody>
@@ -68,8 +72,8 @@
 					}
 					else
 					{
-						<h2 class="h4 mb-3">@Titres[section]</h2>
-						<div class="alert alert-light border mb-0">Cette section sera bientôt disponible.</div>
+						<h2 class="h4 mb-3">@ObtenirTitreSection(section)</h2>
+						<div class="alert alert-light border mb-0">@L["ThisSectionComingSoon"]</div>
 					}
 				</div>
 			</section>
@@ -83,10 +87,21 @@
 
 	private readonly Dictionary<string, string> Titres = new()
 	{
-		["documents"] = "Mes documents",
-		["paiements"] = "Mes paiements",
-		["preferences"] = "Mes préférences"
+		["documents"] = "",
+		["paiements"] = "",
+		["preferences"] = ""
 	};
+
+	private string ObtenirTitreSection(string sectionKey)
+	{
+		return sectionKey switch
+		{
+			"documents" => L["MyDocuments"],
+			"paiements" => L["MyPayments"],
+			"preferences" => L["MyPreferences"],
+			_ => L["Inscriptions"]
+		};
+	}
 
 	private void ChangerSection(string nouvelleSection)
 	{
@@ -97,16 +112,31 @@
 	{
 		await Etat.RestaurerAsync();
 
-		var courriel = Etat.Utilisateur?.Courriel;
-		if (string.IsNullOrWhiteSpace(courriel))
-		{
-			return;
-		}
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
 
-		inscriptionsActives = await dbContext.Inscriptions
-			.Include(i => i.IdActiviteNavigation)
-			.Where(i => i.IdCitoyenNavigation.Email == courriel && i.Statut == "Confirmee")
-			.OrderBy(i => i.IdActiviteNavigation.DateHeur)
-			.ToListAsync();
-	}
+        var courriel = Etat.Utilisateur?.Courriel;
+        if (string.IsNullOrWhiteSpace(courriel))
+        {
+            inscriptionsActives = new();
+            return;
+        }
+
+        var courrielNormalise = courriel.Trim();
+
+        inscriptionsActives = await dbContext.Inscriptions
+            .AsNoTracking()
+            .Include(i => i.IdActiviteNavigation)
+            .Include(i => i.IdCitoyenNavigation)
+            .Where(i =>
+                i.IdCitoyenNavigation != null &&
+                i.IdCitoyenNavigation.Email != null &&
+                i.IdCitoyenNavigation.Email.ToLower() == courrielNormalise.ToLower() &&
+                i.Statut == "Confirmee")
+            .OrderBy(i => i.IdActiviteNavigation.DateHeur)
+            .ToListAsync();
+    }
 }

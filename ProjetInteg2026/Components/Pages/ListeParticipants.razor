@@ -1,30 +1,40 @@
-﻿
 @page "/Participants/{idActivite:int}"
-
-
 @using System.Text
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
 
 @inject AppDbContext db
+@inject EtatConnexion Etat
 @inject ServiceArchive Archive
+@inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Liste des participants</PageTitle>
 
-<div class="mt-5 pt-5">
+<PageTitle>@L["ParticipantsDeLActivite", idActivite]</PageTitle>
 
-    <h1>Participants de l'activité @idActivite</h1>
+
+    <h1>@L["ParticipantsDeLActivite", idActivite]</h1>
 
     <button type="button" class="btn btn-success" @onclick="DownloadCsv">
-        Exporter la liste de participants en csv
+        @L["ExportParticipantsCsv"]
     </button>
 
-    <div class="pt-2">
+    <h1 class="titre participants-titre" style="font-size: 5rem; margin-bottom: 1rem;">@NomActivite</h1>
 
-        <ul class="list-group">
+    <div class="participants-entete">
+        <h2 class="titre" style="font-size: 4rem; margin: 0;">@L["Participants"] (@citoyens.Count)</h2>
+        <button type="button" class="btn btn-primary" @onclick="DownloadCsv" disabled="@(citoyens.Count == 0)">@L["ExporterCsv"]</button>
+    </div>
 
+    @if (citoyens.Count == 0)
+    {
+        <p class="texte-courrant participants-vide">@L["AucunParticipant"]</p>
+    }
+    else
+    {
+        <ul class="participants-liste">
             @foreach (var citoyen in citoyens)
             {
                 <li class="list-group-item">
@@ -34,45 +44,36 @@
                     <button type="button"
                             @onclick="() => OpenPopup(citoyen.Id)"
                             class="btn btn-danger">
-                        Supprimer ce participant
+                        @L["DeleteThisParticipant"]
                     </button>
 
                 </li>
             }
-
         </ul>
-
-    </div>
-
-</div>
-
+    }
 
 @if (showPopup)
 {
     <div class="modal-background">
-
         <div class="modal-box">
 
-            <h3>Êtes-vous sûr ?</h3>
+            <h3>@L["AreYouSure"]</h3>
 
             <button type="button"
                     class="btn btn-secondary"
                     @onclick="ClosePopup">
-                Non
+                @L["No"]
             </button>
 
             <button type="button"
                     class="btn btn-danger"
                     @onclick="SupprimerParticipant">
-                Oui
+                @L["Yes"]
             </button>
 
         </div>
-
     </div>
 }
-
-
 @code {
 
     [Parameter]
@@ -84,9 +85,27 @@
 
     private List<Citoyen> citoyens = new();
 
+    private string? titreActivite;
+
+    private string NomActivite => titreActivite ?? idActivite.ToString();
+
+    // La route Admin exige l'id de l'utilisateur connecte.
+    private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
 
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        titreActivite = await db.Activites
+            .Where(a => a.Id == idActivite)
+            .Select(a => a.Titre)
+            .FirstOrDefaultAsync();
+
         citoyens = await db.Citoyens
             .Where(c => db.Inscriptions
                 .Any(i =>
@@ -161,4 +180,3 @@
     }
 
 }
-

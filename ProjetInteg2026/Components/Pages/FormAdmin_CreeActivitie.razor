@@ -3,29 +3,36 @@
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
+@using System.Globalization
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
 @inject IJSRuntime JSRuntime
-
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @inject AppDbContext db
 
 
 <h1 class="d-flex justify-content-center">
-    Créer une nouvelle activité
+    @L["CreateNewActivity"]
 </h1>
 
 <div class="d-flex justify-content-center align-items-center">
 
     <EditForm Model="activite" OnValidSubmit="CreerActivite">
 
-    <label>Titre de l'activité :</label>
+    <label>@L["ActivityTitleFrench"] :</label>
     <InputText @bind-Value="activite.Titre" class="form-input" />
 
-    <label>Description :</label>
+    <label>@L["ActivityDescriptionFrench"] :</label>
     <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
 
-    <label>Date et heure :</label>
+    <label lang="en-CA">@L["ActivityTitleEnglish"] :</label>
+    <InputText @bind-Value="titreAnglais" class="form-input" maxlength="255" lang="en-CA" />
+
+    <label lang="en-CA">@L["ActivityDescriptionEnglish"] :</label>
+    <InputTextArea @bind-Value="descriptionAnglaise" class="form-textarea" lang="en-CA" />
+
+    <label>@L["DateTime"] :</label>
 
     <input type="datetime-local"
        @bind="activite.DateHeur"
@@ -34,16 +41,65 @@
     <ValidationMessage For="@(() => activite.DateHeur)" />
 
 
-    <label>Capacité maximale :</label>
+    <label>@L["MaximumCapacity"] :</label>
     <InputNumber @bind-Value="activite.CapaciteMax" class="form-input" />
 
-    <label>Lieu :</label>
+    <label>@L["Location"] :</label>
     <InputText @bind-Value="activite.Lieu" class="form-input" />
 
-    <label>Image :</label>
+    <label>@L["Image"] :</label>
     <InputText @bind-Value="activite.ImageRef" class="form-input" />
+
+    <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+
+    @if (champsSupplementaires.Any())
+    {
+        <hr />
+        <h4>@L["AdditionalInformation"]</h4>
+
+        @foreach (var champ in champsSupplementaires)
+        {
+            var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
+
+            if (valeur == null)
+            {
+                valeur = new ValeurChampSupplementaire
+                {
+                    IdChampSupplementaire = champ.Id
+                };
+                valeursSupplementaires.Add(valeur);
+            }
+
+            <div class="mb-3">
+                <label class="form-label">@NomChampAffiche(champ)</label>
+
+                @switch (champ.TypeChamp)
+                {
+                    case "text":
+                        <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
+                        break;
+                    case "number":
+                        <InputNumber @bind-Value="valeur.ValeurNombre" class="form-control" />
+                        break;
+                    case "date":
+                        <InputDate @bind-Value="valeur.ValeurDate" class="form-control" />
+                        break;
+                    case "bool":
+                        <label class="d-flex align-items-center gap-2">
+                            <InputCheckbox @bind-Value="valeur.ValeurBool" />
+                            <span>@NomChampAffiche(champ)</span>
+                        </label>
+                        break;
+                    default:
+                        <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
+                        break;
+                }
+            </div>
+        }
+    }
+
     <br><br>
-    <button type="submit" class="btn btn-success">Créer</button>
+    <button type="submit" class="btn btn-success">@L["Create"]</button>
 
 </EditForm>
 
@@ -59,12 +115,84 @@
     public int id { get; set; }
 
     private Activite activite = new();
-
+    private string titreAnglais = string.Empty;
+    private string descriptionAnglaise = string.Empty;
     private string? message;
+    private List<ChampSupplementaire> champsSupplementaires = new();
+    private List<ValeurChampSupplementaire> valeursSupplementaires = new();
+
+    private static string NomChampAffiche(ChampSupplementaire champ)
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return champ.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? champ.Traductions.FirstOrDefault(t =>
+                   t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? champ.Nom;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        champsSupplementaires = await db.ChampSupplementaire
+            .Include(champ => champ.Traductions)
+            .Where(c => c.EstActif)
+            .OrderBy(c => c.Ordre)
+            .ToListAsync();
+
+        valeursSupplementaires = champsSupplementaires
+            .Select(c => new ValeurChampSupplementaire
+            {
+                IdChampSupplementaire = c.Id
+            })
+            .ToList();
+    }
+
+    private async Task RechargerChampsSupplementaires()
+    {
+        champsSupplementaires = await db.ChampSupplementaire
+            .Include(champ => champ.Traductions)
+            .Where(c => c.EstActif)
+            .OrderBy(c => c.Ordre)
+            .ToListAsync();
+
+        foreach (var champ in champsSupplementaires)
+        {
+            if (!valeursSupplementaires.Any(v => v.IdChampSupplementaire == champ.Id))
+            {
+                valeursSupplementaires.Add(new ValeurChampSupplementaire
+                {
+                    IdChampSupplementaire = champ.Id
+                });
+            }
+        }
+    }
 
     private async Task CreerActivite()
     {
         db.Activites.Add(activite);
+        await db.SaveChangesAsync();
+
+        if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
+        {
+            db.ActiviteTraductions.Add(new ActiviteTraduction
+            {
+                IdActivite = activite.Id,
+                Culture = "en-CA",
+                Titre = titreAnglais.Trim(),
+                Description = descriptionAnglaise.Trim()
+            });
+        }
+
+        var idsChampsActifs = champsSupplementaires.Select(champ => champ.Id).ToHashSet();
+        foreach (var valeur in valeursSupplementaires.Where(valeur => idsChampsActifs.Contains(valeur.IdChampSupplementaire)))
+        {
+            valeur.IdActivite = activite.Id;
+            db.ValeurChampSupplementaire.Add(valeur);
+        }
 
         await db.SaveChangesAsync();
 
@@ -72,9 +200,11 @@
         await Archive.EnregistrerAsync(ServiceArchive.Creation, "Activité", activite.Id,
             ServiceArchive.Instantane(activite));
 
-        message = "L'activité a été créée avec succès !";
+        message = L["ActivityCreatedSuccess"];
 
         activite = new();
+        titreAnglais = string.Empty;
+        descriptionAnglaise = string.Empty;
         await JSRuntime.InvokeVoidAsync("history.back");
     }
 }
