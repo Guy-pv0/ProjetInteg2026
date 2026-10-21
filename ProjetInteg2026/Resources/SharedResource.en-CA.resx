@@ -37,6 +37,14 @@
   <data name="CreateNewActivity" xml:space="preserve"><value>Create a new activity</value></data>
   <data name="ActivityTitle" xml:space="preserve"><value>Activity title</value></data>
   <data name="ActivityDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="ActivityTitleFrench" xml:space="preserve"><value>Activity title (French)</value></data>
+  <data name="ActivityDescriptionFrench" xml:space="preserve"><value>Description (French)</value></data>
+  <data name="ActivityTitleEnglish" xml:space="preserve"><value>Activity title (English)</value></data>
+  <data name="ActivityDescriptionEnglish" xml:space="preserve"><value>Description (English)</value></data>
+  <data name="CategoryNameEnglish" xml:space="preserve"><value>English name</value></data>
+  <data name="FieldNameEnglish" xml:space="preserve"><value>Field name (English)</value></data>
+  <data name="FieldNameFrench" xml:space="preserve"><value>Field name (French)</value></data>
+  <data name="SaveTranslation" xml:space="preserve"><value>Save translation</value></data>
   <data name="Date" xml:space="preserve"><value>Date</value></data>
   <data name="DateTime" xml:space="preserve"><value>Date and time</value></data>
   <data name="MaximumCapacity" xml:space="preserve"><value>Maximum capacity</value></data>
@@ -77,10 +85,12 @@
   <data name="ActivityCreatedSuccess" xml:space="preserve"><value>The activity was created successfully!</value></data>
   <data name="LoadingActivity" xml:space="preserve"><value>Loading activity...</value></data>
   <data name="DeleteActivityConfirmation" xml:space="preserve"><value>Are you sure you want to delete the activity?</value></data>
+  <data name="CannotDeleteActivityWithRegistrations" xml:space="preserve"><value>This activity has registrations. Remove them before deleting the activity.</value></data>
+  <data name="ActivityDeleteFailed" xml:space="preserve"><value>This activity could not be deleted right now.</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
-  <data name="ShowPassword" xml:space="preserve"><value>Show password</value></data>
-  <data name="HidePassword" xml:space="preserve"><value>Hide password</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>Show</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>Hide</value></data>
   <data name="ParticipantsDeLActivite" xml:space="preserve"><value>Participants of activity {0}</value></data>
   <data name="ExportParticipantsCsv" xml:space="preserve"><value>Export participant list as CSV</value></data>
   <data name="DeleteThisParticipant" xml:space="preserve"><value>Remove this participant</value></data>
@@ -100,4 +110,31 @@
   <data name="MyDocuments" xml:space="preserve"><value>My documents</value></data>
   <data name="MyPayments" xml:space="preserve"><value>My payments</value></data>
   <data name="MyPreferences" xml:space="preserve"><value>My preferences</value></data>
+  <data name="ActivityDetails" xml:space="preserve"><value>Activity details</value></data>
+  <data name="Register" xml:space="preserve"><value>Register</value></data>
+  <data name="AddGoogleCalendar" xml:space="preserve"><value>Add to Google Calendar</value></data>
+  <data name="AddOutlookCalendar" xml:space="preserve"><value>Add to Outlook</value></data>
+  <data name="ActivityImageAlt" xml:space="preserve"><value>Image for activity {0}</value></data>
+  <data name="LocationAndDate" xml:space="preserve"><value>Location and date</value></data>
+  <data name="SimilarActivity" xml:space="preserve"><value>Similar activity</value></data>
+  <data name="LastName" xml:space="preserve"><value>Last name</value></data>
+  <data name="LastNamePlaceholder" xml:space="preserve"><value>Smith</value></data>
+  <data name="FirstName" xml:space="preserve"><value>First name</value></data>
+  <data name="FirstNamePlaceholder" xml:space="preserve"><value>Jane</value></data>
+  <data name="TelephonePlaceholder" xml:space="preserve"><value>555-555-5555</value></data>
+  <data name="Telephone" xml:space="preserve"><value>Phone number</value></data>
+  <data name="PersonalDataConsent" xml:space="preserve"><value>I agree that my personal information may be used to manage my registration for this activity.</value></data>
+  <data name="ConsentRequired" xml:space="preserve"><value>You must agree to the use of your information to register.</value></data>
+  <data name="ActivityFull" xml:space="preserve"><value>Sorry, this activity is full.</value></data>
+  <data name="AlreadyRegistered" xml:space="preserve"><value>You are already registered for this activity.</value></data>
+  <data name="RegistrationError" xml:space="preserve"><value>An error occurred while registering. Please try again.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CitizenNameRequired" xml:space="preserve"><value>Last name is required.</value></data>
+  <data name="CitizenNameLength" xml:space="preserve"><value>Last name cannot exceed 30 characters.</value></data>
+  <data name="CitizenFirstNameRequired" xml:space="preserve"><value>First name is required.</value></data>
+  <data name="CitizenFirstNameLength" xml:space="preserve"><value>First name cannot exceed 30 characters.</value></data>
+  <data name="CitizenEmailRequired" xml:space="preserve"><value>Email address is required.</value></data>
+  <data name="CitizenEmailInvalid" xml:space="preserve"><value>Email address is invalid.</value></data>
+  <data name="CitizenTelephoneRequired" xml:space="preserve"><value>Phone number is required.</value></data>
+  <data name="CitizenTelephoneFormat" xml:space="preserve"><value>Phone number must use the format 999-999-9999.</value></data>
 </root>

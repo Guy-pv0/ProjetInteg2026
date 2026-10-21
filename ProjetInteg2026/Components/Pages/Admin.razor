@@ -2,19 +2,19 @@
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
+@using System.Globalization
 
-@inject AppDbContext db
+@inject IDbContextFactory<AppDbContext> DbFactory
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
+@inject ServiceTraduction serviceTraduction
 @inject NavigationManager Navigation
+@inject ILogger<Admin> Logger
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
-
-
 
 <PageTitle>Admins</PageTitle>
 
 <div class="admin-page">
-
     <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
 
     <div class="admin-header">
@@ -32,7 +32,7 @@
             <div class="card admin-card" style="background-color: #68B545;">
                 <img src="@activite.ImageRef" alt="Activité" class="card-img-top admin-card-img" />
                 <div class="card-body admin-card-body">
-                    <h3 class="card-title admin-card-title titre">@activite.Titre</h3>
+                    <h3 class="card-title admin-card-title titre">@TitreActiviteAffiche(activite)</h3>
                     <h4 class="card-text texte-courrant">@placesRestantes / @capaciteMax</h4>
                     <div class="admin-card-actions">
                         <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
@@ -43,29 +43,52 @@
             </div>
         }
     </div>
+
+    <section class="mt-5">
+        <h2 class="titre">@L["Categories"]</h2>
+        <div class="d-grid gap-3">
+            @foreach (var categorie in categoriesTraductions)
+            {
+                <div @key="categorie.Categorie.Id" class="d-flex flex-wrap align-items-center gap-3">
+                    <span class="texte-courrant">@categorie.Categorie.Nom</span>
+                    <label class="visually-hidden" for="categorie-en-@categorie.Categorie.Id" lang="en-CA">@L["CategoryNameEnglish"]</label>
+                    <input id="categorie-en-@categorie.Categorie.Id" class="form-control" maxlength="255" lang="en-CA" @bind="categorie.Traduction.Nom" />
+                    <button type="button" class="btn btn-outline-primary" @onclick="() => EnregistrerTraductionCategorie(categorie)">@L["SaveTranslation"]</button>
+                </div>
+            }
+        </div>
+    </section>
 </div>
+
 @if (showPopup)
 {
     <div class="modal-background">
         <div class="modal-box">
-
-            <h3>Êtes-vous sûr de vouloir supprimer l'activitée ?</h3>
+            <h3>Êtes-vous sûr de vouloir supprimer l'activité ?</h3>
+            @if (!string.IsNullOrWhiteSpace(deleteError))
+            {
+                <p class="text-danger" role="alert">@deleteError</p>
+            }
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
-                <button type="button" class="btn btn-success" @onclick="()=> DeleteActivite(idActivite)">Oui</button>
+                <button type="button" class="btn btn-success" @onclick="() => DeleteActivite(idActivite)">Oui</button>
             </div>
         </div>
     </div>
 }
-@code {
 
+@code {
     [Parameter]
     public int idAdmin { get; set; }
+
     public int id { get; set; }
     public int idActivite { get; set; }
 
     private List<Activite> activites = new();
     private Dictionary<int, int> inscriptionsParActivite = new();
+    private List<CategorieTraductionEdition> categoriesTraductions = new();
+    private bool showPopup = false;
+    private string? deleteError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -75,7 +98,28 @@
             return;
         }
 
-        activites = await db.Activites.ToListAsync();
+        await using var db = await DbFactory.CreateDbContextAsync();
+        activites = await db.Activites
+            .Include(a => a.Traductions)
+            .ToListAsync();
+
+        string culture = CultureInfo.CurrentUICulture.Name;
+        foreach (var activite in activites)
+        {
+            await serviceTraduction.ObtenirTitreActiviteAsync(db, activite, culture);
+        }
+
+        var categories = await db.Categories
+            .Include(c => c.Traductions)
+            .OrderBy(c => c.Nom)
+            .ToListAsync();
+
+        categoriesTraductions = categories.Select(c => new CategorieTraductionEdition
+        {
+            Categorie = c,
+            Traduction = c.Traductions.FirstOrDefault(t => t.Culture == "en-CA")
+                ?? new CategorieTraduction { IdCategorie = c.Id, Culture = "en-CA" }
+        }).ToList();
 
         inscriptionsParActivite = await db.Inscriptions
             .GroupBy(i => i.IdActivite)
@@ -84,39 +128,102 @@
                 IdActivite = g.Key,
                 Nombre = g.Count()
             })
-            .ToDictionaryAsync(
-                x => x.IdActivite,
-                x => x.Nombre
-            ); 
+            .ToDictionaryAsync(x => x.IdActivite, x => x.Nombre);
     }
 
     public async Task DeleteActivite(int id)
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         Activite? activite = await db.Activites.FindAsync(id);
-        if (activite != null)
+        if (activite == null)
         {
-            // Copie prise avant la suppression : c'est tout ce qu'il restera de l'activité.
-            var instantane = ServiceArchive.Instantane(activite);
-
-            db.Activites.Remove(activite);
-            await db.SaveChangesAsync();
-            await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Activité", id, instantane);
-            activites.Remove(activite);
-
             ClosePopup();
+            return;
         }
+
+        if (await db.Inscriptions.AnyAsync(inscription => inscription.IdActivite == id))
+        {
+            deleteError = L["CannotDeleteActivityWithRegistrations"];
+            return;
+        }
+
+        var instantane = ServiceArchive.Instantane(activite);
+        var traductions = await db.ActiviteTraductions
+            .Where(traduction => traduction.IdActivite == id)
+            .ToListAsync();
+        db.ActiviteTraductions.RemoveRange(traductions);
+        db.Activites.Remove(activite);
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception)
+        {
+            Logger.LogError(exception, "Impossible de supprimer l'activité {ActiviteId}", id);
+            deleteError = L["ActivityDeleteFailed"];
+            return;
+        }
+
+        await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Activité", id, instantane);
+        activites.RemoveAll(item => item.Id == id);
+        ClosePopup();
     }
 
-    private bool showPopup = false;
+    private static string TitreActiviteAffiche(Activite activite)
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return activite.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Titre))?.Titre
+               ?? activite.Traductions.FirstOrDefault(t =>
+                   t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Titre))?.Titre
+               ?? activite.Titre
+               ?? string.Empty;
+    }
+
+    private async Task EnregistrerTraductionCategorie(CategorieTraductionEdition categorie)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var traduction = await db.CategorieTraductions.FirstOrDefaultAsync(item =>
+            item.IdCategorie == categorie.Categorie.Id && item.Culture == "en-CA");
+
+        if (traduction == null)
+        {
+            db.CategorieTraductions.Add(new CategorieTraduction
+            {
+                IdCategorie = categorie.Categorie.Id,
+                Culture = "en-CA",
+                Nom = categorie.Traduction.Nom
+            });
+        }
+        else
+        {
+            traduction.Nom = categorie.Traduction.Nom;
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private sealed class CategorieTraductionEdition
+    {
+        public Categorie Categorie { get; set; } = null!;
+        public CategorieTraduction Traduction { get; set; } = null!;
+    }
 
     private void OpenPopup(int id)
     {
         showPopup = true;
         idActivite = id;
+        deleteError = null;
     }
 
     private void ClosePopup()
     {
         showPopup = false;
+        deleteError = null;
     }
-    }
+}

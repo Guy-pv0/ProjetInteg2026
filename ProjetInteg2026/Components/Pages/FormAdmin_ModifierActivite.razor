@@ -3,139 +3,182 @@
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
+@using System.Globalization
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
-@inject IJSRuntime JSRuntime
-@inject AppDbContext db
+@inject EtatConnexion Etat
+@inject IDbContextFactory<AppDbContext> DbFactory
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-
+@* Seul un admin connecte peut modifier des activites : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
 <div class="activity-form-page">
-<h1 class="titre activity-form-title">@L["ChangeActivity"]</h1>
-<div class="activity-form-wrapper">
+    <h1 class="titre activity-form-title">@L["ChangeActivity"]</h1>
 
     @if (activite == null)
-{
-    <p>@L["LoadingActivity"]</p>
-}
-else
-{
-    <EditForm Model="activite" OnValidSubmit="ModifierActivite" class="activity-form">
-        <DataAnnotationsValidator />
-
-        <div class="activity-form-grid">
-            <div class="form-field form-field-wide">
-                <label class="texte-courrant" for="titre">@L["ActivityTitle"]</label>
-                <InputText id="titre" @bind-Value="activite.Titre" class="form-control form-input texte-courrant" />
-                <ValidationMessage For="@(() => activite.Titre)" />
-            </div>
-
-            <div class="form-field form-field-wide">
-                <label class="texte-courrant" for="description">@L["ActivityDescription"]</label>
-                <InputTextArea id="description" @bind-Value="activite.Description" class="form-control form-textarea texte-courrant" />
-                <ValidationMessage For="@(() => activite.Description)" />
-            </div>
-
-            <div class="form-field">
-                <label class="texte-courrant" for="date-heure">@L["DateTime"]</label>
-                <input id="date-heure" type="datetime-local" @bind="activite.DateHeur" class="form-control form-input texte-courrant" />
-                <ValidationMessage For="@(() => activite.DateHeur)" />
-            </div>
-
-            <div class="form-field">
-                <label class="texte-courrant" for="capacite">@L["MaximumCapacity"]</label>
-                <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" class="form-control form-input texte-courrant" />
-                <ValidationMessage For="@(() => activite.CapaciteMax)" />
-            </div>
-
-            <div class="form-field">
-                <label class="texte-courrant" for="lieu">@L["Location"]</label>
-                <InputText id="lieu" @bind-Value="activite.Lieu" class="form-control form-input texte-courrant" />
-                <ValidationMessage For="@(() => activite.Lieu)" />
-            </div>
-
-            <div class="form-field">
-                <label class="texte-courrant" for="image">@L["Image"]</label>
-                <InputText id="image" @bind-Value="activite.ImageRef" class="form-control form-input texte-courrant" />
-                <ValidationMessage For="@(() => activite.ImageRef)" />
-            </div>
+    {
+        <div class="activity-form-wrapper">
+            <p>@L["LoadingActivity"]</p>
         </div>
+    }
+    else
+    {
+        <div class="activity-form-wrapper">
+            <EditForm Model="activite" OnValidSubmit="ModifierActivite" class="activity-form">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
 
-    <ValidationMessage For="@(() => activite.ImageRef)" />
+                <div class="activity-form-grid">
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="titre">@L["ActivityTitleFrench"]</label>
+                        <InputText id="titre" @bind-Value="activite.Titre" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.Titre)" />
+                    </div>
 
-        <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="description">@L["ActivityDescriptionFrench"]</label>
+                        <InputTextArea id="description" @bind-Value="activite.Description" class="form-control form-textarea texte-courrant" />
+                        <ValidationMessage For="@(() => activite.Description)" />
+                    </div>
 
-        @if (champsSupplementaires.Any())
-        {
-            <hr/>
-            <h4>Informations supplémentaires</h4>
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="titre-anglais" lang="en-CA">@L["ActivityTitleEnglish"]</label>
+                        <InputText id="titre-anglais" @bind-Value="titreAnglais" class="form-control form-input texte-courrant" maxlength="255" lang="en-CA" />
+                    </div>
 
-            @foreach (var champ in champsSupplementaires)
-            {
-                var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="description-anglaise" lang="en-CA">@L["ActivityDescriptionEnglish"]</label>
+                        <InputTextArea id="description-anglaise" @bind-Value="descriptionAnglaise" class="form-control form-textarea texte-courrant" lang="en-CA" />
+                    </div>
 
-                if (valeur == null)
+                    <div class="form-field">
+                        <label class="texte-courrant" for="date-heure">@L["DateTime"]</label>
+                        <input id="date-heure" type="datetime-local" @bind="activite.DateHeur" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.DateHeur)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="capacite">@L["MaximumCapacity"]</label>
+                        <InputNumber id="capacite" @bind-Value="activite.CapaciteMax" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.CapaciteMax)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="lieu">@L["Location"]</label>
+                        <InputText id="lieu" @bind-Value="activite.Lieu" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.Lieu)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="image">@L["Image"]</label>
+                        <InputText id="image" @bind-Value="activite.ImageRef" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => activite.ImageRef)" />
+                    </div>
+                </div>
+
+                <ValidationMessage For="@(() => activite.ImageRef)" />
+
+                <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+
+                @if (champsSupplementaires.Any())
                 {
-                    valeur = new ValeurChampSupplementaire
+                    <hr />
+                    <h4>Informations supplémentaires</h4>
+
+                    @foreach (var champ in champsSupplementaires)
                     {
-                        IdChampSupplementaire = champ.Id,
-                        IdActivite = activite.Id
-                    };
-                    valeursSupplementaires.Add(valeur);
+                        var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
+                        if (valeur == null)
+                        {
+                            continue;
+                        }
+
+                        <div class="form-field">
+                            <label class="texte-courrant">@NomChampAffiche(champ)</label>
+
+                            @switch (champ.TypeChamp)
+                            {
+                                case "number":
+                                    <InputNumber @bind-Value="valeur.ValeurNombre" class="form-control" />
+                                    break;
+                                case "date":
+                                    <InputDate @bind-Value="valeur.ValeurDate" class="form-control" />
+                                    break;
+                                case "bool":
+                                    <label class="d-flex align-items-center gap-2">
+                                        <InputCheckbox @bind-Value="valeur.ValeurBool" />
+                                        <span>@NomChampAffiche(champ)</span>
+                                    </label>
+                                    break;
+                                default:
+                                    <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
+                                    break;
+                            }
+                        </div>
+                    }
                 }
 
-                <div class="mb-3">
-                    <label class="form-label">@champ.Nom</label>
-
-                    @switch (champ.TypeChamp)
-                    {
-                        case "text":
-                            <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
-                            break;
-                        case "number":
-                            <InputNumber @bind-Value="valeur.ValeurNombre" class="form-control" />
-                            break;
-                        case "date":
-                            <InputDate @bind-Value="valeur.ValeurDate" class="form-control" />
-                            break;
-                        case "bool":
-                            <label class="d-flex align-items-center gap-2">
-                                <InputCheckbox @bind-Value="valeur.ValeurBool" />
-                                <span>@champ.Nom</span>
-                            </label>
-                            break;
-                        default:
-                            <InputText @bind-Value="valeur.ValeurTexte" class="form-control" />
-                            break;
-                    }
+                <div class="activity-form-actions">
+                    <button type="submit" class="btn btn-success texte-courrant">@L["Modify"]</button>
                 </div>
-            }
-        }
-
-        <br><br>
-
-        <button type="submit" class="btn btn-success">
-            @L["Modify"]
-        </button>
-
-    </EditForm>
+            </EditForm>
+        </div>
+    }
+</div>
 }
-</div>
-</div>
 
 @code {
     [Parameter]
     public int id { get; set; }
+
     private Activite? activite;
+    private string titreAnglais = string.Empty;
+    private string descriptionAnglaise = string.Empty;
     private List<ChampSupplementaire> champsSupplementaires = new();
     private List<ValeurChampSupplementaire> valeursSupplementaires = new();
 
+    private static string NomChampAffiche(ChampSupplementaire champ)
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return champ.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? champ.Traductions.FirstOrDefault(t =>
+                   t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? champ.Nom;
+    }
+
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
         activite = await db.Activites
             .FirstOrDefaultAsync(a => a.Id == id);
 
+        var traductionAnglaise = await db.ActiviteTraductions
+            .FirstOrDefaultAsync(t => t.IdActivite == id && t.Culture == "en-CA");
+        titreAnglais = traductionAnglaise?.Titre ?? string.Empty;
+        descriptionAnglaise = traductionAnglaise?.Description ?? string.Empty;
+
         champsSupplementaires = await db.ChampSupplementaire
+            .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
             .OrderBy(c => c.Ordre)
             .ToListAsync();
@@ -147,7 +190,9 @@ else
 
     private async Task RechargerChampsSupplementaires()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
+            .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
             .OrderBy(c => c.Ordre)
             .ToListAsync();
@@ -167,10 +212,29 @@ else
 
     private async Task ModifierActivite()
     {
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
         if (activite == null)
             return;
 
-        var changements = ServiceArchive.Changements(db.Entry(activite));
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var activiteEnBase = await db.Activites.FirstOrDefaultAsync(a => a.Id == id);
+        if (activiteEnBase == null)
+            return;
+
+        activiteEnBase.Titre = activite.Titre;
+        activiteEnBase.Description = activite.Description;
+        activiteEnBase.DateHeur = activite.DateHeur;
+        activiteEnBase.CapaciteMax = activite.CapaciteMax;
+        activiteEnBase.Lieu = activite.Lieu;
+        activiteEnBase.ImageRef = activite.ImageRef;
+
+        var changements = ServiceArchive.Changements(db.Entry(activiteEnBase));
 
         foreach (var champ in champsSupplementaires)
         {
@@ -179,11 +243,11 @@ else
                 continue;
 
             var existant = await db.ValeurChampSupplementaire
-                .FirstOrDefaultAsync(v => v.IdActivite == activite.Id && v.IdChampSupplementaire == valeur.IdChampSupplementaire);
+                .FirstOrDefaultAsync(v => v.IdActivite == activiteEnBase.Id && v.IdChampSupplementaire == valeur.IdChampSupplementaire);
 
             if (existant == null)
             {
-                valeur.IdActivite = activite.Id;
+                valeur.IdActivite = activiteEnBase.Id;
                 db.ValeurChampSupplementaire.Add(valeur);
             }
             else
@@ -195,12 +259,34 @@ else
             }
         }
 
+        var traduction = await db.ActiviteTraductions
+            .FirstOrDefaultAsync(t => t.IdActivite == activiteEnBase.Id && t.Culture == "en-CA");
+
+        if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
+        {
+            if (traduction == null)
+            {
+                traduction = new ActiviteTraduction
+                {
+                    IdActivite = activiteEnBase.Id,
+                    Culture = "en-CA"
+                };
+                db.ActiviteTraductions.Add(traduction);
+            }
+
+            traduction.Titre = titreAnglais.Trim();
+            traduction.Description = descriptionAnglaise.Trim();
+        }
+        else if (traduction != null)
+        {
+            db.ActiviteTraductions.Remove(traduction);
+        }
+
         await db.SaveChangesAsync();
 
         if (changements.Count > 0)
-            await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activite.Id, changements);
+            await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activiteEnBase.Id, changements);
 
-        await JSRuntime.InvokeVoidAsync("history.back");
+        Navigation.NavigateTo($"/Admin/{Etat.Utilisateur!.Id}");
     }
-
 }

@@ -1,11 +1,18 @@
-@inject AppDbContext Db
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject EtatConnexion Etat
+@using Microsoft.EntityFrameworkCore
+@using System.Globalization
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 <section class="mb-4 p-3 border rounded">
     <div class="d-flex flex-wrap gap-2 align-items-end">
         <div>
-            <label class="form-label">@L["FieldName"]</label>
+            <label class="form-label">@L["FieldNameFrench"]</label>
             <input class="form-control" @bind="nouveauChamp.Nom" />
+        </div>
+        <div>
+            <label class="form-label" lang="en-CA">@L["FieldNameEnglish"]</label>
+            <input class="form-control" lang="en-CA" @bind="nouveauNomAnglais" />
         </div>
         <div>
             <label class="form-label">@L["FieldType"]</label>
@@ -24,8 +31,13 @@
         <ul class="list-unstyled mt-3 mb-0">
             @foreach (var champ in Champs)
             {
-                <li class="d-flex justify-content-between align-items-center gap-3 mb-2">
-                    <span>@champ.Nom (@champ.TypeChamp)</span>
+                <li class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                    <span class="me-auto">@NomChampAffiche(champ) (@champ.TypeChamp)</span>
+                    <div>
+                        <label class="form-label" for="champ-en-@champ.Id" lang="en-CA">@L["FieldNameEnglish"]</label>
+                        <input id="champ-en-@champ.Id" class="form-control" maxlength="255" lang="en-CA" @bind="nomsAnglais[champ.Id]" />
+                    </div>
+                    <button type="button" class="btn btn-outline-primary" @onclick="() => EnregistrerTraduction(champ.Id)">@L["SaveTranslation"]</button>
                     <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => DesactiverChamp(champ.Id)">
                         @L["Disable"]
                     </button>
@@ -43,33 +55,111 @@
     public EventCallback OnChampsModifies { get; set; }
 
     private ChampSupplementaire nouveauChamp = new();
+    private string nouveauNomAnglais = string.Empty;
+    private Dictionary<int, string> nomsAnglais = new();
 
+    private string NomChampAffiche(ChampSupplementaire champ)
+    {
+        return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" &&
+               !string.IsNullOrWhiteSpace(nomsAnglais.GetValueOrDefault(champ.Id))
+            ? nomsAnglais[champ.Id]
+            : champ.Nom;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var ids = Champs.Select(champ => champ.Id).ToList();
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var traductions = await db.ChampSupplementaireTraductions
+            .Where(traduction => ids.Contains(traduction.IdChampSupplementaire) && traduction.Culture == "en-CA")
+            .ToListAsync();
+
+        nomsAnglais = Champs.ToDictionary(
+            champ => champ.Id,
+            champ => traductions.FirstOrDefault(traduction => traduction.IdChampSupplementaire == champ.Id)?.Nom ?? string.Empty);
+    }
+
+    // Ce composant ecrit en BD : chaque action revalide que l'utilisateur est admin.
     private async Task AjouterChamp()
     {
+        if (!Etat.isAdmin)
+            return;
+
         if (string.IsNullOrWhiteSpace(nouveauChamp.Nom))
             return;
 
-        Db.ChampSupplementaire.Add(new ChampSupplementaire
+        var champ = new ChampSupplementaire
         {
             Nom = nouveauChamp.Nom.Trim(),
             TypeChamp = nouveauChamp.TypeChamp,
             Ordre = Champs.Count == 0 ? 0 : Champs.Max(champ => champ.Ordre) + 1,
             EstActif = true
-        });
+        };
+        await using var db = await DbFactory.CreateDbContextAsync();
+        db.ChampSupplementaire.Add(champ);
 
-        await Db.SaveChangesAsync();
+        await db.SaveChangesAsync();
+
+        if (!string.IsNullOrWhiteSpace(nouveauNomAnglais))
+        {
+            db.ChampSupplementaireTraductions.Add(new ChampSupplementaireTraduction
+            {
+                IdChampSupplementaire = champ.Id,
+                Culture = "en-CA",
+                Nom = nouveauNomAnglais.Trim()
+            });
+            await db.SaveChangesAsync();
+        }
+
         nouveauChamp = new();
+        nouveauNomAnglais = string.Empty;
         await OnChampsModifies.InvokeAsync();
+    }
+
+    private async Task EnregistrerTraduction(int idChamp)
+    {
+        if (!Etat.isAdmin)
+            return;
+
+        string nom = nomsAnglais.GetValueOrDefault(idChamp, string.Empty).Trim();
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var traduction = await db.ChampSupplementaireTraductions
+            .FirstOrDefaultAsync(item => item.IdChampSupplementaire == idChamp && item.Culture == "en-CA");
+
+        if (string.IsNullOrWhiteSpace(nom))
+        {
+            if (traduction != null)
+                db.ChampSupplementaireTraductions.Remove(traduction);
+        }
+        else if (traduction == null)
+        {
+            db.ChampSupplementaireTraductions.Add(new ChampSupplementaireTraduction
+            {
+                IdChampSupplementaire = idChamp,
+                Culture = "en-CA",
+                Nom = nom
+            });
+        }
+        else
+        {
+            traduction.Nom = nom;
+        }
+
+        await db.SaveChangesAsync();
     }
 
     private async Task DesactiverChamp(int idChamp)
     {
-        var champ = await Db.ChampSupplementaire.FindAsync(idChamp);
+        if (!Etat.isAdmin)
+            return;
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var champ = await db.ChampSupplementaire.FindAsync(idChamp);
         if (champ is null || !champ.EstActif)
             return;
 
         champ.EstActif = false;
-        await Db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         await OnChampsModifies.InvokeAsync();
     }
 }

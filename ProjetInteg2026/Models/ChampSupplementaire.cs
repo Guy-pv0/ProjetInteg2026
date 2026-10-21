@@ -15,4 +15,6 @@ public class ChampSupplementaire
     public int Ordre { get; set; }
 
     public bool EstActif { get; set; } = true;
+
+    public virtual ICollection<ChampSupplementaireTraduction> Traductions { get; set; } = new List<ChampSupplementaireTraduction>();
 }

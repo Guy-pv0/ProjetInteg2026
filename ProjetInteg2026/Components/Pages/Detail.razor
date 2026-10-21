@@ -1,37 +1,40 @@
 ﻿@page "/Detail/{id:int}"
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
+@using System.Globalization
 @inject AppDbContext dbContext
 @inject IJSRuntime JS
+@inject ServiceTraduction serviceTraduction
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-<PageTitle>Détails</PageTitle>
+<PageTitle>@L["ActivityDetails"]</PageTitle>
 
 <div class="detail-layout">
     <div class="detail-content">
-        <h1 class="titre detail-title">@activite?.Titre</h1>
+        <h1 class="titre detail-title">@TitreActiviteAffiche(activite)</h1>
 
-        <h2 class="card-title sous-titre detail-date">@activite?.DateHeur?.ToString("dd MMMM yyyy")</h2>
-
-
-
-        <h4 class="texte-courrant detail-description">@activite?.Description</h4>
+        <h2 class="card-title sous-titre detail-date">@FormaterDate(activite?.DateHeur)</h2>
 
 
-        <h2 class="sous-titre places-title">Nombre de places restantes</h2>
+
+        <h4 class="texte-courrant detail-description">@DescriptionActiviteAffiche(activite)</h4>
+
+
+        <h2 class="sous-titre places-title">@L["RemainingPlaces"]</h2>
 
         <div class="detail-actions">
             <span class="places-count titre">
-                @(activite?.CapaciteMax - nombreInscriptions)
+                @FormaterNombre(activite?.CapaciteMax - nombreInscriptions)
                 <span class="places-separator">/</span>
-                @activite?.CapaciteMax
+                @FormaterNombre(activite?.CapaciteMax)
             </span>
-            <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">S'inscrire</button>
+            <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">@L["Register"]</button>
             @if (activite?.DateHeur is DateTime)
             {
-                <button type="button" class="btn-outline-success texte-courrant" style="border-radius: 5px;" @onclick="OpenGoogleCalendar" aria-label="Ajouter à Google Agenda">
+                <button type="button" class="btn-outline-success texte-courrant" style="border-radius: 5px;" @onclick="OpenGoogleCalendar" aria-label="@L["AddGoogleCalendar"]">
                     <img src="/images/agenda.png" style="width: 55px; height: 55px;" alt="" class="calendar-icon" />
                 </button>
-                <button type="button" class="btn-outline-success texte-courrant" style="border-radius: 5px; width: 60px; height: 60px;" @onclick="OpenOutlookCalendar" aria-label="Ajouter à Outlook">
+                <button type="button" class="btn-outline-success texte-courrant" style="border-radius: 5px; width: 60px; height: 60px;" @onclick="OpenOutlookCalendar" aria-label="@L["AddOutlookCalendar"]">
                     <img src="/images/outlook.webp" style="width: 45px; height: 45px;" alt="" class="calendar-icon" />
                 </button>
             }
@@ -39,41 +42,39 @@
     </div>
 
     <div class="detail-image">
-        <img src="@activite?.ImageRef" alt="Activité @id" class="img-fluid" />
+        <img src="@activite?.ImageRef" alt="@L["ActivityImageAlt", id]" class="img-fluid" />
 
         <div class="location-box">
-            <h4 class="sous-titre location-title">Lieu et date</h4>
+            <h4 class="sous-titre location-title">@L["LocationAndDate"]</h4>
             <div class="location-item">
-                <strong class="texte-courrant">Lieu</strong>
+                <strong class="texte-courrant">@L["Location"]</strong>
                 <span class="texte-courrant location-value">@activite?.Lieu</span>
             </div>
             <div class="location-item">
-                <strong class="texte-courrant">Date</strong>
-                <span class="texte-courrant location-value">@activite?.DateHeur?.ToString("dd MMMM yyyy")</span>
+                <strong class="texte-courrant">@L["Date"]</strong>
+                <span class="texte-courrant location-value">@FormaterDate(activite?.DateHeur)</span>
             </div>
         </div>
         @if (activiteSimilaire != null)
 {
     <div class="similar-activity-box">
 
-        <h4 class="sous-titre">
-            Activité similaire
-        </h4>
+        <h4 class="sous-titre">@L["SimilarActivity"]</h4>
 
         <a href="/Detail/@activiteSimilaire.Id"
            class="similar-activity-link">
 
             <img src="@activiteSimilaire.ImageRef"
-                 alt="@activiteSimilaire.Titre"
+                 alt="@TitreActiviteAffiche(activiteSimilaire)"
                  class="similar-activity-image" />
 
             <div class="similar-activity-info">
                 <h4 class="titre">
-                    @activiteSimilaire.Titre
+                    @TitreActiviteAffiche(activiteSimilaire)
                 </h4>
 
                 <span class="texte-courrant">
-                    @activiteSimilaire.DateHeur?.ToString("dd MMMM yyyy")
+                    @FormaterDate(activiteSimilaire.DateHeur)
                 </span>
             </div>
 
@@ -93,7 +94,7 @@
     <div class="modal-background">
         <div class="modal-box">
 
-            <h3 class="titre">Inscription</h3>
+            <h3 class="titre">@L["Registration"]</h3>
             @if (!string.IsNullOrEmpty(fullActivityError))
             {
                 <div class="alert alert-danger mt-3">
@@ -104,19 +105,19 @@
                 <DataAnnotationsValidator />
 
                 <div class="mb-3">
-                    <label class="texte-courrant">Nom</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Nom" placeholder = "John"/>
+                    <label class="texte-courrant">@L["LastName"]</label>
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Nom" placeholder="@L["LastNamePlaceholder"]" />
                     <ValidationMessage For="@(() => citoyen.Nom)" />
                 </div>
                 <div class="mb-3">
-                    <label class="texte-courrant">Prénom</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Prenom" placeholder = "Doe" />
+                    <label class="texte-courrant">@L["FirstName"]</label>
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Prenom" placeholder="@L["FirstNamePlaceholder"]" />
                     <ValidationMessage For="@(() => citoyen.Prenom)" />
                 </div>
 
                 <div class="mb-3">
-                    <label class="texte-courrant">Adresse Courriel</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Email" placeholder = "exemple@gmail.com" />
+                    <label class="texte-courrant">@L["EmailAddress"]</label>
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Email" placeholder="@L["EmailPlaceholder"]" />
                     <ValidationMessage For="@(() => citoyen.Email)" />
                     @if (!string.IsNullOrEmpty(emailError))
                         {
@@ -127,15 +128,15 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="texte-courrant">Numéro de Telephone</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Telephone"  placeholder = "999-999-9999"/>
+                    <label class="texte-courrant">@L["Telephone"]</label>
+                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Telephone" placeholder="@L["TelephonePlaceholder"]" />
                     <ValidationMessage For="@(() => citoyen.Telephone)" />
                 </div>
 
                 <div class="form-check mb-3 text-start">
                     <InputCheckbox id="consentement" class="form-check-input" @bind-Value="consentement" />
                     <label class="form-check-label texte-courrant" for="consentement">
-                        J’accepte que mes renseignements personnels soient utilisés pour gérer mon inscription à cette activité.
+                        @L["PersonalDataConsent"]
                     </label>
                     @if (!string.IsNullOrEmpty(consentementError))
                     {
@@ -145,13 +146,13 @@
 
 
                 <button type="submit" class="btn btn-success texte-courrant" >
-                    S'inscrire
+                    @L["Register"]
                 </button>
 
                 <button type="button"
                         class="btn btn-quit btn-danger texte-courrant"
                         @onclick="ClosePopup">
-                    Quitter
+                    @L["Close"]
                 </button>
             </EditForm>
 
@@ -174,6 +175,37 @@
     private Activite? activite;
     private Activite? activiteSimilaire;
 
+    private static string TitreActiviteAffiche(Activite? item) =>
+        ValeurTraduite(item, traduction => traduction.Titre) ?? item?.Titre ?? string.Empty;
+
+    private static string DescriptionActiviteAffiche(Activite? item) =>
+        ValeurTraduite(item, traduction => traduction.Description) ?? item?.Description ?? string.Empty;
+
+    private static string FormaterDate(DateTime? date) =>
+        date?.ToString("D", CultureInfo.CurrentCulture) ?? string.Empty;
+
+    private static string FormaterNombre(int? nombre) =>
+        nombre?.ToString("N0", CultureInfo.CurrentCulture) ?? string.Empty;
+
+    private static string? ValeurTraduite(Activite? item, Func<ActiviteTraduction, string?> valeur)
+    {
+        if (item == null)
+            return null;
+
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return item.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(valeur(t))) is { } exacte
+                   ? valeur(exacte)
+                   : item.Traductions.FirstOrDefault(t =>
+                       t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                       !string.IsNullOrWhiteSpace(valeur(t))) is { } generique
+                       ? valeur(generique)
+                       : null;
+    }
+
 
     private bool showPopup = false;
     private bool consentement;
@@ -188,9 +220,9 @@
             var debut = activite!.DateHeur!.Value;
             var fin = debut.AddHours(1);
             var dates = Uri.EscapeDataString($"{debut.ToString("yyyyMMdd'T'HHmmss")} / {fin.ToString("yyyyMMdd'T'HHmmss")}".Replace(" ", ""));
-            var titre = Uri.EscapeDataString(activite.Titre ?? "Activité");
+            var titre = Uri.EscapeDataString(TitreActiviteAffiche(activite));
             var lieu = Uri.EscapeDataString(activite.Lieu ?? "");
-            var description = Uri.EscapeDataString(activite.Description ?? "");
+            var description = Uri.EscapeDataString(DescriptionActiviteAffiche(activite));
 
             return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={dates}&details={description}&location={lieu}&ctz=America%2FToronto";
         }
@@ -202,9 +234,9 @@
         {
             var debut = activite!.DateHeur!.Value;
             var fin = debut.AddHours(1);
-            var titre = Uri.EscapeDataString(activite.Titre ?? "Activité");
+            var titre = Uri.EscapeDataString(TitreActiviteAffiche(activite));
             var lieu = Uri.EscapeDataString(activite.Lieu ?? "");
-            var description = Uri.EscapeDataString(activite.Description ?? "");
+            var description = Uri.EscapeDataString(DescriptionActiviteAffiche(activite));
             var debutEncode = Uri.EscapeDataString(debut.ToString("yyyy-MM-dd'T'HH:mm:ss"));
             var finEncode = Uri.EscapeDataString(fin.ToString("yyyy-MM-dd'T'HH:mm:ss"));
 
@@ -241,8 +273,7 @@
 
         if (!consentement)
         {
-            consentementError =
-                "Vous devez accepter l’utilisation de vos renseignements pour vous inscrire.";
+            consentementError = L["ConsentRequired"];
             return;
         }
 
@@ -258,8 +289,7 @@
             if (activite == null ||
                 totalInscriptions >= activite.CapaciteMax)
             {
-                fullActivityError =
-                    "Désolé, cette activité est déjà complète !";
+                fullActivityError = L["ActivityFull"];
 
                 await transaction.RollbackAsync();
                 return;
@@ -282,8 +312,7 @@
 
                 if (dejaInscrit)
                 {
-                    emailError =
-                        "Vous êtes déjà inscrit à cette activité.";
+                    emailError = L["AlreadyRegistered"];
 
                     await transaction.RollbackAsync();
                     return;
@@ -331,8 +360,7 @@
 
             Console.WriteLine(ex.Message);
 
-            emailError =
-                "Une erreur s'est produite lors de la réservation. Veuillez réessayer.";
+            emailError = L["RegistrationError"];
         }
     }
   protected override async Task OnParametersSetAsync()
@@ -345,7 +373,20 @@
     // Charge la nouvelle activité
     activite = await dbContext.Activites
         .Include(a => a.Categories)
+        .Include(a => a.Traductions)
         .FirstOrDefaultAsync(a => a.Id == id);
+
+    if (activite != null)
+    {
+        await serviceTraduction.ObtenirTitreActiviteAsync(
+            dbContext,
+            activite,
+            CultureInfo.CurrentUICulture.Name);
+        await serviceTraduction.ObtenirDescriptionActiviteAsync(
+            dbContext,
+            activite,
+            CultureInfo.CurrentUICulture.Name);
+    }
 
     // Nombre d'inscriptions
     nombreInscriptions = await dbContext.Inscriptions
@@ -359,6 +400,7 @@
 
         var activitesSimilaires = await dbContext.Activites
             .Include(a => a.Categories)
+            .Include(a => a.Traductions)
             .Where(a =>
                 a.Id != activite.Id &&
                 a.Categories.Any(c => categorieIds.Contains(c.Id)))
@@ -369,6 +411,10 @@
             activiteSimilaire = activitesSimilaires[
                 Random.Shared.Next(activitesSimilaires.Count)
             ];
+            await serviceTraduction.ObtenirTitreActiviteAsync(
+                dbContext,
+                activiteSimilaire,
+                CultureInfo.CurrentUICulture.Name);
         }
     }
 }

@@ -3,14 +3,18 @@
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
+@using System.Globalization
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
-@inject IJSRuntime JSRuntime
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @inject AppDbContext db
+@inject EtatConnexion Etat
+@inject IDbContextFactory<AppDbContext> DbFactory
 
-
+@* Seul un admin connecte peut creer des activites : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
 <h1 class="d-flex justify-content-center">
     @L["CreateNewActivity"]
 </h1>
@@ -18,12 +22,20 @@
 <div class="d-flex justify-content-center align-items-center">
 
     <EditForm Model="activite" OnValidSubmit="CreerActivite">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
 
-    <label>@L["ActivityTitle"] :</label>
+    <label>@L["ActivityTitleFrench"] :</label>
     <InputText @bind-Value="activite.Titre" class="form-input" />
 
-    <label>@L["ActivityDescription"] :</label>
+    <label>@L["ActivityDescriptionFrench"] :</label>
     <InputTextArea @bind-Value="activite.Description" class="form-textarea" />
+
+    <label lang="en-CA">@L["ActivityTitleEnglish"] :</label>
+    <InputText @bind-Value="titreAnglais" class="form-input" maxlength="255" lang="en-CA" />
+
+    <label lang="en-CA">@L["ActivityDescriptionEnglish"] :</label>
+    <InputTextArea @bind-Value="descriptionAnglaise" class="form-textarea" lang="en-CA" />
 
     <label>@L["DateTime"] :</label>
 
@@ -64,7 +76,7 @@
             }
 
             <div class="mb-3">
-                <label class="form-label">@champ.Nom</label>
+                <label class="form-label">@NomChampAffiche(champ)</label>
 
                 @switch (champ.TypeChamp)
                 {
@@ -80,7 +92,7 @@
                     case "bool":
                         <label class="d-flex align-items-center gap-2">
                             <InputCheckbox @bind-Value="valeur.ValeurBool" />
-                            <span>@champ.Nom</span>
+                            <span>@NomChampAffiche(champ)</span>
                         </label>
                         break;
                     default:
@@ -102,19 +114,52 @@
 {
     <p class="text-center">@message</p>
 }
+}
 
 @code {
     [Parameter]
     public int id { get; set; }
 
     private Activite activite = new();
+    private string titreAnglais = string.Empty;
+    private string descriptionAnglaise = string.Empty;
     private string? message;
     private List<ChampSupplementaire> champsSupplementaires = new();
     private List<ValeurChampSupplementaire> valeursSupplementaires = new();
 
+    private static string NomChampAffiche(ChampSupplementaire champ)
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+        string langue = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        return champ.Traductions.FirstOrDefault(t =>
+                   t.Culture.Equals(culture, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? champ.Traductions.FirstOrDefault(t =>
+                   t.Culture.StartsWith(langue, StringComparison.OrdinalIgnoreCase) &&
+                   !string.IsNullOrWhiteSpace(t.Nom))?.Nom
+               ?? champ.Nom;
+    }
+
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
+            .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
             .OrderBy(c => c.Ordre)
             .ToListAsync();
@@ -129,7 +174,9 @@
 
     private async Task RechargerChampsSupplementaires()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
+            .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
             .OrderBy(c => c.Ordre)
             .ToListAsync();
@@ -148,8 +195,27 @@
 
     private async Task CreerActivite()
     {
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
         db.Activites.Add(activite);
         await db.SaveChangesAsync();
+
+        if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
+        {
+            db.ActiviteTraductions.Add(new ActiviteTraduction
+            {
+                IdActivite = activite.Id,
+                Culture = "en-CA",
+                Titre = titreAnglais.Trim(),
+                Description = descriptionAnglaise.Trim()
+            });
+        }
 
         var idsChampsActifs = champsSupplementaires.Select(champ => champ.Id).ToHashSet();
         foreach (var valeur in valeursSupplementaires.Where(valeur => idsChampsActifs.Contains(valeur.IdChampSupplementaire)))
@@ -167,6 +233,8 @@
         message = L["ActivityCreatedSuccess"];
 
         activite = new();
-        await JSRuntime.InvokeVoidAsync("history.back");
+        titreAnglais = string.Empty;
+        descriptionAnglaise = string.Empty;
+        Navigation.NavigateTo($"/Admin/{id}");
     }
 }
