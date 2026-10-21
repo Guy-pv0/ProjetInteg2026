@@ -6,12 +6,15 @@
 @using System.Globalization
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
-@inject IJSRuntime JSRuntime
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @inject AppDbContext db
+@inject EtatConnexion Etat
+@inject IDbContextFactory<AppDbContext> DbFactory
 
-
+@* Seul un admin connecte peut creer des activites : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
 <h1 class="d-flex justify-content-center">
     @L["CreateNewActivity"]
 </h1>
@@ -19,6 +22,8 @@
 <div class="d-flex justify-content-center align-items-center">
 
     <EditForm Model="activite" OnValidSubmit="CreerActivite">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
 
     <label>@L["ActivityTitleFrench"] :</label>
     <InputText @bind-Value="activite.Titre" class="form-input" />
@@ -109,6 +114,7 @@
 {
     <p class="text-center">@message</p>
 }
+}
 
 @code {
     [Parameter]
@@ -135,8 +141,23 @@
                ?? champ.Nom;
     }
 
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
             .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
@@ -153,6 +174,7 @@
 
     private async Task RechargerChampsSupplementaires()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
             .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
@@ -173,6 +195,14 @@
 
     private async Task CreerActivite()
     {
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
         db.Activites.Add(activite);
         await db.SaveChangesAsync();
 
@@ -205,6 +235,6 @@
         activite = new();
         titreAnglais = string.Empty;
         descriptionAnglaise = string.Empty;
-        await JSRuntime.InvokeVoidAsync("history.back");
+        Navigation.NavigateTo($"/Admin/{id}");
     }
 }

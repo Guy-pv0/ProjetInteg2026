@@ -4,11 +4,12 @@
 @using ProjetInteg2026.Services
 @using System.Globalization
 
-@inject AppDbContext db
+@inject IDbContextFactory<AppDbContext> DbFactory
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
 @inject ServiceTraduction serviceTraduction
 @inject NavigationManager Navigation
+@inject ILogger<Admin> Logger
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 <PageTitle>Admins</PageTitle>
@@ -64,6 +65,10 @@
     <div class="modal-background">
         <div class="modal-box">
             <h3>Êtes-vous sûr de vouloir supprimer l'activité ?</h3>
+            @if (!string.IsNullOrWhiteSpace(deleteError))
+            {
+                <p class="text-danger" role="alert">@deleteError</p>
+            }
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="ClosePopup">Non</button>
                 <button type="button" class="btn btn-success" @onclick="() => DeleteActivite(idActivite)">Oui</button>
@@ -83,6 +88,7 @@
     private Dictionary<int, int> inscriptionsParActivite = new();
     private List<CategorieTraductionEdition> categoriesTraductions = new();
     private bool showPopup = false;
+    private string? deleteError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -92,6 +98,7 @@
             return;
         }
 
+        await using var db = await DbFactory.CreateDbContextAsync();
         activites = await db.Activites
             .Include(a => a.Traductions)
             .ToListAsync();
@@ -126,18 +133,41 @@
 
     public async Task DeleteActivite(int id)
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         Activite? activite = await db.Activites.FindAsync(id);
-        if (activite != null)
+        if (activite == null)
         {
-            var instantane = ServiceArchive.Instantane(activite);
-
-            db.Activites.Remove(activite);
-            await db.SaveChangesAsync();
-            await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Activité", id, instantane);
-            activites.Remove(activite);
-
             ClosePopup();
+            return;
         }
+
+        if (await db.Inscriptions.AnyAsync(inscription => inscription.IdActivite == id))
+        {
+            deleteError = L["CannotDeleteActivityWithRegistrations"];
+            return;
+        }
+
+        var instantane = ServiceArchive.Instantane(activite);
+        var traductions = await db.ActiviteTraductions
+            .Where(traduction => traduction.IdActivite == id)
+            .ToListAsync();
+        db.ActiviteTraductions.RemoveRange(traductions);
+        db.Activites.Remove(activite);
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception)
+        {
+            Logger.LogError(exception, "Impossible de supprimer l'activité {ActiviteId}", id);
+            deleteError = L["ActivityDeleteFailed"];
+            return;
+        }
+
+        await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Activité", id, instantane);
+        activites.RemoveAll(item => item.Id == id);
+        ClosePopup();
     }
 
     private static string TitreActiviteAffiche(Activite activite)
@@ -157,8 +187,23 @@
 
     private async Task EnregistrerTraductionCategorie(CategorieTraductionEdition categorie)
     {
-        if (categorie.Traduction.Id == 0)
-            db.CategorieTraductions.Add(categorie.Traduction);
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var traduction = await db.CategorieTraductions.FirstOrDefaultAsync(item =>
+            item.IdCategorie == categorie.Categorie.Id && item.Culture == "en-CA");
+
+        if (traduction == null)
+        {
+            db.CategorieTraductions.Add(new CategorieTraduction
+            {
+                IdCategorie = categorie.Categorie.Id,
+                Culture = "en-CA",
+                Nom = categorie.Traduction.Nom
+            });
+        }
+        else
+        {
+            traduction.Nom = categorie.Traduction.Nom;
+        }
 
         await db.SaveChangesAsync();
     }
@@ -173,10 +218,12 @@
     {
         showPopup = true;
         idActivite = id;
+        deleteError = null;
     }
 
     private void ClosePopup()
     {
         showPopup = false;
+        deleteError = null;
     }
 }

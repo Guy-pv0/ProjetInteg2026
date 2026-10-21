@@ -6,10 +6,13 @@
 @using System.Globalization
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
-@inject IJSRuntime JSRuntime
-@inject AppDbContext db
+@inject EtatConnexion Etat
+@inject IDbContextFactory<AppDbContext> DbFactory
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
+@* Seul un admin connecte peut modifier des activites : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
 <div class="activity-form-page">
     <h1 class="titre activity-form-title">@L["ChangeActivity"]</h1>
 
@@ -24,6 +27,7 @@
         <div class="activity-form-wrapper">
             <EditForm Model="activite" OnValidSubmit="ModifierActivite" class="activity-form">
                 <DataAnnotationsValidator />
+                <ValidationSummary />
 
                 <div class="activity-form-grid">
                     <div class="form-field form-field-wide">
@@ -122,6 +126,7 @@
         </div>
     }
 </div>
+}
 
 @code {
     [Parameter]
@@ -147,8 +152,23 @@
                ?? champ.Nom;
     }
 
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
         activite = await db.Activites
             .FirstOrDefaultAsync(a => a.Id == id);
 
@@ -170,6 +190,7 @@
 
     private async Task RechargerChampsSupplementaires()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         champsSupplementaires = await db.ChampSupplementaire
             .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
@@ -191,10 +212,29 @@
 
     private async Task ModifierActivite()
     {
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
         if (activite == null)
             return;
 
-        var changements = ServiceArchive.Changements(db.Entry(activite));
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var activiteEnBase = await db.Activites.FirstOrDefaultAsync(a => a.Id == id);
+        if (activiteEnBase == null)
+            return;
+
+        activiteEnBase.Titre = activite.Titre;
+        activiteEnBase.Description = activite.Description;
+        activiteEnBase.DateHeur = activite.DateHeur;
+        activiteEnBase.CapaciteMax = activite.CapaciteMax;
+        activiteEnBase.Lieu = activite.Lieu;
+        activiteEnBase.ImageRef = activite.ImageRef;
+
+        var changements = ServiceArchive.Changements(db.Entry(activiteEnBase));
 
         foreach (var champ in champsSupplementaires)
         {
@@ -203,11 +243,11 @@
                 continue;
 
             var existant = await db.ValeurChampSupplementaire
-                .FirstOrDefaultAsync(v => v.IdActivite == activite.Id && v.IdChampSupplementaire == valeur.IdChampSupplementaire);
+                .FirstOrDefaultAsync(v => v.IdActivite == activiteEnBase.Id && v.IdChampSupplementaire == valeur.IdChampSupplementaire);
 
             if (existant == null)
             {
-                valeur.IdActivite = activite.Id;
+                valeur.IdActivite = activiteEnBase.Id;
                 db.ValeurChampSupplementaire.Add(valeur);
             }
             else
@@ -220,7 +260,7 @@
         }
 
         var traduction = await db.ActiviteTraductions
-            .FirstOrDefaultAsync(t => t.IdActivite == activite.Id && t.Culture == "en-CA");
+            .FirstOrDefaultAsync(t => t.IdActivite == activiteEnBase.Id && t.Culture == "en-CA");
 
         if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
         {
@@ -228,7 +268,7 @@
             {
                 traduction = new ActiviteTraduction
                 {
-                    IdActivite = activite.Id,
+                    IdActivite = activiteEnBase.Id,
                     Culture = "en-CA"
                 };
                 db.ActiviteTraductions.Add(traduction);
@@ -245,8 +285,8 @@
         await db.SaveChangesAsync();
 
         if (changements.Count > 0)
-            await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activite.Id, changements);
+            await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activiteEnBase.Id, changements);
 
-        await JSRuntime.InvokeVoidAsync("history.back");
+        Navigation.NavigateTo($"/Admin/{Etat.Utilisateur!.Id}");
     }
 }
