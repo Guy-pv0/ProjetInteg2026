@@ -1,4 +1,5 @@
 @inject IDbContextFactory<AppDbContext> DbFactory
+@inject EtatConnexion Etat
 @using Microsoft.EntityFrameworkCore
 @using System.Globalization
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -152,7 +153,8 @@
         if (!Etat.isAdmin)
             return;
 
-        var champ = await Db.ChampSupplementaire.FindAsync(idChamp);
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var champ = await db.ChampSupplementaire.FindAsync(idChamp);
         if (champ is null || !champ.EstActif)
             return;
 

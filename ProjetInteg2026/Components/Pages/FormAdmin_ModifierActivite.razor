@@ -9,7 +9,6 @@
 @inject EtatConnexion Etat
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
-@inject EtatConnexion Etat
 
 @* Seul un admin connecte peut modifier des activites : on ne rend rien aux autres. *@
 @if (Etat.isAdmin)
