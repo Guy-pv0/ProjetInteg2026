@@ -10,8 +10,11 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @inject AppDbContext db
+@inject EtatConnexion Etat
 
-
+@* Seul un admin connecte peut creer des activites : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
 <h1 class="d-flex justify-content-center">
     @L["CreateNewActivity"]
 </h1>
@@ -109,6 +112,7 @@
 {
     <p class="text-center">@message</p>
 }
+}
 
 @code {
     [Parameter]
@@ -135,8 +139,22 @@
                ?? champ.Nom;
     }
 
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
         champsSupplementaires = await db.ChampSupplementaire
             .Include(champ => champ.Traductions)
             .Where(c => c.EstActif)
@@ -173,6 +191,13 @@
 
     private async Task CreerActivite()
     {
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
         db.Activites.Add(activite);
         await db.SaveChangesAsync();
 

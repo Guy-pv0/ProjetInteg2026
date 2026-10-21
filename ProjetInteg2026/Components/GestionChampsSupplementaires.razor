@@ -1,4 +1,5 @@
 @inject AppDbContext Db
+@inject EtatConnexion Etat
 @using Microsoft.EntityFrameworkCore
 @using System.Globalization
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -77,8 +78,12 @@
             champ => traductions.FirstOrDefault(traduction => traduction.IdChampSupplementaire == champ.Id)?.Nom ?? string.Empty);
     }
 
+    // Ce composant ecrit en BD : chaque action revalide que l'utilisateur est admin.
     private async Task AjouterChamp()
     {
+        if (!Etat.isAdmin)
+            return;
+
         if (string.IsNullOrWhiteSpace(nouveauChamp.Nom))
             return;
 
@@ -111,6 +116,9 @@
 
     private async Task EnregistrerTraduction(int idChamp)
     {
+        if (!Etat.isAdmin)
+            return;
+
         string nom = nomsAnglais.GetValueOrDefault(idChamp, string.Empty).Trim();
         var traduction = await Db.ChampSupplementaireTraductions
             .FirstOrDefaultAsync(item => item.IdChampSupplementaire == idChamp && item.Culture == "en-CA");
@@ -139,6 +147,9 @@
 
     private async Task DesactiverChamp(int idChamp)
     {
+        if (!Etat.isAdmin)
+            return;
+
         var champ = await Db.ChampSupplementaire.FindAsync(idChamp);
         if (champ is null || !champ.EstActif)
             return;

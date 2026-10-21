@@ -9,7 +9,11 @@
 @inject IJSRuntime JSRuntime
 @inject AppDbContext db
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+@inject EtatConnexion Etat
 
+@* Seul un admin connecte peut modifier des activites : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
 <div class="activity-form-page">
     <h1 class="titre activity-form-title">@L["ChangeActivity"]</h1>
 
@@ -122,6 +126,7 @@
         </div>
     }
 </div>
+}
 
 @code {
     [Parameter]
@@ -147,8 +152,22 @@
                ?? champ.Nom;
     }
 
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
         activite = await db.Activites
             .FirstOrDefaultAsync(a => a.Id == id);
 
@@ -191,6 +210,13 @@
 
     private async Task ModifierActivite()
     {
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
         if (activite == null)
             return;
 
