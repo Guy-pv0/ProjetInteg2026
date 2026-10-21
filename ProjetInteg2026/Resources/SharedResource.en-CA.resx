@@ -85,6 +85,8 @@
   <data name="ActivityCreatedSuccess" xml:space="preserve"><value>The activity was created successfully!</value></data>
   <data name="LoadingActivity" xml:space="preserve"><value>Loading activity...</value></data>
   <data name="DeleteActivityConfirmation" xml:space="preserve"><value>Are you sure you want to delete the activity?</value></data>
+  <data name="CannotDeleteActivityWithRegistrations" xml:space="preserve"><value>This activity has registrations. Remove them before deleting the activity.</value></data>
+  <data name="ActivityDeleteFailed" xml:space="preserve"><value>This activity could not be deleted right now.</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
   <data name="ShowPassword" xml:space="preserve"><value>Show</value></data>

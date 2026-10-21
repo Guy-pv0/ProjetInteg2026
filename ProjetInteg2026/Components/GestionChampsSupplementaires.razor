@@ -1,5 +1,4 @@
-@inject AppDbContext Db
-@inject EtatConnexion Etat
+@inject IDbContextFactory<AppDbContext> DbFactory
 @using Microsoft.EntityFrameworkCore
 @using System.Globalization
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -69,7 +68,8 @@
     protected override async Task OnParametersSetAsync()
     {
         var ids = Champs.Select(champ => champ.Id).ToList();
-        var traductions = await Db.ChampSupplementaireTraductions
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var traductions = await db.ChampSupplementaireTraductions
             .Where(traduction => ids.Contains(traduction.IdChampSupplementaire) && traduction.Culture == "en-CA")
             .ToListAsync();
 
@@ -94,19 +94,20 @@
             Ordre = Champs.Count == 0 ? 0 : Champs.Max(champ => champ.Ordre) + 1,
             EstActif = true
         };
-        Db.ChampSupplementaire.Add(champ);
+        await using var db = await DbFactory.CreateDbContextAsync();
+        db.ChampSupplementaire.Add(champ);
 
-        await Db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
         if (!string.IsNullOrWhiteSpace(nouveauNomAnglais))
         {
-            Db.ChampSupplementaireTraductions.Add(new ChampSupplementaireTraduction
+            db.ChampSupplementaireTraductions.Add(new ChampSupplementaireTraduction
             {
                 IdChampSupplementaire = champ.Id,
                 Culture = "en-CA",
                 Nom = nouveauNomAnglais.Trim()
             });
-            await Db.SaveChangesAsync();
+            await db.SaveChangesAsync();
         }
 
         nouveauChamp = new();
@@ -120,17 +121,18 @@
             return;
 
         string nom = nomsAnglais.GetValueOrDefault(idChamp, string.Empty).Trim();
-        var traduction = await Db.ChampSupplementaireTraductions
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var traduction = await db.ChampSupplementaireTraductions
             .FirstOrDefaultAsync(item => item.IdChampSupplementaire == idChamp && item.Culture == "en-CA");
 
         if (string.IsNullOrWhiteSpace(nom))
         {
             if (traduction != null)
-                Db.ChampSupplementaireTraductions.Remove(traduction);
+                db.ChampSupplementaireTraductions.Remove(traduction);
         }
         else if (traduction == null)
         {
-            Db.ChampSupplementaireTraductions.Add(new ChampSupplementaireTraduction
+            db.ChampSupplementaireTraductions.Add(new ChampSupplementaireTraduction
             {
                 IdChampSupplementaire = idChamp,
                 Culture = "en-CA",
@@ -142,7 +144,7 @@
             traduction.Nom = nom;
         }
 
-        await Db.SaveChangesAsync();
+        await db.SaveChangesAsync();
     }
 
     private async Task DesactiverChamp(int idChamp)
@@ -155,7 +157,7 @@
             return;
 
         champ.EstActif = false;
-        await Db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         await OnChampsModifies.InvokeAsync();
     }
 }
