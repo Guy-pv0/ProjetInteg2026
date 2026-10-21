@@ -1,0 +1,93 @@
+.activity-form-page {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem 0 3rem;
+}
+
+.activity-form-title {
+    margin: 0 0 1.5rem;
+    text-align: center;
+}
+
+.activity-form-wrapper {
+    padding: 0 1rem;
+}
+
+.activity-form {
+    width: 100%;
+    padding: 2rem;
+    border: 1px solid rgba(30, 73, 45, 0.2);
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 5px 18px rgba(30, 73, 45, 0.12);
+}
+
+.proposal-intro {
+    margin-bottom: 1.5rem;
+}
+
+.proposal-section-title {
+    width: fit-content;
+    margin: 1.5rem 0 1rem;
+    font-size: 1.1rem;
+}
+
+.activity-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+}
+
+.form-field {
+    min-width: 0;
+}
+
+.form-field-wide {
+    grid-column: 1 / -1;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.form-textarea {
+    min-height: 180px;
+    resize: vertical;
+}
+
+.activity-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 575.98px) {
+    .activity-form-page {
+        padding-top: 0.5rem;
+    }
+
+    .activity-form-wrapper {
+        padding: 0;
+    }
+
+    .activity-form {
+        padding: 1.25rem;
+    }
+
+    .activity-form-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .form-field-wide {
+        grid-column: auto;
+    }
+
+    .activity-form-actions,
+    .activity-form-actions .btn {
+        width: 100%;
+    }
+}

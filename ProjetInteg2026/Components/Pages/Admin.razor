@@ -7,6 +7,7 @@
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
+@inject ServicePropositions Propositions
 @inject ServiceTraduction serviceTraduction
 @inject NavigationManager Navigation
 @inject ILogger<Admin> Logger
@@ -16,6 +17,56 @@
 
 <div class="admin-page">
     <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
+
+    <section class="proposals-section">
+        <div class="admin-header">
+            <h2 class="titre" style="font-size: 3rem;">
+                @L["PendingProposals"]
+                <span class="badge proposals-count">@propositions.Count</span>
+            </h2>
+        </div>
+
+        @if (!string.IsNullOrEmpty(messagePropositions))
+        {
+            <div class="alert @classeMessagePropositions texte-courrant" role="status">@messagePropositions</div>
+        }
+
+        @if (propositions.Count == 0)
+        {
+            <div class="alert alert-light border texte-courrant">@L["NoPendingProposals"]</div>
+        }
+        else
+        {
+            <div class="admin-grid">
+                @foreach (var proposition in propositions)
+                {
+                    <div @key="proposition.Id" class="card admin-card proposal-card">
+                        @if (!string.IsNullOrEmpty(proposition.ImageRef))
+                        {
+                            <img src="@proposition.ImageRef" alt="" class="card-img-top admin-card-img" />
+                        }
+                        <div class="card-body admin-card-body">
+                            <h3 class="card-title admin-card-title titre">@proposition.Titre</h3>
+                            <p class="texte-courrant proposal-meta">
+                                @proposition.DateHeur?.ToString("g", CultureInfo.CurrentCulture)<br />
+                                @proposition.Lieu · @proposition.CapaciteMax @L["Places"]
+                            </p>
+                            <p class="texte-courrant proposal-description">@proposition.Description</p>
+                            <p class="texte-courrant proposal-meta">
+                                @L["ProposedBy", proposition.NomProposeur ?? ""]<br />
+                                <a href="mailto:@proposition.CourrielProposeur">@proposition.CourrielProposeur</a>
+                            </p>
+                            <div class="admin-card-actions">
+                                <button type="button" class="btn btn-success texte-courrant" disabled="@enTraitement" @onclick="() => AccepterProposition(proposition.Id)">@L["Accept"]</button>
+                                <a href="/Propositions/@proposition.Id" class="btn btn-warning texte-courrant">@L["Modify"]</a>
+                                <button type="button" class="btn btn-danger texte-courrant" disabled="@enTraitement" @onclick="() => OuvrirPopupRefus(proposition.Id)">@L["Refuse"]</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 
     <div class="admin-header">
         <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">@L["ActivityList"]</h1>
@@ -29,11 +80,17 @@
             int capaciteMax = activite.CapaciteMax ?? 0;
             int placesRestantes = capaciteMax - nombreInscriptions;
 
-            <div class="card admin-card" style="background-color: #68B545;">
+            <div @key="activite.Id" class="card admin-card activity-admin-card">
                 <img src="@activite.ImageRef" alt="Activité" class="card-img-top admin-card-img" />
                 <div class="card-body admin-card-body">
                     <h3 class="card-title admin-card-title titre">@TitreActiviteAffiche(activite)</h3>
-                    <h4 class="card-text texte-courrant">@placesRestantes / @capaciteMax</h4>
+                    <p class="texte-courrant proposal-meta">
+                        @activite.DateHeur?.ToString("g", CultureInfo.CurrentCulture)<br />
+                        @activite.Lieu
+                    </p>
+                    <p class="texte-courrant proposal-meta">
+                        <span class="activity-places">@placesRestantes / @capaciteMax</span> @L["Places"]
+                    </p>
                     <div class="admin-card-actions">
                         <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
                         <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
@@ -77,6 +134,19 @@
     </div>
 }
 
+@if (idPropositionARefuser != null)
+{
+    <div class="modal-background">
+        <div class="modal-box">
+            <h3>@L["RefuseProposalConfirmation"]</h3>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" @onclick="FermerPopupRefus">@L["No"]</button>
+                <button type="button" class="btn btn-success" disabled="@enTraitement" @onclick="RefuserProposition">@L["Yes"]</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     [Parameter]
     public int idAdmin { get; set; }
@@ -90,6 +160,12 @@
     private bool showPopup = false;
     private string? deleteError;
 
+    private List<PropositionActivite> propositions = new();
+    private int? idPropositionARefuser;
+    private bool enTraitement;
+    private string? messagePropositions;
+    private string classeMessagePropositions = "alert-success";
+
     protected override async Task OnInitializedAsync()
     {
         if (!Etat.isAdmin)
@@ -98,16 +174,10 @@
             return;
         }
 
-        await using var db = await DbFactory.CreateDbContextAsync();
-        activites = await db.Activites
-            .Include(a => a.Traductions)
-            .ToListAsync();
+        await ChargerActivites();
+        propositions = await Propositions.ListerEnAttenteAsync();
 
-        string culture = CultureInfo.CurrentUICulture.Name;
-        foreach (var activite in activites)
-        {
-            await serviceTraduction.ObtenirTitreActiviteAsync(db, activite, culture);
-        }
+        await using var db = await DbFactory.CreateDbContextAsync();
 
         var categories = await db.Categories
             .Include(c => c.Traductions)
@@ -129,6 +199,85 @@
                 Nombre = g.Count()
             })
             .ToDictionaryAsync(x => x.IdActivite, x => x.Nombre);
+    }
+
+    private async Task ChargerActivites()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        activites = await db.Activites
+            .Include(a => a.Traductions)
+            .ToListAsync();
+
+        string culture = CultureInfo.CurrentUICulture.Name;
+        foreach (var activite in activites)
+        {
+            await serviceTraduction.ObtenirTitreActiviteAsync(db, activite, culture);
+        }
+    }
+
+    private async Task AccepterProposition(int idProposition)
+    {
+        await TraiterProposition(async () =>
+        {
+            if (await Propositions.AccepterAsync(idProposition) != null)
+            {
+                MessagePropositions(L["ProposalAccepted"], "alert-success");
+                // La nouvelle activite doit apparaitre dans la liste ci-dessous.
+                await ChargerActivites();
+            }
+            else
+            {
+                MessagePropositions(L["ProposalAlreadyProcessed"], "alert-info");
+            }
+        });
+    }
+
+    private void OuvrirPopupRefus(int idProposition) => idPropositionARefuser = idProposition;
+
+    private void FermerPopupRefus() => idPropositionARefuser = null;
+
+    private async Task RefuserProposition()
+    {
+        if (idPropositionARefuser is not int idProposition)
+            return;
+
+        await TraiterProposition(async () =>
+        {
+            if (await Propositions.RefuserAsync(idProposition))
+                MessagePropositions(L["ProposalRefused"], "alert-success");
+            else
+                MessagePropositions(L["ProposalAlreadyProcessed"], "alert-info");
+        });
+
+        FermerPopupRefus();
+    }
+
+    // Recharge la file apres chaque action : un autre admin a pu la traiter.
+    private async Task TraiterProposition(Func<Task> action)
+    {
+        messagePropositions = null;
+        enTraitement = true;
+
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Traitement d'une proposition impossible");
+            MessagePropositions(L["ProposalActionFailed"], "alert-danger");
+        }
+        finally
+        {
+            propositions = await Propositions.ListerEnAttenteAsync();
+            enTraitement = false;
+        }
+    }
+
+    private void MessagePropositions(string texte, string classe)
+    {
+        messagePropositions = texte;
+        classeMessagePropositions = classe;
     }
 
     public async Task DeleteActivite(int id)

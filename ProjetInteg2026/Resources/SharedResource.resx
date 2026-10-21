@@ -137,4 +137,48 @@
   <data name="CitizenEmailInvalid" xml:space="preserve"><value>L'adresse courriel n'est pas valide.</value></data>
   <data name="CitizenTelephoneRequired" xml:space="preserve"><value>Le numéro de téléphone est obligatoire.</value></data>
   <data name="CitizenTelephoneFormat" xml:space="preserve"><value>Le numéro de téléphone doit avoir le format 999-999-9999.</value></data>
+  <data name="ProposeActivity" xml:space="preserve"><value>Proposer une activité</value></data>
+  <data name="ProposeActivityIntro" xml:space="preserve"><value>Vous avez une idée d'activité pour la communauté ? Remplissez ce formulaire : un administrateur l'examinera avant qu'elle soit publiée.</value></data>
+  <data name="AdminProposeHint" xml:space="preserve"><value>En tant qu'administrateur, vous pouvez créer l'activité directement.</value></data>
+  <data name="YourInformation" xml:space="preserve"><value>Vos coordonnées</value></data>
+  <data name="YourName" xml:space="preserve"><value>Votre nom</value></data>
+  <data name="ActivityInformation" xml:space="preserve"><value>L'activité</value></data>
+  <data name="ImageOptional" xml:space="preserve"><value>Image (adresse web, facultatif)</value></data>
+  <data name="SendProposal" xml:space="preserve"><value>Envoyer la proposition</value></data>
+  <data name="ProposalSent" xml:space="preserve"><value>Merci ! Votre proposition a été envoyée. Un administrateur l'examinera sous peu.</value></data>
+  <data name="ProposeAnother" xml:space="preserve"><value>Proposer une autre activité</value></data>
+  <data name="ProposalDateInPast" xml:space="preserve"><value>La date de l'activité doit être dans le futur.</value></data>
+  <data name="ProposalError" xml:space="preserve"><value>Une erreur s'est produite lors de l'envoi. Veuillez réessayer.</value></data>
+  <data name="PendingProposals" xml:space="preserve"><value>Propositions en attente</value></data>
+  <data name="NoPendingProposals" xml:space="preserve"><value>Aucune proposition en attente.</value></data>
+  <data name="Places" xml:space="preserve"><value>places</value></data>
+  <data name="ProposedBy" xml:space="preserve"><value>Proposée par {0}</value></data>
+  <data name="ProposedByLabel" xml:space="preserve"><value>Proposée par :</value></data>
+  <data name="SubmittedOnLabel" xml:space="preserve"><value>Soumise le :</value></data>
+  <data name="Accept" xml:space="preserve"><value>Accepter</value></data>
+  <data name="Refuse" xml:space="preserve"><value>Refuser</value></data>
+  <data name="ReviewProposal" xml:space="preserve"><value>Examiner la proposition</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Enregistrer les modifications</value></data>
+  <data name="AcceptAndPublish" xml:space="preserve"><value>Accepter et publier</value></data>
+  <data name="RefuseProposalConfirmation" xml:space="preserve"><value>Êtes-vous sûr de vouloir refuser cette proposition ?</value></data>
+  <data name="ProposalNotFound" xml:space="preserve"><value>Proposition introuvable.</value></data>
+  <data name="ProposalAlreadyProcessed" xml:space="preserve"><value>Cette proposition a déjà été traitée.</value></data>
+  <data name="ProposalSaved" xml:space="preserve"><value>Modifications enregistrées.</value></data>
+  <data name="ProposalAccepted" xml:space="preserve"><value>Proposition acceptée : l'activité est maintenant publiée.</value></data>
+  <data name="ProposalRefused" xml:space="preserve"><value>Proposition refusée.</value></data>
+  <data name="ProposalActionFailed" xml:space="preserve"><value>Une erreur s'est produite. Veuillez réessayer.</value></data>
+  <data name="EnglishSavedOnAccept" xml:space="preserve"><value>La traduction anglaise est enregistrée au moment d'accepter.</value></data>
+  <data name="NoImageDefault" xml:space="preserve"><value>Aucune image : une image par défaut sera utilisée.</value></data>
+  <data name="ProposalTitleRequired" xml:space="preserve"><value>Le titre est obligatoire.</value></data>
+  <data name="ProposalTitleLength" xml:space="preserve"><value>Le titre ne peut pas dépasser 520 caractères.</value></data>
+  <data name="ProposalDescriptionRequired" xml:space="preserve"><value>La description est obligatoire.</value></data>
+  <data name="ProposalDescriptionLength" xml:space="preserve"><value>La description ne peut pas dépasser 1028 caractères.</value></data>
+  <data name="ProposalDateRequired" xml:space="preserve"><value>L'heure et la date sont obligatoires.</value></data>
+  <data name="ProposalLocationRequired" xml:space="preserve"><value>Le lieu est obligatoire.</value></data>
+  <data name="ProposalLocationLength" xml:space="preserve"><value>Le lieu ne peut pas dépasser 32 caractères.</value></data>
+  <data name="ProposalCapacityRequired" xml:space="preserve"><value>La capacité maximum est obligatoire.</value></data>
+  <data name="ProposalCapacityRange" xml:space="preserve"><value>La capacité doit être entre 1 et 10 000 personnes.</value></data>
+  <data name="ProposalImageInvalid" xml:space="preserve"><value>L'image doit être une adresse web valide (http:// ou https://).</value></data>
+  <data name="ProposalNameRequired" xml:space="preserve"><value>Votre nom est obligatoire.</value></data>
+  <data name="ProposalNameLength" xml:space="preserve"><value>Le nom ne peut pas dépasser 64 caractères.</value></data>
 </root>

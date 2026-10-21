@@ -121,3 +121,52 @@
         height: 200px;
     }
 }
+
+.proposals-section {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid rgba(30, 73, 45, 0.2);
+}
+
+.proposals-count {
+    margin-left: 0.5rem;
+    background-color: #1E492D;
+    font-family: 'TT Hoves', sans-serif;
+    font-size: 1.25rem;
+    vertical-align: middle;
+}
+
+.proposal-card,
+.activity-admin-card {
+    background-color: #ffffff;
+    border: 2px dashed #68B545;
+}
+
+/* Bordure pleine : l'activite est publiee, contrairement a une proposition. */
+.activity-admin-card {
+    border-style: solid;
+}
+
+.activity-places {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    background-color: #1E492D;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.proposal-meta {
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.proposal-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
