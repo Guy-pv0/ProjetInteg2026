@@ -1,0 +1,167 @@
+@page "/ProposerActivite"
+
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@inject ServicePropositions Propositions
+@inject EtatConnexion Etat
+@inject ILogger<ProposerActivite> Journal
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
+<PageTitle>@L["ProposeActivity"]</PageTitle>
+
+<div class="activity-form-page">
+    <h1 class="titre activity-form-title">@L["ProposeActivity"]</h1>
+
+    <div class="activity-form-wrapper">
+        @if (Etat.isAdmin)
+        {
+            @* Un admin n'a pas besoin de passer par la file d'attente. *@
+            <div class="activity-form texte-courrant text-center">
+                <p>@L["AdminProposeHint"]</p>
+                <a href="Activites_Creee/@Etat.Utilisateur!.Id" class="btn btn-primary texte-courrant">@L["CreateActivity"]</a>
+            </div>
+        }
+        else if (envoyee)
+        {
+            <div class="activity-form texte-courrant text-center">
+                <div class="alert alert-success">@L["ProposalSent"]</div>
+                <button type="button" class="btn btn-success texte-courrant" @onclick="NouvelleProposition">@L["ProposeAnother"]</button>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="proposition" OnValidSubmit="Envoyer" class="activity-form">
+                <DataAnnotationsValidator />
+
+                <p class="texte-courrant proposal-intro">@L["ProposeActivityIntro"]</p>
+
+                <h2 class="sous-titre proposal-section-title">@L["YourInformation"]</h2>
+
+                <div class="activity-form-grid">
+                    <div class="form-field">
+                        <label class="texte-courrant" for="nom-proposeur">@L["YourName"]</label>
+                        <InputText id="nom-proposeur" @bind-Value="proposition.NomProposeur" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.NomProposeur)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="courriel-proposeur">@L["EmailAddress"]</label>
+                        <InputText id="courriel-proposeur" type="email" @bind-Value="proposition.CourrielProposeur" class="form-control form-input texte-courrant" placeholder="@L["EmailPlaceholder"]" />
+                        <ValidationMessage For="@(() => proposition.CourrielProposeur)" />
+                    </div>
+                </div>
+
+                <h2 class="sous-titre proposal-section-title">@L["ActivityInformation"]</h2>
+
+                <div class="activity-form-grid">
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="titre">@L["ActivityTitle"]</label>
+                        <InputText id="titre" @bind-Value="proposition.Titre" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.Titre)" />
+                    </div>
+
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="description">@L["ActivityDescription"]</label>
+                        <InputTextArea id="description" @bind-Value="proposition.Description" class="form-control form-textarea texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.Description)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="date-heure">@L["DateTime"]</label>
+                        <input id="date-heure" type="datetime-local" min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" @bind="proposition.DateHeur" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.DateHeur)" />
+                        @if (!string.IsNullOrEmpty(erreurDate))
+                        {
+                            <div class="validation-message">@erreurDate</div>
+                        }
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="capacite">@L["MaximumCapacity"]</label>
+                        <InputNumber id="capacite" @bind-Value="proposition.CapaciteMax" min="1" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.CapaciteMax)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="lieu">@L["Location"]</label>
+                        <InputText id="lieu" @bind-Value="proposition.Lieu" maxlength="32" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.Lieu)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="image">@L["ImageOptional"]</label>
+                        <InputText id="image" @bind-Value="proposition.ImageRef" class="form-control form-input texte-courrant" placeholder="https://" />
+                        <ValidationMessage For="@(() => proposition.ImageRef)" />
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(erreur))
+                {
+                    <div class="alert alert-danger mt-3">@erreur</div>
+                }
+
+                <div class="activity-form-actions">
+                    <button type="submit" class="btn btn-success texte-courrant" disabled="@enTraitement">
+                        @(enTraitement ? L["Processing"] : L["SendProposal"])
+                    </button>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    private PropositionActivite proposition = new();
+    private bool envoyee;
+    private bool enTraitement;
+    private string? erreur;
+    private string? erreurDate;
+
+    protected override void OnInitialized() => PreRemplir();
+
+    // Un citoyen connecte n'a pas a retaper son courriel.
+    private void PreRemplir()
+    {
+        proposition = new PropositionActivite
+        {
+            NomProposeur = Etat.Utilisateur?.Identifiant,
+            CourrielProposeur = Etat.Utilisateur?.Courriel
+        };
+    }
+
+    private async Task Envoyer()
+    {
+        erreur = null;
+        erreurDate = null;
+
+        // L'attribut min du champ ne bloque que le navigateur : on revalide ici.
+        if (proposition.DateHeur <= DateTime.Now)
+        {
+            erreurDate = L["ProposalDateInPast"];
+            return;
+        }
+
+        enTraitement = true;
+
+        try
+        {
+            await Propositions.SoumettreAsync(proposition);
+            envoyee = true;
+        }
+        catch (Exception ex)
+        {
+            Journal.LogError(ex, "Impossible d'enregistrer la proposition d'activité");
+            erreur = L["ProposalError"];
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+    }
+
+    private void NouvelleProposition()
+    {
+        PreRemplir();
+        envoyee = false;
+    }
+}

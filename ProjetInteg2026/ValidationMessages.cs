@@ -17,6 +17,18 @@ public static class ValidationMessages
     public static string CitizenEmailInvalid => Get(nameof(CitizenEmailInvalid));
     public static string CitizenTelephoneRequired => Get(nameof(CitizenTelephoneRequired));
     public static string CitizenTelephoneFormat => Get(nameof(CitizenTelephoneFormat));
+    public static string ProposalTitleRequired => Get(nameof(ProposalTitleRequired));
+    public static string ProposalTitleLength => Get(nameof(ProposalTitleLength));
+    public static string ProposalDescriptionRequired => Get(nameof(ProposalDescriptionRequired));
+    public static string ProposalDescriptionLength => Get(nameof(ProposalDescriptionLength));
+    public static string ProposalDateRequired => Get(nameof(ProposalDateRequired));
+    public static string ProposalLocationRequired => Get(nameof(ProposalLocationRequired));
+    public static string ProposalLocationLength => Get(nameof(ProposalLocationLength));
+    public static string ProposalCapacityRequired => Get(nameof(ProposalCapacityRequired));
+    public static string ProposalCapacityRange => Get(nameof(ProposalCapacityRange));
+    public static string ProposalImageInvalid => Get(nameof(ProposalImageInvalid));
+    public static string ProposalNameRequired => Get(nameof(ProposalNameRequired));
+    public static string ProposalNameLength => Get(nameof(ProposalNameLength));
 
     private static string Get(string key) =>
         Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;

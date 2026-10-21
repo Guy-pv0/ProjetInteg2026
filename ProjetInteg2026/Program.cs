@@ -24,6 +24,7 @@ builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ServiceArchive>();
+builder.Services.AddScoped<ServicePropositions>();
 builder.Services.AddHttpClient<ServiceTraduction>(client =>
     client.Timeout = TimeSpan.FromSeconds(10));
 

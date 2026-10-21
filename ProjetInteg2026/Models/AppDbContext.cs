@@ -26,6 +26,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Inscription> Inscriptions { get; set; }
 
+    public virtual DbSet<PropositionActivite> PropositionsActivite { get; set; }
+
     public virtual DbSet<Rappel> Rappels { get; set; }
 
     public virtual DbSet<Utilisateur> Utilisateurs { get; set; }
@@ -208,6 +210,50 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.IdCitoyen)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("inscription_ibfk_2");
+        });
+
+        modelBuilder.Entity<PropositionActivite>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("proposition_activite");
+
+            entity.HasIndex(e => new { e.Statut, e.DateSoumission }, "statut");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Titre)
+                .HasMaxLength(520)
+                .HasColumnName("titre");
+            entity.Property(e => e.Description)
+                .HasMaxLength(1028)
+                .HasColumnName("description");
+            entity.Property(e => e.DateHeur)
+                .HasColumnType("datetime")
+                .HasColumnName("dateHeur");
+            entity.Property(e => e.Lieu)
+                .HasMaxLength(32)
+                .HasColumnName("lieu");
+            entity.Property(e => e.CapaciteMax).HasColumnName("capaciteMax");
+            entity.Property(e => e.ImageRef)
+                .HasMaxLength(1028)
+                .HasColumnName("imageRef");
+            entity.Property(e => e.NomProposeur)
+                .HasMaxLength(64)
+                .HasColumnName("nomProposeur");
+            entity.Property(e => e.CourrielProposeur)
+                .HasMaxLength(255)
+                .HasColumnName("courrielProposeur");
+            entity.Property(e => e.IdUtilisateur).HasColumnName("idUtilisateur");
+            entity.Property(e => e.Statut)
+                .HasMaxLength(16)
+                .HasColumnName("statut");
+            entity.Property(e => e.DateSoumission)
+                .HasColumnType("datetime")
+                .HasColumnName("dateSoumission");
+            entity.Property(e => e.DateTraitement)
+                .HasColumnType("datetime")
+                .HasColumnName("dateTraitement");
+            entity.Property(e => e.IdActiviteCreee).HasColumnName("idActiviteCreee");
         });
 
         modelBuilder.Entity<Rappel>(entity =>

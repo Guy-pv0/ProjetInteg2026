@@ -1,0 +1,261 @@
+@page "/Propositions/{id:int}"
+
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@using System.Globalization
+@inject ServicePropositions Propositions
+@inject EtatConnexion Etat
+@inject NavigationManager Navigation
+@inject ILogger<ExaminerProposition> Journal
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
+<PageTitle>@L["ReviewProposal"]</PageTitle>
+
+@* Seul un admin connecte peut traiter des propositions : on ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
+<div class="activity-form-page">
+    <h1 class="titre activity-form-title">@L["ReviewProposal"]</h1>
+
+    <div class="activity-form-wrapper">
+        @if (chargement)
+        {
+            <p class="texte-courrant">@L["Loading"]</p>
+        }
+        else if (proposition == null || editContext == null)
+        {
+            <div class="activity-form texte-courrant text-center">
+                <div class="alert alert-warning">@L["ProposalNotFound"]</div>
+                <a href="@LienAdmin" class="btn btn-primary texte-courrant">@L["ReturnToAdmin"]</a>
+            </div>
+        }
+        else if (proposition.Statut != PropositionActivite.EnAttente)
+        {
+            <div class="activity-form texte-courrant text-center">
+                <div class="alert alert-info">@L["ProposalAlreadyProcessed"]</div>
+                <a href="@LienAdmin" class="btn btn-primary texte-courrant">@L["ReturnToAdmin"]</a>
+            </div>
+        }
+        else
+        {
+            <EditForm EditContext="editContext" class="activity-form">
+                <DataAnnotationsValidator />
+
+                <div class="proposal-proposer texte-courrant">
+                    <div><strong>@L["ProposedByLabel"]</strong> @proposition.NomProposeur</div>
+                    <div><strong>@L["EmailAddress"] :</strong> <a href="mailto:@proposition.CourrielProposeur">@proposition.CourrielProposeur</a></div>
+                    <div><strong>@L["SubmittedOnLabel"]</strong> @proposition.DateSoumission.ToString("g", CultureInfo.CurrentCulture)</div>
+                </div>
+
+                <div class="activity-form-grid">
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="titre">@L["ActivityTitleFrench"]</label>
+                        <InputText id="titre" @bind-Value="proposition.Titre" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.Titre)" />
+                    </div>
+
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="description">@L["ActivityDescriptionFrench"]</label>
+                        <InputTextArea id="description" @bind-Value="proposition.Description" class="form-control form-textarea texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.Description)" />
+                    </div>
+
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="titre-anglais" lang="en-CA">@L["ActivityTitleEnglish"]</label>
+                        <InputText id="titre-anglais" @bind-Value="titreAnglais" class="form-control form-input texte-courrant" maxlength="255" lang="en-CA" />
+                    </div>
+
+                    <div class="form-field form-field-wide">
+                        <label class="texte-courrant" for="description-anglaise" lang="en-CA">@L["ActivityDescriptionEnglish"]</label>
+                        <InputTextArea id="description-anglaise" @bind-Value="descriptionAnglaise" class="form-control form-textarea texte-courrant" lang="en-CA" />
+                        <small class="text-muted texte-courrant">@L["EnglishSavedOnAccept"]</small>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="date-heure">@L["DateTime"]</label>
+                        <input id="date-heure" type="datetime-local" @bind="proposition.DateHeur" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.DateHeur)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="capacite">@L["MaximumCapacity"]</label>
+                        <InputNumber id="capacite" @bind-Value="proposition.CapaciteMax" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.CapaciteMax)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="lieu">@L["Location"]</label>
+                        <InputText id="lieu" @bind-Value="proposition.Lieu" maxlength="32" class="form-control form-input texte-courrant" />
+                        <ValidationMessage For="@(() => proposition.Lieu)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="image">@L["ImageOptional"]</label>
+                        <InputText id="image" @bind-Value="proposition.ImageRef" class="form-control form-input texte-courrant" placeholder="https://" />
+                        <ValidationMessage For="@(() => proposition.ImageRef)" />
+                        @if (proposition.ImageRef == null)
+                        {
+                            <small class="text-muted texte-courrant">@L["NoImageDefault"]</small>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(proposition.ImageRef))
+                {
+                    <img src="@proposition.ImageRef" alt="" class="proposal-preview" />
+                }
+
+                @if (!string.IsNullOrEmpty(message))
+                {
+                    <div class="alert @classeMessage mt-3">@message</div>
+                }
+
+                <div class="activity-form-actions">
+                    <a href="@LienAdmin" class="btn btn-outline-secondary texte-courrant me-auto">@L["ReturnToAdmin"]</a>
+                    <button type="button" class="btn btn-danger texte-courrant" disabled="@enTraitement" @onclick="OuvrirPopupRefus">@L["Refuse"]</button>
+                    <button type="button" class="btn btn-warning texte-courrant" disabled="@enTraitement" @onclick="Enregistrer">@L["SaveChanges"]</button>
+                    <button type="button" class="btn btn-success texte-courrant" disabled="@enTraitement" @onclick="Accepter">@L["AcceptAndPublish"]</button>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@if (showPopup)
+{
+    <div class="modal-background">
+        <div class="modal-box">
+            <h3>@L["RefuseProposalConfirmation"]</h3>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" @onclick="FermerPopup">@L["No"]</button>
+                <button type="button" class="btn btn-success" disabled="@enTraitement" @onclick="Refuser">@L["Yes"]</button>
+            </div>
+        </div>
+    </div>
+}
+}
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    private PropositionActivite? proposition;
+    private EditContext? editContext;
+    private string titreAnglais = string.Empty;
+    private string descriptionAnglaise = string.Empty;
+    private bool chargement = true;
+    private bool enTraitement;
+    private bool showPopup;
+    private string? message;
+    private string classeMessage = "alert-success";
+
+    private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
+    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // session avant de rendre le body, donc l'etat est fiable ici.
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        proposition = await Propositions.ObtenirAsync(id);
+        if (proposition != null)
+            editContext = new EditContext(proposition);
+
+        chargement = false;
+    }
+
+    private async Task Enregistrer()
+    {
+        if (proposition == null || editContext == null || !editContext.Validate())
+            return;
+
+        await Traiter(async () =>
+        {
+            if (await Propositions.ModifierAsync(proposition))
+                Afficher(L["ProposalSaved"], "alert-success");
+            else
+                await RechargerApresConflit();
+        });
+    }
+
+    private async Task Accepter()
+    {
+        if (proposition == null || editContext == null || !editContext.Validate())
+            return;
+
+        await Traiter(async () =>
+        {
+            int? idActivite = await Propositions.AccepterAsync(id, proposition, titreAnglais, descriptionAnglaise);
+
+            if (idActivite == null)
+            {
+                await RechargerApresConflit();
+                return;
+            }
+
+            Navigation.NavigateTo(LienAdmin);
+        });
+    }
+
+    private void OuvrirPopupRefus() => showPopup = true;
+
+    private void FermerPopup() => showPopup = false;
+
+    private async Task Refuser()
+    {
+        await Traiter(async () =>
+        {
+            if (await Propositions.RefuserAsync(id))
+            {
+                Navigation.NavigateTo(LienAdmin);
+                return;
+            }
+
+            showPopup = false;
+            await RechargerApresConflit();
+        });
+    }
+
+    // Un autre admin a traite la proposition entre-temps : on relit son etat.
+    private async Task RechargerApresConflit()
+    {
+        proposition = await Propositions.ObtenirAsync(id);
+        editContext = proposition == null ? null : new EditContext(proposition);
+    }
+
+    private async Task Traiter(Func<Task> action)
+    {
+        message = null;
+        enTraitement = true;
+
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Journal.LogError(ex, "Traitement de la proposition {PropositionId} impossible", id);
+            Afficher(L["ProposalActionFailed"], "alert-danger");
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+    }
+
+    private void Afficher(string texte, string classe)
+    {
+        message = texte;
+        classeMessage = classe;
+    }
+}
