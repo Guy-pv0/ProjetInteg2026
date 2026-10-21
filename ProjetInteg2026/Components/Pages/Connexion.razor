@@ -41,9 +41,15 @@
                 @L["Submit"]
             </button>
 
-
+            @if (!Etat.isConnected)
+            {
+                <div class="mt-3">
+                    <NavLink class="btn btn-outline-light texte-courrant" href="/Inscription">
+                        @L["CreateCitizenAccount"]
+                    </NavLink>
+                </div>
+            }
         </EditForm>
-
     </div>
 </div>
 
