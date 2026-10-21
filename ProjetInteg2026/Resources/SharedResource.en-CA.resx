@@ -8,6 +8,8 @@
   <data name="Home" xml:space="preserve"><value>Home</value></data>
   <data name="Admin" xml:space="preserve"><value>Admin</value></data>
   <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="CreateCitizenAccount" xml:space="preserve"><value>Create a citizen account</value></data>
+  <data name="BackToLogin" xml:space="preserve"><value>Back to login</value></data>
   <data name="Logout" xml:space="preserve"><value>Log out</value></data>
   <data name="Login" xml:space="preserve"><value>Log in</value></data>
   <data name="Loading" xml:space="preserve"><value>Loading...</value></data>

@@ -1,5 +1,6 @@
 ﻿@page "/Inscription"
 @rendermode InteractiveServer
+@using System.Text.RegularExpressions
 @inject NavigationManager Navigation
 @using ProjetInteg2026.Services
 @inject AuthService AuthService
@@ -12,8 +13,7 @@
 
 <PageTitle>@L["Registration"]</PageTitle>
 
-@* Seul un admin connecte peut creer des comptes : on ne rend rien aux autres. *@
-@if (Etat.isAdmin)
+@if (!Etat.isConnected || Etat.isAdmin)
 {
 <div class="d-flex justify-content-center">
 
@@ -32,6 +32,18 @@
             <small class="texte-courrant text-muted">@L["EmailConfirmationLink"]</small>
         </div>
         <br>
+        @if (!Etat.isAdmin)
+        {
+            <div>
+                <label class="texte-courrant">@L["Telephone"] :</label>
+                <InputText @bind-Value="inscription.Telephone" type="tel" class="form-control texte-courrant" placeholder="@L["TelephonePlaceholder"]" />
+                @if (!string.IsNullOrEmpty(telephoneError))
+                {
+                    <small class="text-danger">@telephoneError</small>
+                }
+            </div>
+            <br>
+        }
         <div>
             <label class="texte-courrant">@L["Password"] :</label>
             <InputText @bind-Value="inscription.MotDePasse" type="password" class="form-control texte-courrant" placeholder="@L["PasswordPlaceholder"]" />
@@ -78,8 +90,8 @@
 
         <br>
 
-        <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="@LienAdmin">
-            @L["ReturnToAdmin"]
+        <NavLink class="nav-link font-ville" style="font-size: 1rem;" href="@LienRetour">
+            @(Etat.isAdmin ? L["ReturnToAdmin"] : L["BackToLogin"])
         </NavLink>
 
     </EditForm>
@@ -94,6 +106,7 @@
     private string message = "";
     private string succes = "";
     private string avertissement = "";
+    private string telephoneError = "";
     private bool enTraitement;
 
     // Compte cree dont le courriel n'est pas parti : permet de reessayer.
@@ -103,19 +116,12 @@
 
     private InscriptionModel inscription = new InscriptionModel();
 
-    private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+    private string LienRetour => Etat.isAdmin ? $"/Admin/{Etat.Utilisateur?.Id}" : "/Connexion";
 
-    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
-    // session avant de rendre le body, donc l'etat est fiable ici.
+    // MainLayout restaure la session avant de rendre le body.
     protected override void OnInitialized()
     {
-        if (!Etat.isConnected)
-        {
-            Navigation.NavigateTo("/Connexion");
-            return;
-        }
-
-        if (!Etat.isAdmin)
+        if (Etat.isConnected && !Etat.isAdmin)
         {
             Navigation.NavigateTo("/");
         }
@@ -126,10 +132,11 @@
         message = "";
         succes = "";
         avertissement = "";
+        telephoneError = "";
         idAttenteRenvoi = null;
 
-        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
-        if (!Etat.isAdmin)
+        // Seuls les admins connectes peuvent creer un autre compte admin.
+        if (Etat.isConnected && !Etat.isAdmin)
         {
             Navigation.NavigateTo("/");
             return;
@@ -146,6 +153,18 @@
         if (inscription.MotDePasse != inscription.Confirmation)
         {
             message = L["PasswordsDoNotMatch"];
+            return;
+        }
+
+        if (!Etat.isAdmin && string.IsNullOrWhiteSpace(inscription.Telephone))
+        {
+            telephoneError = L["CitizenTelephoneRequired"];
+            return;
+        }
+
+        if (!Etat.isAdmin && !Regex.IsMatch(inscription.Telephone!, @"^\d{3}-\d{3}-\d{4}$"))
+        {
+            telephoneError = L["CitizenTelephoneFormat"];
             return;
         }
 
@@ -172,7 +191,11 @@
             // 2. Le compte est cree en attente : il ne peut pas se connecter
             //    tant que le lien n'a pas ete clique.
             var (resultat, user, jeton) = await AuthService.CreerAsync(
-                inscription.Identifiant, inscription.Courriel, inscription.MotDePasse);
+                inscription.Identifiant,
+                inscription.Courriel,
+                inscription.MotDePasse,
+                Etat.isAdmin ? "admin" : "citoyen",
+                inscription.Telephone);
 
             if (resultat == ResultatCreation.IdentifiantDejaUtilise)
             {
@@ -183,6 +206,12 @@
             if (resultat == ResultatCreation.CourrielDejaUtilise)
             {
                 message = "Cette adresse courriel est déjà associée à un compte.";
+                return;
+            }
+
+            if (resultat == ResultatCreation.TelephoneInvalide)
+            {
+                telephoneError = L["CitizenTelephoneFormat"];
                 return;
             }
 
@@ -275,6 +304,7 @@
     {
         public string Identifiant { get; set; } = "";
         public string Courriel { get; set; } = "";
+        public string Telephone { get; set; } = "";
         public string MotDePasse { get; set; } = "";
         public string Confirmation { get; set; } = "";
     }
