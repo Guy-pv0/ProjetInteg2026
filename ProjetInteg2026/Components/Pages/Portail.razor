@@ -1,5 +1,4 @@
 @page "/portail"
-@rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Models
 @using ProjetInteg2026.Services
@@ -54,6 +53,7 @@
 											<th>@L["Activity"]</th>
 											<th>@L["Date"]</th>
 											<th>@L["Status"]</th>
+											<th>@L["Unregister"]</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -62,7 +62,19 @@
 											<tr>
 												<td>@inscription.IdActiviteNavigation.Titre</td>
 												<td>@inscription.IdActiviteNavigation.DateHeur?.ToString("dd MMMM yyyy")</td>
-												<td><span class="badge text-bg-success">@L["Confirmed"]</span></td>
+												<td>
+													<span class="badge @(inscription.Statut == ProjetInteg2026.Models.Inscription.Completee || inscription.IdActiviteNavigation.DateHeur <= DateTime.Now ? "text-bg-secondary" : "text-bg-success")">
+														@(inscription.Statut == ProjetInteg2026.Models.Inscription.Completee || inscription.IdActiviteNavigation.DateHeur <= DateTime.Now ? L["Completed"] : L["Confirmed"])
+													</span>
+												</td>
+												<td>
+													@if (inscription.Statut == ProjetInteg2026.Models.Inscription.Confirmee && inscription.IdActiviteNavigation.DateHeur > DateTime.Now)
+													{
+														<button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => OuvrirAnnulation(inscription.IdActivite)">
+															@L["Unregister"]
+														</button>
+													}
+												</td>
 											</tr>
 										}
 									</tbody>
@@ -108,6 +120,11 @@
 		section = nouvelleSection;
 	}
 
+	private void OuvrirAnnulation(int idActivite)
+	{
+		Navigation.NavigateTo($"/AnnulerInscription?idActivite={idActivite}");
+	}
+
 	protected override async Task OnInitializedAsync()
 	{
 		await Etat.RestaurerAsync();
@@ -118,24 +135,24 @@
             return;
         }
 
-        var courriel = Etat.Utilisateur?.Courriel;
-        if (string.IsNullOrWhiteSpace(courriel))
+		var courriel = Etat.Utilisateur?.Courriel;
+		if (string.IsNullOrWhiteSpace(courriel))
         {
             inscriptionsActives = new();
             return;
         }
 
-        var courrielNormalise = courriel.Trim();
+		var courrielNormalise = courriel.Trim();
 
         inscriptionsActives = await dbContext.Inscriptions
             .AsNoTracking()
             .Include(i => i.IdActiviteNavigation)
-            .Include(i => i.IdCitoyenNavigation)
-            .Where(i =>
-                i.IdCitoyenNavigation != null &&
-                i.IdCitoyenNavigation.Email != null &&
-                i.IdCitoyenNavigation.Email.ToLower() == courrielNormalise.ToLower() &&
-                i.Statut == "Confirmee")
+			.Include(i => i.IdCitoyenNavigation)
+			.Where(i =>
+				i.IdCitoyenNavigation != null &&
+				i.IdCitoyenNavigation.Email != null &&
+				i.IdCitoyenNavigation.Email.ToLower() == courrielNormalise.ToLower() &&
+								(i.Statut == ProjetInteg2026.Models.Inscription.Confirmee || i.Statut == ProjetInteg2026.Models.Inscription.Completee))
             .OrderBy(i => i.IdActiviteNavigation.DateHeur)
             .ToListAsync();
     }

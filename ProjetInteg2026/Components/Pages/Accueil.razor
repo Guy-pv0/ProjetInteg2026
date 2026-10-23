@@ -1,4 +1,5 @@
 ﻿@page "/"
+@implements IDisposable
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext dbContext
@@ -109,6 +110,7 @@
     private List<int> categoriesSelectionneesIds = new();
     private bool menuCategoriesOuvert;
     private Dictionary<int, double> distancesActivites = new();
+    private readonly CancellationTokenSource pageCancellation = new();
 
     private static string TitreActiviteAffiche(Activite activite)
     {
@@ -229,8 +231,14 @@ private IEnumerable<Activite> ActivitesFiltrees
         {
             var position =
                 await JS.InvokeAsync<PositionUtilisateur>(
-                    "googleMaps.getUserLocation"
+                    "googleMaps.getUserLocation",
+                    pageCancellation.Token
                 );
+
+            if (pageCancellation.IsCancellationRequested)
+            {
+                return;
+            }
 
             latitudeUtilisateur = position.Latitude;
             longitudeUtilisateur = position.Longitude;
@@ -239,18 +247,34 @@ private IEnumerable<Activite> ActivitesFiltrees
                 $"Position : {latitudeUtilisateur}, {longitudeUtilisateur}"
             );
 
-            await CalculerDistances();
+            await CalculerDistances(pageCancellation.Token);
+
+            if (pageCancellation.IsCancellationRequested)
+            {
+                return;
+            }
 
             await InvokeAsync(StateHasChanged);
         }
+        catch (OperationCanceledException) when (pageCancellation.IsCancellationRequested)
+        {
+        }
+        catch (Microsoft.JSInterop.JSDisconnectedException)
+        {
+        }
         catch (Exception ex)
         {
+            if (pageCancellation.IsCancellationRequested)
+            {
+                return;
+            }
+
             Console.WriteLine(
                 $"Impossible d'obtenir la position : {ex.Message}"
             );
         }
     }
-    private async Task CalculerDistances()
+    private async Task CalculerDistances(CancellationToken cancellationToken)
     {
         if (latitudeUtilisateur == null ||
             longitudeUtilisateur == null)
@@ -262,6 +286,8 @@ private IEnumerable<Activite> ActivitesFiltrees
 
         foreach (var activite in activites)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (string.IsNullOrWhiteSpace(activite.Lieu))
             {
                 continue;
@@ -273,6 +299,7 @@ private IEnumerable<Activite> ActivitesFiltrees
             double distance =
                 await JS.InvokeAsync<double>(
                     "googleMaps.getDistanceFromUser",
+                    cancellationToken,
                     latitudeUtilisateur.Value,
                     longitudeUtilisateur.Value,
                     adresse
@@ -299,5 +326,10 @@ private IEnumerable<Activite> ActivitesFiltrees
         {
             await ObtenirPosition();
         }
+    }
+
+    public void Dispose()
+    {
+        pageCancellation.Cancel();
     }
 }

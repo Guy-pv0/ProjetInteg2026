@@ -210,6 +210,7 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.IdCitoyen)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("inscription_ibfk_2");
+
         });
 
         modelBuilder.Entity<PropositionActivite>(entity =>
