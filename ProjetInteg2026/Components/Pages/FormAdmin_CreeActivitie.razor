@@ -40,10 +40,15 @@
     <label>@L["DateTime"] :</label>
 
     <input type="datetime-local"
+       min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
        @bind="activite.DateHeur"
        class="form-input" />
 
     <ValidationMessage For="@(() => activite.DateHeur)" />
+    @if (erreurDate != null)
+    {
+        <div class="validation-message">@erreurDate</div>
+    }
 
 
     <label>@L["MaximumCapacity"] :</label>
@@ -124,6 +129,7 @@
     private string titreAnglais = string.Empty;
     private string descriptionAnglaise = string.Empty;
     private string? message;
+    private string? erreurDate;
     private List<ChampSupplementaire> champsSupplementaires = new();
     private List<ValeurChampSupplementaire> valeursSupplementaires = new();
 
@@ -199,6 +205,15 @@
         if (!Etat.isAdmin)
         {
             Navigation.NavigateTo("/");
+            return;
+        }
+
+        // L'attribut min du champ ne bloque que le navigateur : on revalide ici.
+        // Une activite deja passee serait aussi effacee par l'evenement de purge.
+        erreurDate = null;
+        if (activite.DateHeur <= DateTime.Now)
+        {
+            erreurDate = L["ProposalDateInPast"];
             return;
         }
 
