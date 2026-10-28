@@ -69,14 +69,19 @@
     protected override async Task OnParametersSetAsync()
     {
         var ids = Champs.Select(champ => champ.Id).ToList();
+        foreach (var id in ids)
+            nomsAnglais.TryAdd(id, string.Empty);
+
         await using var db = await DbFactory.CreateDbContextAsync();
         var traductions = await db.ChampSupplementaireTraductions
             .Where(traduction => ids.Contains(traduction.IdChampSupplementaire) && traduction.Culture == "en-CA")
             .ToListAsync();
 
-        nomsAnglais = Champs.ToDictionary(
-            champ => champ.Id,
-            champ => traductions.FirstOrDefault(traduction => traduction.IdChampSupplementaire == champ.Id)?.Nom ?? string.Empty);
+        foreach (var id in ids)
+        {
+            nomsAnglais[id] = traductions
+                .FirstOrDefault(traduction => traduction.IdChampSupplementaire == id)?.Nom ?? string.Empty;
+        }
     }
 
     // Ce composant ecrit en BD : chaque action revalide que l'utilisateur est admin.
