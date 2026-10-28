@@ -185,4 +185,5 @@
   <data name="ProposalNameRequired" xml:space="preserve"><value>Votre nom est obligatoire.</value></data>
   <data name="ProposalNameLength" xml:space="preserve"><value>Le nom ne peut pas dépasser 64 caractères.</value></data>
   <data name="Unregister" xml:space="preserve"><value>Se désinscrire</value></data>
+  <data name="ConfirmDeleteActivity" xml:space="preserve"><value>Êtes-vous sûr de vouloir supprimer cette activité ?</value></data>
 </root>
