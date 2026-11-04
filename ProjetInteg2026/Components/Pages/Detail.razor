@@ -196,7 +196,7 @@
         ValeurTraduite(item, traduction => traduction.Description) ?? item?.Description ?? string.Empty;
 
     private static string FormaterDate(DateTime? date) =>
-        date?.ToString("D", CultureInfo.CurrentCulture) ?? string.Empty;
+        date?.ToString("f", CultureInfo.CurrentCulture) ?? string.Empty;
 
     private static string FormaterNombre(int? nombre) =>
         nombre?.ToString("N0", CultureInfo.CurrentCulture) ?? string.Empty;
