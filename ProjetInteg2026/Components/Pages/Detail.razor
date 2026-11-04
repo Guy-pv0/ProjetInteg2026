@@ -5,6 +5,7 @@
 @inject AppDbContext dbContext
 @inject IJSRuntime JS
 @inject ServiceTraduction serviceTraduction
+@inject EtatConnexion Etat
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 <PageTitle>@L["ActivityDetails"]</PageTitle>
@@ -104,34 +105,47 @@
             <EditForm Model="@citoyen" OnValidSubmit="SaveUser">
                 <DataAnnotationsValidator />
 
-                <div class="mb-3">
-                    <label class="texte-courrant">@L["LastName"]</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Nom" placeholder="@L["LastNamePlaceholder"]" />
-                    <ValidationMessage For="@(() => citoyen.Nom)" />
-                </div>
-                <div class="mb-3">
-                    <label class="texte-courrant">@L["FirstName"]</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Prenom" placeholder="@L["FirstNamePlaceholder"]" />
-                    <ValidationMessage For="@(() => citoyen.Prenom)" />
-                </div>
+                @if (profilCitoyenTrouve)
+                {
+                    <div class="alert alert-info">
+                        @L["LastName"] : @citoyen.Nom<br />
+                        @L["FirstName"] : @citoyen.Prenom<br />
+                        @L["EmailAddress"] : @citoyen.Email<br />
+                        @L["Telephone"] : @citoyen.Telephone
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3">
+                        <label class="texte-courrant">@L["LastName"]</label>
+                        <InputText class="form-control texte-courrant" @bind-Value="citoyen.Nom" placeholder="@L["LastNamePlaceholder"]" />
+                        <ValidationMessage For="@(() => citoyen.Nom)" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="texte-courrant">@L["FirstName"]</label>
+                        <InputText class="form-control texte-courrant" @bind-Value="citoyen.Prenom" placeholder="@L["FirstNamePlaceholder"]" />
+                        <ValidationMessage For="@(() => citoyen.Prenom)" />
+                    </div>
 
-                <div class="mb-3">
-                    <label class="texte-courrant">@L["EmailAddress"]</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Email" placeholder="@L["EmailPlaceholder"]" />
-                    <ValidationMessage For="@(() => citoyen.Email)" />
-                    @if (!string.IsNullOrEmpty(emailError))
-                        {
-                            <div class="text-danger">
-                                @emailError
-                            </div>
-                        }
-                </div>
+                    <div class="mb-3">
+                        <label class="texte-courrant">@L["EmailAddress"]</label>
+                        <InputText class="form-control texte-courrant" @bind-Value="citoyen.Email" readonly="@EstCitoyenConnecte" placeholder="@L["EmailPlaceholder"]" />
+                        <ValidationMessage For="@(() => citoyen.Email)" />
+                    </div>
 
-                <div class="mb-3">
-                    <label class="texte-courrant">@L["Telephone"]</label>
-                    <InputText class="form-control texte-courrant" @bind-Value="citoyen.Telephone" placeholder="@L["TelephonePlaceholder"]" />
-                    <ValidationMessage For="@(() => citoyen.Telephone)" />
-                </div>
+                    <div class="mb-3">
+                        <label class="texte-courrant">@L["Telephone"]</label>
+                        <InputText class="form-control texte-courrant" @bind-Value="citoyen.Telephone" placeholder="@L["TelephonePlaceholder"]" />
+                        <ValidationMessage For="@(() => citoyen.Telephone)" />
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(emailError))
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @emailError
+                    </div>
+                }
 
                 <div class="form-check mb-3 text-start">
                     <InputCheckbox id="consentement" class="form-check-input" @bind-Value="consentement" />
@@ -182,7 +196,7 @@
         ValeurTraduite(item, traduction => traduction.Description) ?? item?.Description ?? string.Empty;
 
     private static string FormaterDate(DateTime? date) =>
-        date?.ToString("D", CultureInfo.CurrentCulture) ?? string.Empty;
+        date?.ToString("f", CultureInfo.CurrentCulture) ?? string.Empty;
 
     private static string FormaterNombre(int? nombre) =>
         nombre?.ToString("N0", CultureInfo.CurrentCulture) ?? string.Empty;
@@ -209,6 +223,9 @@
 
     private bool showPopup = false;
     private bool consentement;
+    private bool profilCitoyenTrouve;
+
+    private bool EstCitoyenConnecte => Etat.Utilisateur?.Role == "citoyen";
 
     private Citoyen citoyen = new Citoyen();
     private string currentTime = DateTime.Now.ToString("HH:mm");
@@ -254,10 +271,30 @@
         await JS.InvokeVoidAsync("open", OutlookCalendarUrl, "_blank");
     }
 
-    private void OpenPopup()
+    private async Task OpenPopup()
     {
         consentement = false;
         consentementError = null;
+        profilCitoyenTrouve = false;
+        citoyen = new Citoyen();
+
+        if (EstCitoyenConnecte)
+        {
+            citoyen.Email = Etat.Utilisateur!.Courriel;
+
+            if (!string.IsNullOrWhiteSpace(citoyen.Email))
+            {
+                var profil = await dbContext.Citoyens
+                    .FirstOrDefaultAsync(c => c.Email == citoyen.Email);
+
+                if (profil is not null)
+                {
+                    citoyen = profil;
+                    profilCitoyenTrouve = true;
+                }
+            }
+        }
+
         showPopup = true;
     }
     private void ClosePopup()
@@ -282,29 +319,16 @@
 
         try
         {
-            // Vérifier si l'activité est complète
-            var totalInscriptions = await dbContext.Inscriptions
-                .CountAsync(i => i.IdActivite == id);
-
-            if (activite == null ||
-                totalInscriptions >= activite.CapaciteMax)
-            {
-                fullActivityError = L["ActivityFull"];
-
-                await transaction.RollbackAsync();
-                return;
-            }
-
-            // Chercher si le citoyen existe déjà avec cet email
+            // Le compte connecté reste la source de référence pour son courriel.
+            var courrielCompte = EstCitoyenConnecte ? Etat.Utilisateur!.Courriel : null;
+            var courrielRecherche = string.IsNullOrWhiteSpace(courrielCompte)
+                ? citoyen.Email
+                : courrielCompte;
             var citoyenExistant = await dbContext.Citoyens
-                .FirstOrDefaultAsync(c => c.Email == citoyen.Email);
-
-            int citoyenId;
+                .FirstOrDefaultAsync(c => c.Email == courrielRecherche);
 
             if (citoyenExistant != null)
             {
-                // Le citoyen existe déjà.
-                // Vérifier s'il est déjà inscrit à CETTE activité.
                 bool dejaInscrit = await dbContext.Inscriptions
                     .AnyAsync(i =>
                         i.IdCitoyen == citoyenExistant.Id &&
@@ -317,14 +341,27 @@
                     await transaction.RollbackAsync();
                     return;
                 }
+            }
 
-                // Il existe, mais pas pour cette activité.
-                // On réutilise son ID.
+            // Vérifier la capacité après le doublon pour afficher l'erreur exacte.
+            var totalInscriptions = await dbContext.Inscriptions
+                .CountAsync(i => i.IdActivite == id);
+
+            if (activite == null || totalInscriptions >= activite.CapaciteMax)
+            {
+                fullActivityError = L["ActivityFull"];
+
+                await transaction.RollbackAsync();
+                return;
+            }
+
+            int citoyenId;
+            if (citoyenExistant is not null)
+            {
                 citoyenId = citoyenExistant.Id;
             }
             else
             {
-                // Nouveau citoyen
                 dbContext.Citoyens.Add(citoyen);
                 await dbContext.SaveChangesAsync();
 
@@ -337,7 +374,7 @@
                 IdCitoyen = citoyenId,
                 IdActivite = id,
                 DateInscription = DateTime.UtcNow,
-                Statut = "Confirmee"
+                Statut = ProjetInteg2026.Models.Inscription.Confirmee
             };
 
             dbContext.Inscriptions.Add(inscription);

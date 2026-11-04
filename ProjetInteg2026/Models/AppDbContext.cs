@@ -210,6 +210,7 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.IdCitoyen)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("inscription_ibfk_2");
+
         });
 
         modelBuilder.Entity<PropositionActivite>(entity =>
@@ -326,6 +327,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Courriel)
                 .HasMaxLength(255)
                 .HasColumnName("courriel");
+            entity.Property(e => e.Telephone)
+                .HasMaxLength(16)
+                .HasColumnName("telephone");
             entity.Property(e => e.EstValide)
                 .HasColumnName("estValide");
             entity.Property(e => e.JetonValidation)

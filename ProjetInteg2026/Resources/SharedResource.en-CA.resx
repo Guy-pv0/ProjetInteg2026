@@ -8,6 +8,8 @@
   <data name="Home" xml:space="preserve"><value>Home</value></data>
   <data name="Admin" xml:space="preserve"><value>Admin</value></data>
   <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="CreateCitizenAccount" xml:space="preserve"><value>Create a citizen account</value></data>
+  <data name="BackToLogin" xml:space="preserve"><value>Back to login</value></data>
   <data name="Logout" xml:space="preserve"><value>Log out</value></data>
   <data name="Login" xml:space="preserve"><value>Log in</value></data>
   <data name="Loading" xml:space="preserve"><value>Loading...</value></data>
@@ -106,6 +108,7 @@
   <data name="Activity" xml:space="preserve"><value>Activity</value></data>
   <data name="Status" xml:space="preserve"><value>Status</value></data>
   <data name="Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="Completed" xml:space="preserve"><value>Completed</value></data>
   <data name="ThisSectionComingSoon" xml:space="preserve"><value>This section will be available soon.</value></data>
   <data name="MyDocuments" xml:space="preserve"><value>My documents</value></data>
   <data name="MyPayments" xml:space="preserve"><value>My payments</value></data>
@@ -181,4 +184,6 @@
   <data name="ProposalImageInvalid" xml:space="preserve"><value>The image must be a valid web address (http:// or https://).</value></data>
   <data name="ProposalNameRequired" xml:space="preserve"><value>Your name is required.</value></data>
   <data name="ProposalNameLength" xml:space="preserve"><value>Name cannot exceed 64 characters.</value></data>
+  <data name="Unregister" xml:space="preserve"><value>Unregister</value></data>
+  <data name="ConfirmDeleteActivity" xml:space="preserve"><value>Are you sure you want to delete this activity?</value></data>
 </root>

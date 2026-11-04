@@ -19,9 +19,9 @@
 
 .participants-vide {
     padding: 1.25rem;
-    border: 2px dashed #68B545;
+    border: 2px dashed #0076D5;
     border-radius: 4px;
-    color: #1e492d;
+    color: #0B2341;
 }
 
 .participants-liste {
@@ -40,10 +40,10 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 1.25rem;
-    border-left: 6px solid #68B545;
+    border-left: 6px solid #0076D5;
     border-radius: 4px;
     background-color: white;
-    box-shadow: 0 0.15rem 0.5rem rgba(30, 73, 45, 0.12);
+    box-shadow: 0 0.15rem 0.5rem rgba(11, 35, 65, 0.12);
 }
 
 .participant-infos {
@@ -55,7 +55,7 @@
 .participant-nom {
     font-size: 2rem;
     line-height: 1;
-    color: #1e492d;
+    color: #0B2341;
     overflow-wrap: anywhere;
 }
 

@@ -45,6 +45,7 @@ builder.Services.AddScoped<ServiceCourriel>();
 // Rappels automatiques (J-3, J-1) aux citoyens inscrits.
 builder.Services.Configure<OptionsRappels>(builder.Configuration.GetSection("Rappels"));
 builder.Services.AddHostedService<ServiceRappels>();
+builder.Services.AddHostedService<ServiceStatutsInscriptions>();
 
 builder.Services.AddLocalization(options =>
     options.ResourcesPath = "Resources");

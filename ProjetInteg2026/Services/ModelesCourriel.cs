@@ -25,7 +25,7 @@ public static class ModelesCourriel
             <p>Bonjour {{nom}},</p>
             <p>Un compte a été créé pour vous. Cliquez sur le bouton ci-dessous pour confirmer votre adresse courriel et activer le compte.</p>
             <p style="text-align:center;margin:32px 0;">
-              <a href="{{url}}" style="background:#68B545;color:#fff;padding:14px 28px;border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;">
+              <a href="{{url}}" style="background:#0076D5;color:#fff;padding:14px 28px;border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;">
                 Confirmer mon adresse
               </a>
             </p>

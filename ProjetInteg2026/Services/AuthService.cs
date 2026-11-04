@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -10,7 +11,8 @@ public enum ResultatCreation
 {
     Succes,
     IdentifiantDejaUtilise,
-    CourrielDejaUtilise
+    CourrielDejaUtilise,
+    TelephoneInvalide
 }
 
 public enum ResultatValidation
@@ -46,8 +48,15 @@ public class AuthService
     /// pas se connecter.
     /// </summary>
     public async Task<(ResultatCreation Resultat, Utilisateur? Utilisateur, string? Jeton)> CreerAsync(
-        string identifiant, string courriel, string motDePasse)
+        string identifiant, string courriel, string motDePasse, string role, string? telephone = null)
     {
+        if (role is not ("admin" or "citoyen"))
+            throw new ArgumentException("Rôle de compte invalide.", nameof(role));
+
+        telephone = telephone?.Trim();
+        if (role == "citoyen" && !Regex.IsMatch(telephone ?? "", @"^\d{3}-\d{3}-\d{4}$"))
+            return (ResultatCreation.TelephoneInvalide, null, null);
+
         using var db = await _factory.CreateDbContextAsync();
 
         identifiant = identifiant.Trim();
@@ -65,6 +74,8 @@ public class AuthService
         {
             Identifiant = identifiant,
             Courriel = courriel,
+            Telephone = role == "citoyen" ? telephone : null,
+            Role = role,
             EstValide = false,
             JetonValidation = jeton,
             JetonExpiration = DateTime.UtcNow.AddHours(_options.HeuresValiditeJeton)

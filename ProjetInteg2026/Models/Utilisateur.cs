@@ -14,6 +14,7 @@ public class Utilisateur
     // Adresse a valider. Separee de l'identifiant parce que la colonne
     // identifiant ne fait que 32 caracteres et sert aussi aux noms d'usager.
     public string? Courriel { get; set; }
+    public string? Telephone { get; set; }
 
     // Tant que c'est faux, le compte existe mais ne peut pas se connecter.
     public bool EstValide { get; set; }

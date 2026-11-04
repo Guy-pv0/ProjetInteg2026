@@ -4,6 +4,7 @@
 @using ProjetInteg2026.Services
 @inject IDbContextFactory<AppDbContext> Factory
 @inject ServiceArchive Archive
+@inject EtatConnexion Session
 
 <PageTitle>Annuler mon inscription</PageTitle>
 
@@ -34,6 +35,10 @@
             @message
         </div>
 
+        @if (connexionRequise)
+        {
+            <a href="/Connexion" class="btn btn-primary texte-courrant">Se connecter</a>
+        }
         <a href="/" class="btn btn-primary texte-courrant">Retour à l'accueil</a>
     }
 </div>
@@ -45,8 +50,12 @@
     [SupplyParameterFromQuery(Name = "jeton")]
     public string? Jeton { get; set; }
 
+    [SupplyParameterFromQuery(Name = "idActivite")]
+    public int? IdActivite { get; set; }
+
     private Etat etat = Etat.Chargement;
     private bool enTraitement;
+    private bool connexionRequise;
     private string message = "";
     private string? titre;
     private DateTime? dateActivite;
@@ -55,6 +64,8 @@
     // courriel ouvrent les liens pour les analyser. Il faut cliquer.
     protected override async Task OnInitializedAsync()
     {
+        await Session.RestaurerAsync();
+
         await using var db = await Factory.CreateDbContextAsync();
 
         var inscription = await TrouverInscriptionAsync(db);
@@ -91,7 +102,9 @@
             var citoyen = inscription.IdCitoyenNavigation;
             await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new
             {
-                Origine = "Annulation par le citoyen (lien du rappel)",
+                Origine = IdActivite.HasValue
+                    ? "Annulation par le citoyen (portail)"
+                    : "Annulation par le citoyen (lien du rappel)",
                 inscription.IdActivite,
                 inscription.IdCitoyen,
                 citoyen.Prenom,
@@ -115,6 +128,49 @@
     {
         etat = Etat.Erreur;
         message = "Ce lien d'annulation est invalide, ou l'inscription a déjà été annulée.";
+
+        if (IdActivite.HasValue)
+        {
+            var courriel = Session.Utilisateur?.Courriel?.Trim();
+            if (!Session.isConnected || string.IsNullOrWhiteSpace(courriel))
+            {
+                connexionRequise = true;
+                message = "Connectez-vous au compte associé à cette inscription pour pouvoir l'annuler.";
+                return null;
+            }
+
+            var citoyen = await db.Citoyens
+                .FirstOrDefaultAsync(c =>
+                    c.Email != null &&
+                    c.Email.ToLower() == courriel.ToLower());
+
+            if (citoyen is null)
+            {
+                return null;
+            }
+
+            var inscriptionCompte = await db.Inscriptions
+                .Include(i => i.IdActiviteNavigation)
+                .Include(i => i.IdCitoyenNavigation)
+                .FirstOrDefaultAsync(i =>
+                    i.IdCitoyen == citoyen.Id &&
+                    i.IdActivite == IdActivite.Value &&
+                    i.Statut == ProjetInteg2026.Models.Inscription.Confirmee &&
+                    i.IdCitoyenNavigation.Email != null);
+
+            if (inscriptionCompte is null)
+            {
+                return null;
+            }
+
+            if (inscriptionCompte.IdActiviteNavigation.DateHeur <= DateTime.Now)
+            {
+                message = "Cette activité est déjà commencée ou terminée : l'inscription ne peut plus être annulée.";
+                return null;
+            }
+
+            return inscriptionCompte;
+        }
 
         if (string.IsNullOrWhiteSpace(Jeton))
         {
