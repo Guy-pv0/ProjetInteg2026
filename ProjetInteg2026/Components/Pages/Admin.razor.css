@@ -125,12 +125,12 @@
 .proposals-section {
     margin-bottom: 3rem;
     padding-bottom: 2rem;
-    border-bottom: 2px solid rgba(30, 73, 45, 0.2);
+    border-bottom: 2px solid rgba(11, 35, 65, 0.2);
 }
 
 .proposals-count {
     margin-left: 0.5rem;
-    background-color: #1E492D;
+    background-color: #0B2341;
     font-family: 'TT Hoves', sans-serif;
     font-size: 1.25rem;
     vertical-align: middle;
@@ -139,7 +139,7 @@
 .proposal-card,
 .activity-admin-card {
     background-color: #ffffff;
-    border: 2px dashed #68B545;
+    border: 2px dashed #0076D5;
 }
 
 /* Bordure pleine : l'activite est publiee, contrairement a une proposition. */
@@ -151,7 +151,7 @@
     display: inline-block;
     padding: 0.1rem 0.5rem;
     border-radius: 4px;
-    background-color: #1E492D;
+    background-color: #0B2341;
     color: #ffffff;
     font-weight: bold;
 }

@@ -4,7 +4,7 @@ body {
 }
 
 html {
-    scrollbar-color: #1E492D #d5d9d2;
+    scrollbar-color: #0B2341 #d2d8de;
     scrollbar-width: auto;
 }
 
@@ -14,17 +14,17 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-    background: #d5d9d2;
+    background: #d2d8de;
 }
 
 ::-webkit-scrollbar-thumb {
-    border: 2px solid #d5d9d2;
+    border: 2px solid #d2d8de;
     border-radius: 0;
-    background-color: #1E492D;
+    background-color: #0B2341;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background-color: #68B545;
+    background-color: #0076D5;
 }
 
 a, .btn-link {
@@ -38,13 +38,39 @@ a, .btn-link {
 
 .activity-card:hover {
     color: #fff;
-    background-color: #68B545;
+    background-color: #0076D5;
 }
 
 .btn-primary {
     color: #fff;
     background-color: #1b6ec2;
     border-color: #1861ac;
+}
+
+/* Remplace le vert "success" de Bootstrap par la palette bleue du site.
+   Selecteurs plus specifiques, car le Bootstrap du CDN est charge apres app.css. */
+html:root {
+    --bs-success: #0076D5;
+    --bs-success-rgb: 0, 118, 213;
+    --bs-success-text-emphasis: #0B2341;
+    --bs-success-bg-subtle: #e3eef8;
+    --bs-success-border-subtle: #78C6E0;
+}
+
+.btn.btn-success {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #68B545;
+    --bs-btn-border-color: #68B545;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #0B2341;
+    --bs-btn-hover-border-color: #0B2341;
+    --bs-btn-focus-shadow-rgb: 0, 118, 213;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #0B2341;
+    --bs-btn-active-border-color: #0B2341;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #68B545;
+    --bs-btn-disabled-border-color: #68B545;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
@@ -146,7 +172,7 @@ h1:focus {
 .sous-titre {
     font-family: 'TT Hoves', sans-serif;
     font-weight: bold;
-    background-color: #68B545;
+    background-color: #0076D5;
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
     color: white;
@@ -160,10 +186,10 @@ h1:focus {
 .filtre-categorie {
     min-width: 220px;
     padding: 0.5rem 2rem 0.5rem 0.75rem;
-    border: 2px solid #68B545;
+    border: 2px solid #0076D5;
     border-radius: 4px;
     background-color: #e0e0e0;
-    color: #1e492d;
+    color: #0B2341;
     font-family: 'TT Hoves', sans-serif;
     font-weight: 200;
     text-align: left;
@@ -171,8 +197,8 @@ h1:focus {
 }
 
 .filtre-categorie:focus {
-    border-color: #1e492d;
-    box-shadow: 0 0 0 0.15rem rgba(104, 181, 69, 0.25);
+    border-color: #0B2341;
+    box-shadow: 0 0 0 0.15rem rgba(0, 118, 213, 0.25);
     outline: none;
 }
 
@@ -190,10 +216,10 @@ h1:focus {
     max-height: 240px;
     overflow-y: auto;
     padding: 0.5rem;
-    border: 1px solid #68B545;
+    border: 1px solid #0076D5;
     border-radius: 4px;
     background-color: #e0e0e0;
-    box-shadow: 0 0.25rem 0.75rem rgba(30, 73, 45, 0.2);
+    box-shadow: 0 0.25rem 0.75rem rgba(11, 35, 65, 0.2);
 }
 
 .filtre-categorie-option {
@@ -202,17 +228,17 @@ h1:focus {
     gap: 0.5rem;
     width: 100%;
     padding: 0.4rem;
-    color: #1e492d;
+    color: #0B2341;
     font-family: 'TT Hoves', sans-serif;
     cursor: pointer;
 }
 
 .filtre-categorie-option:hover {
-    background-color: rgba(104, 181, 69, 0.2);
+    background-color: rgba(0, 118, 213, 0.2);
 }
 
 .filtre-categorie-option input {
-    accent-color: #68B545;
+    accent-color: #0076D5;
 }
 
 .nb-restant-places-good {
@@ -242,21 +268,21 @@ h1:focus {
 .recherche-activite:focus {
     outline: none !important;
     box-shadow: none !important;
-    border-color: #68B545;
+    border-color: #0076D5;
 }
 
 .recherche-activite::placeholder {
-    color: #1e492d;
+    color: #0B2341;
     opacity: 0.7;
 }
 
 .filtre-distance {
     width: 100px;
     padding: 0.5rem 0.75rem;
-    border: 2px solid #68B545;
+    border: 2px solid #0076D5;
     border-radius: 4px;
     background-color: #e0e0e0;
-    color: #1e492d;
+    color: #0B2341;
     font-family: 'TT Hoves', sans-serif;
     font-weight: 200;
     outline: none;
@@ -265,5 +291,5 @@ h1:focus {
 .filtre-distance:focus {
     outline: none;
     box-shadow: none;
-    border-color: #1e492d;
+    border-color: #0B2341;
 }
