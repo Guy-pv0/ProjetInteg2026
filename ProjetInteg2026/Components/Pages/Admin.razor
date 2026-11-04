@@ -53,8 +53,12 @@
                             </p>
                             <p class="texte-courrant proposal-description">@proposition.Description</p>
                             <p class="texte-courrant proposal-meta">
-                                @L["ProposedBy", proposition.NomProposeur ?? ""]<br />
+                                @L["ProposedBy", string.Join(" ", new[] { proposition.PrenomProposeur, proposition.NomProposeur }.Where(nom => !string.IsNullOrWhiteSpace(nom)))]<br />
                                 <a href="mailto:@proposition.CourrielProposeur">@proposition.CourrielProposeur</a>
+                                @if (!string.IsNullOrWhiteSpace(proposition.TelephoneProposeur))
+                                {
+                                    <br /><a href="tel:@proposition.TelephoneProposeur">@proposition.TelephoneProposeur</a>
+                                }
                             </p>
                             <div class="admin-card-actions">
                                 <button type="button" class="btn btn-success texte-courrant" disabled="@enTraitement" @onclick="() => AccepterProposition(proposition.Id)">@L["Accept"]</button>

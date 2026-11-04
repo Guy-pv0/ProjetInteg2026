@@ -241,9 +241,15 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.NomProposeur)
                 .HasMaxLength(64)
                 .HasColumnName("nomProposeur");
+            entity.Property(e => e.PrenomProposeur)
+                .HasMaxLength(64)
+                .HasColumnName("prenomProposeur");
             entity.Property(e => e.CourrielProposeur)
                 .HasMaxLength(255)
                 .HasColumnName("courrielProposeur");
+            entity.Property(e => e.TelephoneProposeur)
+                .HasMaxLength(12)
+                .HasColumnName("telephoneProposeur");
             entity.Property(e => e.IdUtilisateur).HasColumnName("idUtilisateur");
             entity.Property(e => e.Statut)
                 .HasMaxLength(16)
