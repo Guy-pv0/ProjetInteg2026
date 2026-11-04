@@ -95,6 +95,8 @@
     <div class="modal-background">
         <div class="modal-box">
 
+            <button type="button" class="modal-close-x" @onclick="ClosePopup" aria-label="@L["Close"]">&times;</button>
+
             <h3 class="titre">@L["Registration"]</h3>
             @if (!string.IsNullOrEmpty(fullActivityError))
             {
@@ -164,7 +166,7 @@
                 </button>
 
                 <button type="button"
-                        class="btn btn-quit btn-danger texte-courrant"
+                        class="btn btn-quit texte-courrant"
                         @onclick="ClosePopup">
                     @L["Close"]
                 </button>

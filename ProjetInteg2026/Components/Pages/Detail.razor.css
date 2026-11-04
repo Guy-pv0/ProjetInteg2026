@@ -222,6 +222,29 @@
 
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
 
+    position: relative;
+}
+
+.modal-close-x {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+
+    padding: 0;
+    border: none;
+    background: none;
+
+    color: #ffffff;
+    font-size: 2rem;
+    line-height: 1;
+    opacity: 0.75;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.modal-close-x:hover,
+.modal-close-x:focus-visible {
+    opacity: 1;
 }
 /* Le rouge par defaut (#e50000) est illisible sur le fond bleu. */
 .modal-box ::deep .validation-message {
@@ -229,9 +252,20 @@
     font-weight: bold;
 }
 
-.btn-quit
-{
- float: right;
+/* Bouton discret : contour blanc transparent sur le fond bleu. */
+.btn-quit {
+    float: right;
+    color: #ffffff;
+    background-color: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-quit:hover,
+.btn-quit:focus-visible {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: #ffffff;
 }
 
 #map {

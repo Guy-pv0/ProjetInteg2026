@@ -59,8 +59,8 @@ html:root {
 
 .btn.btn-success {
     --bs-btn-color: #fff;
-    --bs-btn-bg: #0076D5;
-    --bs-btn-border-color: #0076D5;
+    --bs-btn-bg: #68B545;
+    --bs-btn-border-color: #68B545;
     --bs-btn-hover-color: #fff;
     --bs-btn-hover-bg: #0B2341;
     --bs-btn-hover-border-color: #0B2341;
@@ -69,8 +69,8 @@ html:root {
     --bs-btn-active-bg: #0B2341;
     --bs-btn-active-border-color: #0B2341;
     --bs-btn-disabled-color: #fff;
-    --bs-btn-disabled-bg: #0076D5;
-    --bs-btn-disabled-border-color: #0076D5;
+    --bs-btn-disabled-bg: #68B545;
+    --bs-btn-disabled-border-color: #68B545;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
