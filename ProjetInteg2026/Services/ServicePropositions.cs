@@ -30,7 +30,11 @@ public class ServicePropositions
         proposition.Description = proposition.Description?.Trim();
         proposition.Lieu = proposition.Lieu?.Trim();
         proposition.NomProposeur = proposition.NomProposeur?.Trim();
+        proposition.PrenomProposeur = proposition.PrenomProposeur?.Trim();
         proposition.CourrielProposeur = proposition.CourrielProposeur?.Trim();
+        proposition.TelephoneProposeur = string.IsNullOrWhiteSpace(proposition.TelephoneProposeur)
+            ? null
+            : proposition.TelephoneProposeur.Trim();
         proposition.IdUtilisateur = _etat.Utilisateur?.Id;
         proposition.Statut = PropositionActivite.EnAttente;
         proposition.DateSoumission = DateTime.Now;
@@ -160,7 +164,9 @@ public class ServicePropositions
         {
             IdProposition = proposition.Id,
             proposition.NomProposeur,
+            proposition.PrenomProposeur,
             proposition.CourrielProposeur,
+            proposition.TelephoneProposeur,
             Activite = ServiceArchive.Instantane(activite)
         });
 

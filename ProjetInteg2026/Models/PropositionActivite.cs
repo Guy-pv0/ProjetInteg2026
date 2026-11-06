@@ -50,10 +50,20 @@ public class PropositionActivite
     [StringLength(64, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ProposalNameLength))]
     public string? NomProposeur { get; set; }
 
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ProposalNameRequired))]
+    [StringLength(64, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ProposalNameLength))]
+    public string? PrenomProposeur { get; set; }
+
     [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenEmailRequired))]
     [EmailAddress(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenEmailInvalid))]
     [StringLength(255, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CitizenEmailInvalid))]
     public string? CourrielProposeur { get; set; }
+
+    [RegularExpression(
+        @"^\d{3}-\d{3}-\d{4}$",
+        ErrorMessageResourceType = typeof(ValidationMessages),
+        ErrorMessageResourceName = nameof(ValidationMessages.CitizenTelephoneFormat))]
+    public string? TelephoneProposeur { get; set; }
 
     // Compte connecte au moment de la soumission, null pour un visiteur.
     public int? IdUtilisateur { get; set; }

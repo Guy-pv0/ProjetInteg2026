@@ -42,9 +42,14 @@
                 <DataAnnotationsValidator />
 
                 <div class="proposal-proposer texte-courrant">
-                    <div><strong>@L["ProposedByLabel"]</strong> @proposition.NomProposeur</div>
+                    <div><strong>@L["ProposedByLabel"]</strong> @string.Join(" ", new[] { proposition.PrenomProposeur, proposition.NomProposeur }.Where(nom => !string.IsNullOrWhiteSpace(nom)))</div>
                     <div><strong>@L["EmailAddress"] :</strong> <a href="mailto:@proposition.CourrielProposeur">@proposition.CourrielProposeur</a></div>
+                    @if (!string.IsNullOrWhiteSpace(proposition.TelephoneProposeur))
+                    {
+                        <div><strong>@L["Telephone"] :</strong> <a href="tel:@proposition.TelephoneProposeur">@proposition.TelephoneProposeur</a></div>
+                    }
                     <div><strong>@L["SubmittedOnLabel"]</strong> @proposition.DateSoumission.ToString("g", CultureInfo.CurrentCulture)</div>
+                    
                 </div>
 
                 <div class="activity-form-grid">
