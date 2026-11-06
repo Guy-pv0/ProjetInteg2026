@@ -327,7 +327,7 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(255)
                 .HasColumnName("motDePasse");
             entity.Property(e => e.Role)
-                .HasColumnType("enum('admin','citoyen')")
+                .HasColumnType("enum('admin','citoyen','moderateur','gestionnaire')")
                 .HasDefaultValue("admin")
                 .HasColumnName("role");
             entity.Property(e => e.Courriel)

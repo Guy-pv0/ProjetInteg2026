@@ -25,6 +25,10 @@ public class EtatConnexion
 
     public bool isConnected => Utilisateur is not null;
     public bool isAdmin => Utilisateur?.Role == "admin";
+    public bool isMod => Utilisateur?.Role == "moderateur";
+    public bool isGestionnaire => Utilisateur?.Role == "gestionnaire";
+
+
 
     public event Action? OnChange;
 

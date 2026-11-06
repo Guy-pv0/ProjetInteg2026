@@ -32,7 +32,19 @@
             <small class="texte-courrant text-muted">@L["EmailConfirmationLink"]</small>
         </div>
         <br>
-        @if (!Etat.isAdmin)
+        @if (Etat.isAdmin)
+        {
+            <div>
+                <label class="texte-courrant">Rôle :</label>
+                <InputSelect @bind-Value="inscription.Role" class="form-select texte-courrant">
+                    <option value="admin">Administrateur</option>
+                    <option value="moderateur">Modérateur</option>
+                    <option value="gestionnaire">Gestionnaire</option>
+                </InputSelect>
+            </div>
+            <br>
+        }
+        @if (!Etat.isAdmin || inscription.Role == "citoyen")
         {
             <div>
                 <label class="texte-courrant">@L["Telephone"] :</label>
@@ -44,6 +56,7 @@
             </div>
             <br>
         }
+        
         <div>
             <label class="texte-courrant">@L["Password"] :</label>
             <InputText @bind-Value="inscription.MotDePasse" type="password" class="form-control texte-courrant" placeholder="@L["PasswordPlaceholder"]" />
@@ -115,6 +128,7 @@
     private string? identifiantAttenteRenvoi;
 
     private InscriptionModel inscription = new InscriptionModel();
+    
 
     private string LienRetour => Etat.isAdmin ? $"/Admin/{Etat.Utilisateur?.Id}" : "/Connexion";
 
@@ -156,13 +170,15 @@
             return;
         }
 
-        if (!Etat.isAdmin && string.IsNullOrWhiteSpace(inscription.Telephone))
+        var role = Etat.isAdmin ? inscription.Role : "citoyen";
+
+        if (role == "citoyen" && string.IsNullOrWhiteSpace(inscription.Telephone))
         {
             telephoneError = L["CitizenTelephoneRequired"];
             return;
         }
 
-        if (!Etat.isAdmin && !Regex.IsMatch(inscription.Telephone!, @"^\d{3}-\d{3}-\d{4}$"))
+        if (role == "citoyen" && !Regex.IsMatch(inscription.Telephone!, @"^\d{3}-\d{3}-\d{4}$"))
         {
             telephoneError = L["CitizenTelephoneFormat"];
             return;
@@ -194,7 +210,7 @@
                 inscription.Identifiant,
                 inscription.Courriel,
                 inscription.MotDePasse,
-                Etat.isAdmin ? "admin" : "citoyen",
+                role,
                 inscription.Telephone);
 
             if (resultat == ResultatCreation.IdentifiantDejaUtilise)
@@ -305,6 +321,7 @@
         public string Identifiant { get; set; } = "";
         public string Courriel { get; set; } = "";
         public string Telephone { get; set; } = "";
+        public string Role { get; set; } = "admin";
         public string MotDePasse { get; set; } = "";
         public string Confirmation { get; set; } = "";
     }

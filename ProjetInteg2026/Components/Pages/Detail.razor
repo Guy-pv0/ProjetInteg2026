@@ -461,24 +461,23 @@
     
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
-{
-    if (!mapLoaded &&
-        activite != null &&
-        !string.IsNullOrWhiteSpace(activite.Lieu))
     {
-        string adresse =
-            $"{activite.Lieu}, Trois-Rivières, QC, Canada";
+        if (!mapLoaded &&
+            activite != null &&
+            !string.IsNullOrWhiteSpace(activite.Lieu))
+            {
+                string adresse =
+                    $"{activite.Lieu}, Trois-Rivières, QC, Canada";
 
-        Console.WriteLine($"Envoi de l'adresse : {adresse}");
+                Console.WriteLine($"Envoi de l'adresse : {adresse}");
 
-        await JS.InvokeVoidAsync(
-            "googleMaps.showAddress",
-            "map",
-            adresse
-        );
+                await JS.InvokeVoidAsync(
+                    "googleMaps.showAddress",
+                    "map",
+                    adresse
+                );
 
-        mapLoaded = true;
+                mapLoaded = true;
+            }
     }
-}
-
 }

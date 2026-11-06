@@ -50,7 +50,7 @@ public class AuthService
     public async Task<(ResultatCreation Resultat, Utilisateur? Utilisateur, string? Jeton)> CreerAsync(
         string identifiant, string courriel, string motDePasse, string role, string? telephone = null)
     {
-        if (role is not ("admin" or "citoyen"))
+        if (role is not ("admin" or "citoyen" or "moderateur" or "gestionnaire"))
             throw new ArgumentException("Rôle de compte invalide.", nameof(role));
 
         telephone = telephone?.Trim();
