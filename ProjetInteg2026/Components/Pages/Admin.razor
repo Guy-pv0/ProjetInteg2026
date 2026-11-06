@@ -34,7 +34,7 @@
             <div class="alert @classeMessagePropositions texte-courrant" role="status">@messagePropositions</div>
         }
 
-        @if (propositions.Count == 0)
+        else if (propositions.Count == 0)
         {
             <div class="alert alert-light border texte-courrant">@L["NoPendingProposals"]</div>
         }
@@ -183,7 +183,16 @@
         }
 
         await ChargerActivites();
-        propositions = await Propositions.ListerEnAttenteAsync();
+        try
+        {
+            propositions = await Propositions.ListerEnAttenteAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Chargement des propositions en attente impossible");
+            messagePropositions = "Impossible de charger les propositions. Vérifiez les journaux et la configuration de la base de données.";
+            classeMessagePropositions = "alert-danger";
+        }
 
         await using var db = await DbFactory.CreateDbContextAsync();
 
