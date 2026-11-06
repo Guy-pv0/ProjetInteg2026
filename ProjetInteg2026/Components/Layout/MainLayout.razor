@@ -15,7 +15,7 @@
                 <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
                     <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> @L["Home"]
                 </NavLink>
-                @if (!Etat.isAdmin)
+                @if (!Etat.isGestionnaire)
                 {
                     <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="ProposerActivite">
                         <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["ProposeActivity"]
@@ -23,11 +23,15 @@
                 }
                 @if (Etat.isConnected)
                 {
-                    @if (Etat.isAdmin)
+                    @if (Etat.isGestionnaire)
                     {
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienAdmin">
                             <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> @L["Admin"]
                         </NavLink>
+                    }
+                    @* Seul un admin cree les comptes du personnel. *@
+                    @if (Etat.isAdmin)
+                    {
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Inscription">
                             <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["CreateAccount"]
                         </NavLink>
@@ -74,7 +78,7 @@
                 <nav class="footer-column" aria-label="@L["FooterNavigation"]">
                         <h3 class="titre" style="font-size: 1.5rem;">@L["Navigation"]</h3>
                         <NavLink href="" Match="NavLinkMatch.All" class="texte-courrant">@L["Home"]</NavLink>
-                    @if (!Etat.isAdmin)
+                    @if (!Etat.isGestionnaire)
                     {
                         <NavLink href="ProposerActivite" class="texte-courrant">@L["ProposeActivity"]</NavLink>
                     }

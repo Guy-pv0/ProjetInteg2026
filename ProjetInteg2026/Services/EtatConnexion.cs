@@ -24,11 +24,20 @@ public class EtatConnexion
     public bool EstRestaure { get; private set; }
 
     public bool isConnected => Utilisateur is not null;
+
+    // Trois niveaux de droit hierarchiques : chaque niveau garde les droits
+    // des niveaux en dessous (admin > moderateur > gestionnaire).
+    //  - gestionnaire : activites (creer, modifier, supprimer, participants)
+    //  - moderateur   : + propositions, champs supplementaires, categories
+    //  - admin        : + creation des comptes du personnel
     public bool isAdmin => Utilisateur?.Role == "admin";
-    public bool isMod => Utilisateur?.Role == "moderateur";
-    public bool isGestionnaire => Utilisateur?.Role == "gestionnaire";
+    public bool isModerateur => isAdmin || Utilisateur?.Role == "moderateur";
+    public bool isGestionnaire => isModerateur || Utilisateur?.Role == "gestionnaire";
 
-
+    // Ou envoyer l'utilisateur apres la connexion, ou quand il ouvre une page
+    // au-dessus de son niveau : le personnel sur sa page de gestion, les
+    // citoyens sur l'accueil.
+    public string PageDeDemarrage => isGestionnaire ? $"/Admin/{Utilisateur!.Id}" : "/";
 
     public event Action? OnChange;
 

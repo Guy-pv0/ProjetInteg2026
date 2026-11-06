@@ -144,7 +144,7 @@
   <data name="CitizenTelephoneFormat" xml:space="preserve"><value>Le numéro de téléphone doit avoir le format 999-999-9999.</value></data>
   <data name="ProposeActivity" xml:space="preserve"><value>Proposer une activité</value></data>
   <data name="ProposeActivityIntro" xml:space="preserve"><value>Vous avez une idée d'activité pour la communauté ? Remplissez ce formulaire : un administrateur l'examinera avant qu'elle soit publiée.</value></data>
-  <data name="AdminProposeHint" xml:space="preserve"><value>En tant qu'administrateur, vous pouvez créer l'activité directement.</value></data>
+  <data name="AdminProposeHint" xml:space="preserve"><value>En tant que membre du personnel, vous pouvez créer l'activité directement.</value></data>
   <data name="YourInformation" xml:space="preserve"><value>Vos coordonnées</value></data>
   <data name="YourName" xml:space="preserve"><value>Votre nom</value></data>
   <data name="ActivityInformation" xml:space="preserve"><value>L'activité</value></data>
@@ -188,4 +188,34 @@
   <data name="ProposalNameLength" xml:space="preserve"><value>Le nom ne peut pas dépasser 64 caractères.</value></data>
   <data name="Unregister" xml:space="preserve"><value>Se désinscrire</value></data>
   <data name="ConfirmDeleteActivity" xml:space="preserve"><value>Êtes-vous sûr de vouloir supprimer cette activité ?</value></data>
+  <data name="AccountRole" xml:space="preserve"><value>Niveau de droit</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="RoleModerator" xml:space="preserve"><value>Modérateur</value></data>
+  <data name="RoleManager" xml:space="preserve"><value>Gestionnaire</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Mot de passe oublié ?</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Mot de passe oublié</value></data>
+  <data name="ForgotPasswordInstructions" xml:space="preserve"><value>Entrez votre identifiant ou votre adresse courriel. Nous vous enverrons un lien pour choisir un nouveau mot de passe.</value></data>
+  <data name="UsernameOrEmail" xml:space="preserve"><value>Identifiant ou courriel</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Envoyer le lien</value></data>
+  <data name="ResetLinkSent" xml:space="preserve"><value>Si un compte correspond, un lien de réinitialisation vient d'être envoyé à son adresse courriel. Il expire dans {0} minutes.</value></data>
+  <data name="SmtpNotConfigured" xml:space="preserve"><value>Aucun serveur SMTP n'est configuré : le courriel a été écrit dans le dossier « courriels-dev ».</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Nouveau mot de passe</value></data>
+  <data name="ChooseNewPasswordFor" xml:space="preserve"><value>Choisissez un nouveau mot de passe pour le compte « {0} ».</value></data>
+  <data name="ChangePasswordButton" xml:space="preserve"><value>Changer mon mot de passe</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Ce lien est invalide, expiré ou a déjà été utilisé.</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Demander un nouveau lien</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Votre mot de passe a été changé. Vous pouvez maintenant vous connecter.</value></data>
+  <data name="PlacesBeingReserved" xml:space="preserve"><value>{0} place(s) en cours de réservation par d'autres personnes</value></data>
+  <data name="PeopleOnWaitingList" xml:space="preserve"><value>{0} personne(s) sur la liste d'attente</value></data>
+  <data name="AvailablePlaces" xml:space="preserve"><value>Places disponibles</value></data>
+  <data name="WaitingListTitle" xml:space="preserve"><value>Liste d'attente</value></data>
+  <data name="WaitingListIntro" xml:space="preserve"><value>Toutes les places sont prises ou en cours de réservation. Remplissez le formulaire pour rejoindre la liste d'attente : premier arrivé, premier servi. Si une place se libère, vous serez inscrit automatiquement et avisé par courriel.</value></data>
+  <data name="PlaceReservedFor" xml:space="preserve"><value>Une place vous est réservée pendant {0}. Remplissez le formulaire pour confirmer votre inscription.</value></data>
+  <data name="ReservationTimeUp" xml:space="preserve"><value>Le délai de réservation est écoulé. Vous pouvez quand même soumettre le formulaire : vous serez inscrit si une place est encore libre, sinon on vous proposera la liste d'attente.</value></data>
+  <data name="ReservationLost" xml:space="preserve"><value>Votre réservation a expiré et il n'y a plus de place libre. Soumettez de nouveau le formulaire pour rejoindre la liste d'attente.</value></data>
+  <data name="JoinWaitingList" xml:space="preserve"><value>Rejoindre la liste d'attente</value></data>
+  <data name="RegistrationClosed" xml:space="preserve"><value>Les inscriptions à cette activité sont fermées.</value></data>
+  <data name="RegistrationConfirmed" xml:space="preserve"><value>Votre inscription est confirmée ! Un courriel de confirmation vous a été envoyé.</value></data>
+  <data name="WaitingListJoined" xml:space="preserve"><value>Vous êtes sur la liste d'attente, en position {0}. Vous recevrez un courriel si une place se libère.</value></data>
+  <data name="AlreadyOnWaitingList" xml:space="preserve"><value>Vous êtes déjà sur la liste d'attente de cette activité (position {0}).</value></data>
 </root>

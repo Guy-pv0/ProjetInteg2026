@@ -240,3 +240,6 @@ _ReSharper*/
 
 # Courriels ecrits sur disque quand aucun serveur SMTP n'est configure
 courriels-dev/
+
+# Cles qui signent les liens des courriels : ne jamais les commiter
+cles-protection/

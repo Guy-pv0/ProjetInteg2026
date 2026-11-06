@@ -48,6 +48,11 @@
                         @L["CreateCitizenAccount"]
                     </NavLink>
                 </div>
+                <div class="mt-2">
+                    <NavLink class="link-light texte-courrant" href="/MotDePasseOublie">
+                        @L["ForgotPassword"]
+                    </NavLink>
+                </div>
             }
         </EditForm>
     </div>
@@ -118,7 +123,7 @@
 
             default:
                 await Etat.ConnecterAsync(user!);
-                Navigation.NavigateTo(PageDeDemarrage());
+                Navigation.NavigateTo(Etat.PageDeDemarrage);
                 break;
         }
     }
@@ -131,14 +136,7 @@
     protected override void OnInitialized()
     {
         if (Etat.isConnected)
-            Navigation.NavigateTo(PageDeDemarrage());
-    }
-
-    // Les admins arrivent sur leur page de gestion, les autres sur l'accueil.
-    private string PageDeDemarrage()
-    {
-        Console.WriteLine($"isAdmin = {Etat.isAdmin}, role = {Etat.Utilisateur?.Role}");
-        return Etat.isAdmin ? $"/Admin/{Etat.Utilisateur!.Id}" : "/";
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
     }
 
 }

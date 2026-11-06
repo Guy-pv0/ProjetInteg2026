@@ -7,6 +7,7 @@
 @inject AppDbContext db
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
+@inject ServiceReservations Reservations
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -90,9 +91,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (!Etat.isAdmin)
+        if (!Etat.isGestionnaire)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 
@@ -134,6 +135,9 @@
             // On supprime la participation, pas le citoyen lui-même.
             db.Inscriptions.Remove(inscription);
             await db.SaveChangesAsync();
+
+            // La place liberee va a la premiere personne de la liste d'attente.
+            await Reservations.PromouvoirAsync(idActivite);
 
             var citoyen = citoyens.FirstOrDefault(c => c.Id == idCitoyen);
             await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new

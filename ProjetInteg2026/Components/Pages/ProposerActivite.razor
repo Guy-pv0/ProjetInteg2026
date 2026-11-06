@@ -13,9 +13,9 @@
     <h1 class="titre activity-form-title">@L["ProposeActivity"]</h1>
 
     <div class="activity-form-wrapper">
-        @if (Etat.isAdmin)
+        @if (Etat.isGestionnaire)
         {
-            @* Un admin n'a pas besoin de passer par la file d'attente. *@
+            @* Le personnel (gestionnaire et plus) n'a pas besoin de passer par la file d'attente. *@
             <div class="activity-form texte-courrant text-center">
                 <p>@L["AdminProposeHint"]</p>
                 <a href="Activites_Creee/@Etat.Utilisateur!.Id" class="btn btn-primary texte-courrant">@L["CreateActivity"]</a>

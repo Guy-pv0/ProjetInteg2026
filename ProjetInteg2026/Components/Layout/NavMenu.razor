@@ -31,7 +31,7 @@
 {
     <span class="nav-link font-ville">Bonjour @Etat.Utilisateur!.Identifiant</span>
 
-    @if (Etat.isAdmin)
+    @if (Etat.isGestionnaire)
     {
         <NavLink class="nav-link font-ville" href="@LienAdmin">Admin</NavLink>
     }

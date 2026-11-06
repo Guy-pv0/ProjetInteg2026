@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -35,11 +37,18 @@ public class AuthService
     private readonly IDbContextFactory<AppDbContext> _factory;
     private readonly PasswordHasher<Utilisateur> _hasher = new();
     private readonly OptionsCourriel _options;
+    private readonly ITimeLimitedDataProtector _protecteurReinitialisation;
 
-    public AuthService(IDbContextFactory<AppDbContext> factory, IOptions<OptionsCourriel> options)
+    public AuthService(
+        IDbContextFactory<AppDbContext> factory,
+        IOptions<OptionsCourriel> options,
+        IDataProtectionProvider protection)
     {
         _factory = factory;
         _options = options.Value;
+        _protecteurReinitialisation = protection
+            .CreateProtector("ProjetInteg2026.ReinitialiserMotDePasse")
+            .ToTimeLimitedDataProtector();
     }
 
     /// <summary>
@@ -181,6 +190,86 @@ public class AuthService
 
         return (ResultatConnexion.Succes, user);
     }
+
+    /// <summary>
+    /// Jeton du lien « mot de passe oublie », ou null si aucun compte avec
+    /// courriel ne correspond. Rien n'est stocke en base : le jeton est signe,
+    /// expire tout seul et contient une empreinte du mot de passe actuel, ce
+    /// qui le rend inutilisable des que le mot de passe change.
+    /// </summary>
+    public async Task<(Utilisateur? Utilisateur, string? Jeton)> DemanderReinitialisationAsync(string identifiantOuCourriel)
+    {
+        using var db = await _factory.CreateDbContextAsync();
+
+        identifiantOuCourriel = identifiantOuCourriel.Trim();
+
+        var user = await db.Utilisateurs
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Identifiant == identifiantOuCourriel || u.Courriel == identifiantOuCourriel);
+
+        if (user is null || string.IsNullOrWhiteSpace(user.Courriel))
+            return (null, null);
+
+        var jeton = _protecteurReinitialisation.Protect(
+            $"{user.Id}:{Empreinte(user.MotDePasse)}",
+            TimeSpan.FromMinutes(_options.MinutesValiditeReinitialisation));
+
+        return (user, jeton);
+    }
+
+    /// <summary>Compte vise par un lien de reinitialisation encore valide, ou null.</summary>
+    public async Task<Utilisateur?> VerifierJetonReinitialisationAsync(string? jeton)
+    {
+        using var db = await _factory.CreateDbContextAsync();
+        return await TrouverParJetonReinitialisationAsync(db, jeton);
+    }
+
+    /// <returns>false si le lien est invalide, expire ou deja utilise.</returns>
+    public async Task<bool> ReinitialiserMotDePasseAsync(string? jeton, string nouveauMotDePasse)
+    {
+        using var db = await _factory.CreateDbContextAsync();
+
+        var user = await TrouverParJetonReinitialisationAsync(db, jeton);
+
+        if (user is null) return false;
+
+        user.MotDePasse = _hasher.HashPassword(user, nouveauMotDePasse);
+
+        // Le lien est arrive dans sa boite : l'adresse est donc confirmee.
+        user.EstValide = true;
+        user.JetonValidation = null;
+        user.JetonExpiration = null;
+
+        await db.SaveChangesAsync();
+
+        return true;
+    }
+
+    private async Task<Utilisateur?> TrouverParJetonReinitialisationAsync(AppDbContext db, string? jeton)
+    {
+        if (string.IsNullOrWhiteSpace(jeton)) return null;
+
+        string contenu;
+        try
+        {
+            contenu = _protecteurReinitialisation.Unprotect(jeton, out _);
+        }
+        catch (CryptographicException)
+        {
+            return null; // falsifie ou expire
+        }
+
+        var parties = contenu.Split(':', 2);
+        if (parties.Length != 2 || !int.TryParse(parties[0], out var id)) return null;
+
+        var user = await db.Utilisateurs.FirstOrDefaultAsync(u => u.Id == id);
+
+        // Empreinte differente : le mot de passe a change depuis l'envoi du lien.
+        return user is not null && Empreinte(user.MotDePasse) == parties[1] ? user : null;
+    }
+
+    private static string Empreinte(string motDePasseHache) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(motDePasseHache)), 0, 16);
 
     // 256 bits d'aleatoire cryptographique. L'hexadecimal passe tel quel
     // dans une URL : aucun caractere a echapper dans le lien du courriel.

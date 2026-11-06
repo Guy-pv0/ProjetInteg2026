@@ -11,8 +11,8 @@
 
 <PageTitle>@L["ReviewProposal"]</PageTitle>
 
-@* Seul un admin connecte peut traiter des propositions : on ne rend rien aux autres. *@
-@if (Etat.isAdmin)
+@* Seul un moderateur (ou un admin) connecte peut traiter des propositions : on ne rend rien aux autres. *@
+@if (Etat.isModerateur)
 {
 <div class="activity-form-page">
     <h1 class="titre activity-form-title">@L["ReviewProposal"]</h1>
@@ -156,7 +156,7 @@
 
     private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
 
-    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // Garde : il faut etre connecte ET au moins moderateur. MainLayout a deja restaure la
     // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
@@ -166,9 +166,9 @@
             return;
         }
 
-        if (!Etat.isAdmin)
+        if (!Etat.isModerateur)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 

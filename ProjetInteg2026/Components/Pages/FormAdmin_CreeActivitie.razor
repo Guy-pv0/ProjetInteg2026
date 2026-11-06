@@ -12,8 +12,8 @@
 @inject EtatConnexion Etat
 @inject IDbContextFactory<AppDbContext> DbFactory
 
-@* Seul un admin connecte peut creer des activites : on ne rend rien aux autres. *@
-@if (Etat.isAdmin)
+@* Seul le personnel connecte (gestionnaire et plus) peut creer des activites : on ne rend rien aux autres. *@
+@if (Etat.isGestionnaire)
 {
 <h1 class="d-flex justify-content-center">
     @L["CreateNewActivity"]
@@ -60,7 +60,11 @@
     <label>@L["Image"] :</label>
     <InputText @bind-Value="activite.ImageRef" class="form-input" />
 
-    <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+    @* Les champs supplementaires se gerent a partir du niveau moderateur. *@
+    @if (Etat.isModerateur)
+    {
+        <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+    }
 
     @if (champsSupplementaires.Any())
     {
@@ -147,7 +151,7 @@
                ?? champ.Nom;
     }
 
-    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // Garde : il faut etre connecte ET au moins gestionnaire. MainLayout a deja restaure la
     // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
@@ -157,9 +161,9 @@
             return;
         }
 
-        if (!Etat.isAdmin)
+        if (!Etat.isGestionnaire)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 
@@ -202,9 +206,9 @@
     private async Task CreerActivite()
     {
         // On revalide au moment de l'action : le rendu seul n'est pas une securite.
-        if (!Etat.isAdmin)
+        if (!Etat.isGestionnaire)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 

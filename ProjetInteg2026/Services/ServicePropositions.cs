@@ -5,7 +5,7 @@ namespace ProjetInteg2026.Services;
 
 /// <summary>
 /// Propositions d'activites : soumission par le public, puis traitement
-/// (modification, acceptation, refus) par un admin.
+/// (modification, acceptation, refus) par un moderateur ou un admin.
 /// </summary>
 public class ServicePropositions
 {
@@ -47,7 +47,7 @@ public class ServicePropositions
 
     public async Task<List<PropositionActivite>> ListerEnAttenteAsync()
     {
-        if (!_etat.isAdmin) return new();
+        if (!_etat.isModerateur) return new();
 
         using var db = await _factory.CreateDbContextAsync();
 
@@ -60,7 +60,7 @@ public class ServicePropositions
 
     public async Task<PropositionActivite?> ObtenirAsync(int id)
     {
-        if (!_etat.isAdmin) return null;
+        if (!_etat.isModerateur) return null;
 
         using var db = await _factory.CreateDbContextAsync();
 
@@ -72,7 +72,7 @@ public class ServicePropositions
     /// <summary>Enregistre les corrections d'un admin sur une proposition encore en attente.</summary>
     public async Task<bool> ModifierAsync(PropositionActivite modifiee)
     {
-        if (!_etat.isAdmin) return false;
+        if (!_etat.isModerateur) return false;
 
         using var db = await _factory.CreateDbContextAsync();
 
@@ -103,7 +103,7 @@ public class ServicePropositions
         string? titreAnglais = null,
         string? descriptionAnglaise = null)
     {
-        if (!_etat.isAdmin) return null;
+        if (!_etat.isModerateur) return null;
 
         using var db = await _factory.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -176,7 +176,7 @@ public class ServicePropositions
     /// <summary>Refuse (annule) une proposition en attente. Elle reste en base pour l'historique.</summary>
     public async Task<bool> RefuserAsync(int id)
     {
-        if (!_etat.isAdmin) return false;
+        if (!_etat.isModerateur) return false;
 
         using var db = await _factory.CreateDbContextAsync();
 
