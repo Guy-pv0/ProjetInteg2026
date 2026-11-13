@@ -113,6 +113,21 @@
   <data name="MyPreferences" xml:space="preserve"><value>Mes préférences</value></data>
   <data name="ParticipantsDeLActivite" xml:space="preserve"><value>Participants de l'activité {0}</value></data>
   <data name="ExportParticipantsCsv" xml:space="preserve"><value>Exporter la liste de participants en CSV</value></data>
+  <data name="CreateAttendanceSheet" xml:space="preserve"><value>Créer une liste de présence</value></data>
+  <data name="AttendanceSheetOptions" xml:space="preserve"><value>Choisir les colonnes</value></data>
+  <data name="AttendanceNameAlwaysIncluded" xml:space="preserve"><value>Le nom du participant sera toujours inclus.</value></data>
+  <data name="AttendancePresent" xml:space="preserve"><value>Présence</value></data>
+  <data name="AttendanceEmail" xml:space="preserve"><value>Courriel</value></data>
+  <data name="AttendanceTelephone" xml:space="preserve"><value>Téléphone</value></data>
+  <data name="AttendanceNotes" xml:space="preserve"><value>Notes</value></data>
+  <data name="GenerateAttendanceSheet" xml:space="preserve"><value>Générer la feuille</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="AttendanceSheet" xml:space="preserve"><value>Liste de présence</value></data>
+  <data name="BackToParticipants" xml:space="preserve"><value>Retour aux participants</value></data>
+  <data name="PrintAttendanceSheet" xml:space="preserve"><value>Imprimer / enregistrer en PDF</value></data>
+  <data name="AttendanceActivityDate" xml:space="preserve"><value>Date et heure de l'activité</value></data>
+  <data name="AttendanceTotal" xml:space="preserve"><value>Participants inscrits : {0}</value></data>
+  <data name="AttendanceParticipant" xml:space="preserve"><value>Participant</value></data>
   <data name="DeleteThisParticipant" xml:space="preserve"><value>Supprimer ce participant</value></data>
   <data name="AreYouSure" xml:space="preserve"><value>Êtes-vous sûr ?</value></data>
   <data name="ActivityDetails" xml:space="preserve"><value>Détails de l'activité</value></data>

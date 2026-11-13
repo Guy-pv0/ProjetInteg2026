@@ -1,0 +1,169 @@
+@page "/Participants/{idActivite:int}/Presence"
+@layout ProjetInteg2026.Components.Layout.AttendancePrintLayout
+@using System.Globalization
+@using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+
+@inject AppDbContext Db
+@inject EtatConnexion Etat
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
+<PageTitle>@L["AttendanceSheet"] - @TitreActivite</PageTitle>
+
+@if (activite is not null)
+{
+    <main class="attendance-page">
+        <div class="attendance-toolbar">
+            <a class="btn btn-outline-secondary" href="/Participants/@idActivite">
+                @L["BackToParticipants"]
+            </a>
+            <button type="button" class="btn btn-primary" @onclick="Imprimer">
+                @L["PrintAttendanceSheet"]
+            </button>
+        </div>
+
+        <article class="attendance-sheet">
+            <header class="attendance-header">
+                <p class="attendance-brand">@L["Brand"]</p>
+                <h1>@L["AttendanceSheet"]</h1>
+                <h2>@TitreActivite</h2>
+                <div class="attendance-activity-date">
+                    <strong>@L["AttendanceActivityDate"]:</strong>
+                    @if (activite.DateHeur is DateTime date)
+                    {
+                        @date.ToString("f", CultureInfo.CurrentCulture)
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </div>
+                <p class="attendance-total">@L["AttendanceTotal", participants.Count]</p>
+            </header>
+
+            @if (participants.Count == 0)
+            {
+                <p class="attendance-empty">@L["AucunParticipant"]</p>
+            }
+            else
+            {
+                <div class="attendance-table-wrap">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="attendance-number">#</th>
+                                <th scope="col">@L["AttendanceParticipant"]</th>
+                                @if (inclurePresence)
+                                {
+                                    <th scope="col" class="attendance-presence">@L["AttendancePresent"]</th>
+                                }
+                                @if (inclureCourriel)
+                                {
+                                    <th scope="col">@L["AttendanceEmail"]</th>
+                                }
+                                @if (inclureTelephone)
+                                {
+                                    <th scope="col">@L["AttendanceTelephone"]</th>
+                                }
+                                @if (inclureNotes)
+                                {
+                                    <th scope="col" class="attendance-notes">@L["AttendanceNotes"]</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var numero = 0;
+                            }
+                            @foreach (var participant in participants)
+                            {
+                                <tr @key="participant.Id">
+                                    <td class="attendance-number">@(++numero)</td>
+                                    <td class="attendance-name">@participant.Prenom @participant.Nom</td>
+                                    @if (inclurePresence)
+                                    {
+                                        <td class="attendance-presence"><span class="attendance-checkbox" aria-hidden="true"></span></td>
+                                    }
+                                    @if (inclureCourriel)
+                                    {
+                                        <td class="attendance-contact">@participant.Email</td>
+                                    }
+                                    @if (inclureTelephone)
+                                    {
+                                        <td class="attendance-contact">@participant.Telephone</td>
+                                    }
+                                    @if (inclureNotes)
+                                    {
+                                        <td class="attendance-notes"><span class="attendance-note-line" aria-hidden="true"></span></td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </article>
+    </main>
+}
+
+@code {
+    [Parameter]
+    public int idActivite { get; set; }
+
+    [SupplyParameterFromQuery(Name = "presence")]
+    public bool inclurePresence { get; set; } = true;
+
+    [SupplyParameterFromQuery(Name = "email")]
+    public bool inclureCourriel { get; set; }
+
+    [SupplyParameterFromQuery(Name = "telephone")]
+    public bool inclureTelephone { get; set; }
+
+    [SupplyParameterFromQuery(Name = "notes")]
+    public bool inclureNotes { get; set; }
+
+    private Activite? activite;
+    private List<Citoyen> participants = new();
+
+    private string TitreActivite => activite?.Titre ?? idActivite.ToString();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Etat.EstRestaure)
+        {
+            await Etat.RestaurerAsync();
+        }
+
+        if (!Etat.isGestionnaire)
+        {
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
+            return;
+        }
+
+        activite = await Db.Activites
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == idActivite);
+
+        if (activite is null)
+        {
+            Navigation.NavigateTo($"/Admin/{Etat.Utilisateur?.Id}");
+            return;
+        }
+
+        participants = await Db.Citoyens
+            .AsNoTracking()
+            .Where(c => Db.Inscriptions
+                .Any(i => i.IdActivite == idActivite && i.IdCitoyen == c.Id))
+            .OrderBy(c => c.Nom)
+            .ThenBy(c => c.Prenom)
+            .ToListAsync();
+    }
+
+    private async Task Imprimer()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+}

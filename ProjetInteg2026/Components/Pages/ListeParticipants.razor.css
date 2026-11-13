@@ -1,11 +1,74 @@
 .participants-page {
-    width: 100%;
-    max-width: 100%;
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2.5rem) 0 3rem;
+}
+
+.participants-header {
+    margin-bottom: 1.75rem;
+}
+
+.participants-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    color: #35516f;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.participants-back:hover {
+    color: #0076d5;
+    text-decoration: underline;
+}
+
+.participants-back span {
+    font-size: 1.25rem;
+}
+
+.participants-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
 .participants-titre {
-    line-height: 0.95;
+    margin: 0;
+    color: #0b2341;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.1;
     overflow-wrap: anywhere;
+}
+
+.participants-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid #dce5ef;
+    border-radius: 999px;
+    background: #fff;
+    color: #35516f;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.participants-count {
+    color: #0076d5;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.participants-panel {
+    overflow: hidden;
+    border: 1px solid #e0e7ef;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(11, 35, 65, 0.08);
 }
 
 .participants-entete {
@@ -14,22 +77,113 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e8edf3;
+    background: #f8fafc;
+}
+
+.participants-section-title {
+    margin: 0;
+    color: #0b2341;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.participants-section-subtitle {
+    margin: 0.3rem 0 0;
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.participants-export {
+    min-height: 44px;
+}
+
+.participants-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.attendance-config {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e8edf3;
+    background: #fff;
+}
+
+.attendance-config h3 {
+    margin: 0;
+    color: #0b2341;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.attendance-config p {
+    margin: 0.25rem 0 0;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.attendance-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+}
+
+.attendance-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #35516f;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.attendance-options input {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: #0076d5;
+}
+
+.attendance-config-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
 }
 
 .participants-vide {
-    padding: 1.25rem;
-    border: 2px dashed #0076D5;
-    border-radius: 4px;
-    color: #0B2341;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 3.5rem 1.5rem;
+    color: #64748b;
+    text-align: center;
+}
+
+.participants-vide p {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.participants-empty-mark {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #edf5fc;
+    color: #0076d5;
+    font-size: 1.5rem;
+    font-weight: 700;
 }
 
 .participants-liste {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 0.75rem;
     margin: 0;
-    padding: 0;
+    padding: 1rem;
     list-style: none;
 }
 
@@ -37,86 +191,188 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 1rem;
-    padding: 1rem 1.25rem;
-    border-left: 6px solid #0076D5;
-    border-radius: 4px;
-    background-color: white;
-    box-shadow: 0 0.15rem 0.5rem rgba(11, 35, 65, 0.12);
+    padding: 1rem;
+    border: 1px solid #e6ebf1;
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.participant-carte:nth-child(even) {
+    background: #f5f8fc;
+}
+
+.participant-carte:hover {
+    transform: translateY(-1px);
+    border-color: #b7d8f4;
+    box-shadow: 0 6px 16px rgba(11, 35, 65, 0.07);
+    background: #eef6fd;
+}
+
+.participant-avatar {
+    display: grid;
+    flex: 0 0 3rem;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8f3fc;
+    color: #0b5da8;
+    font-size: 1rem;
+    font-weight: 800;
 }
 
 .participant-infos {
     display: flex;
+    flex: 1 1 15rem;
     flex-direction: column;
     min-width: 0;
+    gap: 0.35rem;
 }
 
 .participant-nom {
-    font-size: 2rem;
-    line-height: 1;
-    color: #0B2341;
+    margin: 0;
+    color: #0b2341;
+    font-size: 1.05rem;
+    font-weight: 700;
     overflow-wrap: anywhere;
 }
 
 .participant-contact {
-    font-size: 1rem;
-    color: #555;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    color: #64748b;
+    font-size: 0.9rem;
     overflow-wrap: anywhere;
+}
+
+.participant-contact a {
+    color: #35516f;
+    text-decoration: none;
+}
+
+.participant-contact a:hover {
+    color: #0076d5;
+    text-decoration: underline;
+}
+
+.participant-remove {
+    min-height: 40px;
 }
 
 .modal-background {
     position: fixed;
-    top: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100%;
-
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-
-    background-color: rgba(0, 0, 0, 0.5);
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    padding: 1rem;
-
+    inset: 0;
     z-index: 1000;
-
-}
-
-.modal-box {
-    background: white;
-
-    padding: 30px;
-
-    border-radius: 10px;
-
-    width: 450px;
-    max-width: 100%;
-
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
-
-}
-
-.modal-actions {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(11, 35, 65, 0.58);
+    backdrop-filter: blur(5px);
+}
+
+.participants-modal {
+    width: min(100%, 440px);
+    padding: 2rem;
+    border: 1px solid #e0e7ef;
+    border-radius: 16px;
+    background-color: #fff;
+    box-shadow: 0 20px 55px rgba(11, 35, 65, 0.3);
+    text-align: center;
+}
+
+.participants-modal-mark {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 auto 1rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff4e5;
+    color: #a65300;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.participants-modal h3 {
+    margin: 0;
+    color: #0b2341;
+    font-size: 1.35rem;
+}
+
+.participants-modal-name {
+    margin: 0.75rem 0 0;
+    color: #64748b;
+}
+
+.participants-modal .modal-actions {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 1.5rem;
 }
 
 @media (max-width: 575px) {
-    .participants-entete {
-        align-items: stretch;
+    .participants-page {
+        padding-top: 1rem;
     }
 
-    .participants-entete .btn,
-    .participant-carte .btn {
+    .participants-title-group {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .participants-entete {
+        align-items: stretch;
+        padding: 1.25rem;
+    }
+
+    .participants-actions,
+    .attendance-config-actions {
+        flex-direction: column;
+    }
+
+    .participants-actions .btn,
+    .attendance-config-actions .btn {
         width: 100%;
+    }
+
+    .attendance-config {
+        padding: 1.25rem;
+    }
+
+    .attendance-options {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .participants-export,
+    .participant-remove {
+        width: 100%;
+    }
+
+    .participants-liste {
+        padding: 0.75rem;
+    }
+
+    .participant-carte {
+        gap: 0.75rem;
+    }
+
+    .participant-infos {
+        flex-basis: calc(100% - 4rem);
+    }
+
+    .participants-modal {
+        padding: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .participant-carte {
+        transition: none;
     }
 }

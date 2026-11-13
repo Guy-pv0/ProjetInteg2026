@@ -97,6 +97,21 @@
   <data name="HidePassword" xml:space="preserve"><value>Hide</value></data>
   <data name="ParticipantsDeLActivite" xml:space="preserve"><value>Participants of activity {0}</value></data>
   <data name="ExportParticipantsCsv" xml:space="preserve"><value>Export participant list as CSV</value></data>
+  <data name="CreateAttendanceSheet" xml:space="preserve"><value>Create attendance sheet</value></data>
+  <data name="AttendanceSheetOptions" xml:space="preserve"><value>Choose columns</value></data>
+  <data name="AttendanceNameAlwaysIncluded" xml:space="preserve"><value>Participant names are always included.</value></data>
+  <data name="AttendancePresent" xml:space="preserve"><value>Present</value></data>
+  <data name="AttendanceEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="AttendanceTelephone" xml:space="preserve"><value>Phone</value></data>
+  <data name="AttendanceNotes" xml:space="preserve"><value>Notes</value></data>
+  <data name="GenerateAttendanceSheet" xml:space="preserve"><value>Generate sheet</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AttendanceSheet" xml:space="preserve"><value>Attendance sheet</value></data>
+  <data name="BackToParticipants" xml:space="preserve"><value>Back to participants</value></data>
+  <data name="PrintAttendanceSheet" xml:space="preserve"><value>Print / save as PDF</value></data>
+  <data name="AttendanceActivityDate" xml:space="preserve"><value>Activity date and time</value></data>
+  <data name="AttendanceTotal" xml:space="preserve"><value>Registered participants: {0}</value></data>
+  <data name="AttendanceParticipant" xml:space="preserve"><value>Participant</value></data>
   <data name="DeleteThisParticipant" xml:space="preserve"><value>Remove this participant</value></data>
   <data name="AreYouSure" xml:space="preserve"><value>Are you sure?</value></data>
   <data name="Inscriptions" xml:space="preserve"><value>Registrations</value></data>
