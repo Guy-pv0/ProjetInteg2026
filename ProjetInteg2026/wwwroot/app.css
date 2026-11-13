@@ -258,20 +258,27 @@ h1:focus {
     font-weight: 400;
 }
 
-.recherche-activite {
-    padding: 0.3rem 0rem 0rem 0rem;
+.recherche-activite .form-control {
+    min-width: 220px;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #0076D5;
+    border-radius: 4px;
+    background-color: #e0e0e0;
+    color: #0B2341;
     font-family: 'TT Hoves', sans-serif;
     font-weight: 200;
+    font-size: inherit;
+    line-height: inherit;
     outline: none;
 }
 
-.recherche-activite:focus {
-    outline: none !important;
-    box-shadow: none !important;
-    border-color: #0076D5;
+.recherche-activite .form-control:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.15rem rgba(0, 118, 213, 0.25);
+    border-color: #0B2341;
 }
 
-.recherche-activite::placeholder {
+.recherche-activite .form-control::placeholder {
     color: #0B2341;
     opacity: 0.7;
 }
