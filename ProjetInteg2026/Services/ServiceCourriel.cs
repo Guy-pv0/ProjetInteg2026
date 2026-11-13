@@ -77,7 +77,9 @@ public class ServiceCourriel
         var dossier = Path.Combine(_environnement.ContentRootPath, _options.DossierDeveloppement);
         Directory.CreateDirectory(dossier);
 
-        var nom = $"{DateTime.Now:yyyyMMdd-HHmmss}-{NettoyerNomFichier(destinataire)}.html";
+        // Suffixe unique : deux courriels a la meme personne dans la meme
+        // seconde (ex. demande de confirmation puis expiration) ne s'ecrasent pas.
+        var nom = $"{DateTime.Now:yyyyMMdd-HHmmss}-{NettoyerNomFichier(destinataire)}-{Guid.NewGuid().ToString("N")[..6]}.html";
         var chemin = Path.Combine(dossier, nom);
 
         var contenu = $"<!-- A : {destinataire} -->\n<!-- Sujet : {sujet} -->\n{corpsHtml}";

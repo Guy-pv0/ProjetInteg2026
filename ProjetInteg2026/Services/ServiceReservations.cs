@@ -23,6 +23,13 @@ public sealed record Reservation(ResultatReservation Resultat, string? Jeton = n
 public enum ResultatDemande
 {
     Inscrit,
+
+    /// <summary>
+    /// Place gardee de facon provisoire (citoyen non connecte) : un courriel
+    /// avec le lien de confirmation lui a ete envoye.
+    /// </summary>
+    ConfirmationRequise,
+
     EnAttente,
     DejaInscrit,
     DejaEnAttente,
@@ -35,6 +42,19 @@ public enum ResultatDemande
 
 public sealed record Demande(ResultatDemande Resultat, int? IdInscription = null, int? Position = null);
 
+/// <summary>Issue du clic sur le lien « Confirmer mon inscription ».</summary>
+public enum ResultatConfirmation
+{
+    Confirmee,
+    DejaConfirmee,
+
+    /// <summary>Delai depasse : la place a ete (ou va etre) donnee au suivant.</summary>
+    Expiree,
+
+    /// <summary>L'activite a deja commence.</summary>
+    Fermee
+}
+
 public sealed record EtatPlaces(int Capacite, int Inscrits, int Reservees, int EnAttente)
 {
     public int Restantes => Math.Max(0, Capacite - Inscrits - Reservees);
@@ -43,6 +63,11 @@ public sealed record EtatPlaces(int Capacite, int Inscrits, int Reservees, int E
 /// <summary>
 /// Places des activites : reservation temporaire pendant que le formulaire
 /// est rempli, inscription, et liste d'attente (premier arrive, premier servi).
+///
+/// Une inscription faite sans etre connecte (ou une place donnee a une
+/// personne de la liste d'attente sans compte valide) est provisoire : elle
+/// garde la place pendant MinutesConfirmation, le temps de cliquer sur le
+/// lien du courriel. Sinon elle est supprimee et la place passe au suivant.
 ///
 /// Chaque operation qui attribue une place se fait dans une transaction qui
 /// verrouille la ligne de l'activite (SELECT ... FOR UPDATE) : deux personnes,
@@ -76,6 +101,9 @@ public class ServiceReservations
     }
 
     public TimeSpan DureeReservation => TimeSpan.FromMinutes(Math.Max(1, _options.MinutesReservation));
+
+    /// <summary>Temps pour cliquer sur le lien du courriel avant que la place provisoire soit liberee.</summary>
+    public TimeSpan DureeConfirmation => TimeSpan.FromMinutes(Math.Max(1, _options.MinutesConfirmation));
 
     /// <summary>
     /// Leve (avec l'id de l'activite) apres chaque changement de places :
@@ -195,8 +223,19 @@ public class ServiceReservations
         await PromouvoirAsync(idActivite.Value);
     }
 
-    /// <summary>Soumission du formulaire avec une reservation.</summary>
-    public Task<Demande> ConfirmerAsync(int idActivite, string jeton, Citoyen formulaire, string? courrielCompte) =>
+    /// <summary>
+    /// Soumission du formulaire avec une reservation. Un citoyen connecte
+    /// (<paramref name="courrielCompte"/> fourni) est inscrit tout de suite ;
+    /// sinon l'inscription est provisoire et un courriel de confirmation part.
+    /// </summary>
+    public async Task<Demande> ConfirmerAsync(int idActivite, string jeton, Citoyen formulaire, string? courrielCompte)
+    {
+        var demande = await ConfirmerDansTransactionAsync(idActivite, jeton, formulaire, courrielCompte);
+        DemanderConfirmationSiRequise(demande);
+        return demande;
+    }
+
+    private Task<Demande> ConfirmerDansTransactionAsync(int idActivite, string jeton, Citoyen formulaire, string? courrielCompte) =>
         EnTransactionAsync(idActivite, async (db, activite, promues) =>
         {
             if (EstFermee(activite))
@@ -218,8 +257,8 @@ public class ServiceReservations
 
             var citoyen = await TrouverOuCreerCitoyenAsync(db, formulaire, courrielCompte);
 
-            if (await db.Inscriptions.AnyAsync(i => i.IdActivite == idActivite && i.IdCitoyen == citoyen.Id))
-                return new Demande(ResultatDemande.DejaInscrit);
+            if (await InscriptionExistanteAsync(db, idActivite, citoyen.Id, courrielCompte) is { } dejaLa)
+                return dejaLa;
 
             if (reservationValide)
             {
@@ -246,18 +285,26 @@ public class ServiceReservations
             if (attente is not null)
                 db.ListeAttente.Remove(attente);
 
-            var inscription = NouvelleInscription(idActivite, citoyen.Id);
+            var confirmee = courrielCompte is not null;
+            var inscription = NouvelleInscription(idActivite, citoyen.Id, confirmee);
             db.Inscriptions.Add(inscription);
             await db.SaveChangesAsync();
 
-            return new Demande(ResultatDemande.Inscrit, inscription.Id);
+            return new Demande(confirmee ? ResultatDemande.Inscrit : ResultatDemande.ConfirmationRequise, inscription.Id);
         });
 
     /// <summary>
     /// Soumission du formulaire quand l'activite est complete. Si une place
     /// est libre (et que personne n'attend avant), l'inscription est immediate.
     /// </summary>
-    public Task<Demande> RejoindreListeAttenteAsync(int idActivite, Citoyen formulaire, string? courrielCompte) =>
+    public async Task<Demande> RejoindreListeAttenteAsync(int idActivite, Citoyen formulaire, string? courrielCompte)
+    {
+        var demande = await RejoindreListeAttenteDansTransactionAsync(idActivite, formulaire, courrielCompte);
+        DemanderConfirmationSiRequise(demande);
+        return demande;
+    }
+
+    private Task<Demande> RejoindreListeAttenteDansTransactionAsync(int idActivite, Citoyen formulaire, string? courrielCompte) =>
         EnTransactionAsync(idActivite, async (db, activite, promues) =>
         {
             if (EstFermee(activite))
@@ -265,8 +312,8 @@ public class ServiceReservations
 
             var citoyen = await TrouverOuCreerCitoyenAsync(db, formulaire, courrielCompte);
 
-            if (await db.Inscriptions.AnyAsync(i => i.IdActivite == idActivite && i.IdCitoyen == citoyen.Id))
-                return new Demande(ResultatDemande.DejaInscrit);
+            if (await InscriptionExistanteAsync(db, idActivite, citoyen.Id, courrielCompte) is { } dejaLa)
+                return dejaLa;
 
             var demande = await db.ListeAttente
                 .FirstOrDefaultAsync(l => l.IdActivite == idActivite && l.IdCitoyen == citoyen.Id);
@@ -291,9 +338,17 @@ public class ServiceReservations
 
             if (propre is not null)
             {
-                // La page envoie la confirmation habituelle : pas de courriel « une place s'est liberee ».
+                // La personne est sur la page : pas de courriel « une place s'est liberee ».
                 promues.Remove(propre.Id);
-                return new Demande(ResultatDemande.Inscrit, propre.Id);
+
+                // C'est la regle du formulaire qui s'applique (connecte ou non),
+                // pas celle de la liste d'attente (compte valide ou non).
+                var confirmee = courrielCompte is not null;
+                propre.Statut = confirmee ? Inscription.Confirmee : Inscription.Provisoire;
+                propre.DateExpirationConfirmation = confirmee ? null : DateTime.UtcNow + DureeConfirmation;
+                await db.SaveChangesAsync();
+
+                return new Demande(confirmee ? ResultatDemande.Inscrit : ResultatDemande.ConfirmationRequise, propre.Id);
             }
 
             return new Demande(ResultatDemande.EnAttente, Position: await PositionAsync(db, demande));
@@ -333,6 +388,9 @@ public class ServiceReservations
     {
         await FermerListesAttenteAsync(arret);
 
+        // Inscriptions provisoires non confirmees a temps : leur place se libere.
+        var confirmationsExpirees = await ExpirerConfirmationsAsync(arret);
+
         List<int> ids;
 
         await using (var db = await _factory.CreateDbContextAsync(arret))
@@ -352,7 +410,7 @@ public class ServiceReservations
                 .Distinct()
                 .ToListAsync(arret);
 
-            ids = expirees.Union(avecAttente).ToList();
+            ids = expirees.Union(avecAttente).Union(confirmationsExpirees).ToList();
         }
 
         foreach (var id in ids)
@@ -360,6 +418,140 @@ public class ServiceReservations
             arret.ThrowIfCancellationRequested();
             await PromouvoirAsync(id);
         }
+    }
+
+    /// <summary>
+    /// Clic sur le lien du courriel : l'inscription provisoire devient
+    /// confirmee, si le delai n'est pas depasse.
+    /// </summary>
+    public async Task<ResultatConfirmation> ConfirmerInscriptionAsync(int idInscription)
+    {
+        int idActivite;
+
+        await using (var db = await _factory.CreateDbContextAsync())
+        {
+            var inscription = await db.Inscriptions
+                .AsNoTracking()
+                .Include(i => i.IdActiviteNavigation)
+                .FirstOrDefaultAsync(i => i.Id == idInscription);
+
+            // Supprimee par la tache de fond : le delai etait depasse.
+            if (inscription is null)
+                return ResultatConfirmation.Expiree;
+
+            if (inscription.Statut != Inscription.Provisoire)
+                return ResultatConfirmation.DejaConfirmee;
+
+            if (EstFermee(inscription.IdActiviteNavigation))
+                return ResultatConfirmation.Fermee;
+
+            // Conditionnel et atomique : si la tache de fond vient de la
+            // supprimer (ou si un autre onglet l'a confirmee), rien ne change.
+            var maintenant = DateTime.UtcNow;
+            var confirmees = await db.Inscriptions
+                .Where(i => i.Id == idInscription
+                         && i.Statut == Inscription.Provisoire
+                         && i.DateExpirationConfirmation > maintenant)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(i => i.Statut, Inscription.Confirmee)
+                    .SetProperty(i => i.DateExpirationConfirmation, (DateTime?)null));
+
+            if (confirmees == 0)
+            {
+                var statut = await db.Inscriptions
+                    .Where(i => i.Id == idInscription)
+                    .Select(i => i.Statut)
+                    .FirstOrDefaultAsync();
+
+                return statut == Inscription.Confirmee ? ResultatConfirmation.DejaConfirmee : ResultatConfirmation.Expiree;
+            }
+
+            idActivite = inscription.IdActivite;
+        }
+
+        Signaler(idActivite);
+        return ResultatConfirmation.Confirmee;
+    }
+
+    /// <summary>
+    /// Supprime les inscriptions provisoires dont le delai de confirmation est
+    /// depasse et avise les personnes par courriel.
+    /// </summary>
+    /// <returns>Activites dont une place vient de se liberer.</returns>
+    public async Task<List<int>> ExpirerConfirmationsAsync(CancellationToken arret = default)
+    {
+        var avis = new List<(string Courriel, string Prenom, string Titre, DateTime? Debut, string? Lieu, int IdActivite)>();
+        var activites = new List<int>();
+        var nombre = 0;
+
+        await using (var db = await _factory.CreateDbContextAsync(arret))
+        {
+            var maintenant = DateTime.UtcNow;
+
+            var expirees = await db.Inscriptions
+                .AsNoTracking()
+                .Include(i => i.IdActiviteNavigation)
+                .Include(i => i.IdCitoyenNavigation)
+                .Where(i => i.Statut == Inscription.Provisoire
+                         && i.DateExpirationConfirmation != null
+                         && i.DateExpirationConfirmation <= maintenant)
+                .ToListAsync(arret);
+
+            foreach (var inscription in expirees)
+            {
+                // Conditionnel : la personne a peut-etre confirme a l'instant.
+                var supprimees = await db.Inscriptions
+                    .Where(i => i.Id == inscription.Id
+                             && i.Statut == Inscription.Provisoire
+                             && i.DateExpirationConfirmation <= maintenant)
+                    .ExecuteDeleteAsync(arret);
+
+                if (supprimees == 0)
+                    continue;
+
+                nombre++;
+                if (!activites.Contains(inscription.IdActivite))
+                    activites.Add(inscription.IdActivite);
+
+                var citoyen = inscription.IdCitoyenNavigation;
+                var activite = inscription.IdActiviteNavigation;
+
+                // Activite deja commencee : un « reinscrivez-vous » n'aurait pas de sens.
+                if (!string.IsNullOrWhiteSpace(citoyen.Email) && !EstFermee(activite))
+                {
+                    avis.Add((citoyen.Email, citoyen.Prenom ?? "", activite.Titre ?? "Activité",
+                        activite.DateHeur, activite.Lieu, activite.Id));
+                }
+            }
+        }
+
+        if (activites.Count == 0)
+            return activites;
+
+        _journal.LogInformation("{Nombre} inscription(s) provisoire(s) expiree(s)", nombre);
+
+        foreach (var id in activites)
+            Signaler(id);
+
+        using var portee = _scopes.CreateScope();
+        var service = portee.ServiceProvider.GetRequiredService<ServiceCourriel>();
+
+        foreach (var (courriel, prenom, titre, debut, lieu, idActivite) in avis)
+        {
+            try
+            {
+                await service.EnvoyerAsync(
+                    courriel,
+                    ModelesCourriel.SujetConfirmationExpiree(titre),
+                    ModelesCourriel.ConfirmationExpiree(prenom, titre, debut, lieu, LienActivite(idActivite)));
+            }
+            catch (Exception ex)
+            {
+                _journal.LogError(ex, "Avis d'inscription non confirmee a {Destinataire} impossible", courriel);
+            }
+        }
+
+        return activites;
     }
 
     /// <summary>
@@ -451,13 +643,74 @@ public class ServiceReservations
     private static bool EstFermee(Activite? activite) =>
         activite is null || activite.DateHeur is null || activite.DateHeur <= DateTime.Now;
 
-    private static Inscription NouvelleInscription(int idActivite, int idCitoyen) => new()
+    /// <param name="confirmee">Faux : provisoire, le temps de cliquer sur le lien du courriel.</param>
+    private Inscription NouvelleInscription(int idActivite, int idCitoyen, bool confirmee) => new()
     {
         IdActivite = idActivite,
         IdCitoyen = idCitoyen,
         DateInscription = DateTime.UtcNow,
-        Statut = Inscription.Confirmee
+        Statut = confirmee ? Inscription.Confirmee : Inscription.Provisoire,
+        DateExpirationConfirmation = confirmee ? null : DateTime.UtcNow + DureeConfirmation
     };
+
+    /// <summary>
+    /// Le citoyen a deja une inscription a cette activite. Si elle attend
+    /// encore sa confirmation : un citoyen connecte la confirme du coup, les
+    /// autres recoivent le courriel de nouveau (sans prolonger le delai).
+    /// </summary>
+    /// <returns>La reponse a donner, ou null si l'inscription peut se faire normalement.</returns>
+    private static async Task<Demande?> InscriptionExistanteAsync(AppDbContext db, int idActivite, int idCitoyen, string? courrielCompte)
+    {
+        var existante = await db.Inscriptions
+            .FirstOrDefaultAsync(i => i.IdActivite == idActivite && i.IdCitoyen == idCitoyen);
+
+        if (existante is null)
+            return null;
+
+        if (existante.Statut != Inscription.Provisoire)
+            return new Demande(ResultatDemande.DejaInscrit);
+
+        if (existante.DateExpirationConfirmation <= DateTime.UtcNow)
+        {
+            // Expiree mais pas encore nettoyee par la tache de fond : on repart a zero.
+            db.Inscriptions.Remove(existante);
+            await db.SaveChangesAsync();
+            return null;
+        }
+
+        if (courrielCompte is not null)
+        {
+            existante.Statut = Inscription.Confirmee;
+            existante.DateExpirationConfirmation = null;
+            await db.SaveChangesAsync();
+            return new Demande(ResultatDemande.Inscrit, existante.Id);
+        }
+
+        return new Demande(ResultatDemande.ConfirmationRequise, existante.Id);
+    }
+
+    /// <summary>
+    /// Le citoyen a-t-il un compte citoyen dont le courriel a deja ete valide ?
+    /// Si oui, une place obtenue depuis la liste d'attente est confirmee d'office.
+    /// </summary>
+    private static async Task<bool> CompteValideAsync(AppDbContext db, int idCitoyen)
+    {
+        var courriel = await db.Citoyens
+            .Where(c => c.Id == idCitoyen)
+            .Select(c => c.Email)
+            .FirstOrDefaultAsync();
+
+        if (string.IsNullOrWhiteSpace(courriel))
+            return false;
+
+        var normalise = courriel.Trim().ToLower();
+
+        return await db.Utilisateurs.AnyAsync(u =>
+            u.Role == "citoyen" &&
+            u.EstValide &&
+            u.Courriel != null &&
+            u.Courriel.ToLower() == normalise);
+    }
 
     private static async Task<int> PlacesLibresAsync(AppDbContext db, Activite activite)
     {
@@ -475,7 +728,7 @@ public class ServiceReservations
              (l.DateDemande == demande.DateDemande && l.Id < demande.Id))) + 1;
 
     /// <summary>Doit etre appele dans une transaction qui verrouille l'activite.</summary>
-    private static async Task PromouvoirDansTransactionAsync(AppDbContext db, Activite activite, List<int> promues)
+    private async Task PromouvoirDansTransactionAsync(AppDbContext db, Activite activite, List<int> promues)
     {
         var maintenant = DateTime.UtcNow;
 
@@ -507,7 +760,9 @@ public class ServiceReservations
             if (await db.Inscriptions.AnyAsync(i => i.IdActivite == activite.Id && i.IdCitoyen == demande.IdCitoyen))
                 continue;
 
-            var inscription = NouvelleInscription(activite.Id, demande.IdCitoyen);
+            // Compte valide : courriel deja verifie, on inscrit directement.
+            // Sinon la place est gardee le temps de confirmer par courriel.
+            var inscription = NouvelleInscription(activite.Id, demande.IdCitoyen, await CompteValideAsync(db, demande.IdCitoyen));
             db.Inscriptions.Add(inscription);
             nouvelles.Add(inscription);
         }
@@ -569,17 +824,30 @@ public class ServiceReservations
         }
 
         Signaler(idActivite);
-        NotifierPromotions(promues);
+
+        if (promues.Count > 0)
+        {
+            _journal.LogInformation("{Nombre} personne(s) inscrite(s) depuis la liste d'attente", promues.Count);
+            EnvoyerCourrielsInscriptions(promues, depuisListeAttente: true);
+        }
+
         return resultat;
     }
 
-    private void NotifierPromotions(IReadOnlyList<int> idsInscriptions)
+    /// <summary>Inscription provisoire faite depuis la page : envoie le lien de confirmation.</summary>
+    private void DemanderConfirmationSiRequise(Demande demande)
     {
-        if (idsInscriptions.Count == 0)
-            return;
+        if (demande is { Resultat: ResultatDemande.ConfirmationRequise, IdInscription: { } id })
+            EnvoyerCourrielsInscriptions([id], depuisListeAttente: false);
+    }
 
-        _journal.LogInformation("{Nombre} personne(s) inscrite(s) depuis la liste d'attente", idsInscriptions.Count);
-
+    /// <summary>
+    /// Courriels envoyes en arriere-plan : lien de confirmation pour une
+    /// inscription provisoire, ou « une place s'est liberee » pour une
+    /// personne de la liste d'attente inscrite d'office.
+    /// </summary>
+    private void EnvoyerCourrielsInscriptions(IReadOnlyList<int> idsInscriptions, bool depuisListeAttente)
+    {
         _ = Task.Run(async () =>
         {
             try
@@ -603,29 +871,60 @@ public class ServiceReservations
 
                     var activite = inscription.IdActiviteNavigation;
                     var titre = activite.Titre ?? "Activité";
+                    var prenom = inscription.IdCitoyenNavigation.Prenom ?? "";
+
+                    string sujet, corps;
+
+                    if (inscription.Statut == Inscription.Provisoire)
+                    {
+                        sujet = depuisListeAttente
+                            ? ModelesCourriel.SujetPromotionAConfirmer(titre)
+                            : ModelesCourriel.SujetConfirmationRequise(titre);
+                        corps = ModelesCourriel.ConfirmationRequise(
+                            prenom, titre, activite.DateHeur, activite.Lieu,
+                            LienConfirmation(inscription.Id), MinutesRestantes(inscription), depuisListeAttente);
+                    }
+                    else if (depuisListeAttente)
+                    {
+                        sujet = ModelesCourriel.SujetPromotionListeAttente(titre);
+                        corps = ModelesCourriel.PromotionListeAttente(
+                            prenom, titre, activite.DateHeur, activite.Lieu, LienAnnulation(inscription.Id));
+                    }
+                    else
+                    {
+                        // Deja confirmee entre-temps : la page envoie sa propre confirmation.
+                        continue;
+                    }
 
                     try
                     {
-                        await service.EnvoyerAsync(
-                            courriel,
-                            ModelesCourriel.SujetPromotionListeAttente(titre),
-                            ModelesCourriel.PromotionListeAttente(
-                                inscription.IdCitoyenNavigation.Prenom ?? "", titre, activite.DateHeur, activite.Lieu,
-                                LienAnnulation(inscription.Id)));
+                        await service.EnvoyerAsync(courriel, sujet, corps);
                     }
                     catch (Exception ex)
                     {
-                        _journal.LogError(ex, "Avis de place liberee a {Destinataire} impossible", courriel);
+                        _journal.LogError(ex, "Envoi de « {Sujet} » a {Destinataire} impossible", sujet, courriel);
                     }
                 }
             }
             catch (Exception ex)
             {
-                _journal.LogError(ex, "Avis aux personnes promues de la liste d'attente impossibles");
+                _journal.LogError(ex, "Courriels d'inscription (confirmation, liste d'attente) impossibles");
             }
         });
     }
 
+    // Un courriel renvoye (formulaire soumis de nouveau) ne prolonge pas le delai : on annonce le temps qui reste.
+    private int MinutesRestantes(Inscription inscription) =>
+        inscription.DateExpirationConfirmation is { } fin
+            ? Math.Max(1, (int)Math.Ceiling((fin - DateTime.UtcNow).TotalMinutes))
+            : (int)DureeConfirmation.TotalMinutes;
+
     private string LienAnnulation(int idInscription) =>
         $"{_urlSite.TrimEnd('/')}/AnnulerInscription?jeton={Uri.EscapeDataString(_jetons.Creer(idInscription))}";
+
+    private string LienConfirmation(int idInscription) =>
+        $"{_urlSite.TrimEnd('/')}/ConfirmerInscription?jeton={Uri.EscapeDataString(_jetons.CreerConfirmation(idInscription))}";
+
+    private string LienActivite(int idActivite) =>
+        $"{_urlSite.TrimEnd('/')}/Detail/{idActivite}";
 }

@@ -69,6 +69,34 @@ public class ServiceNotifications
     }
 
     /// <summary>
+    /// Accuse de reception apres une annulation par le citoyen. A appeler
+    /// une fois l'inscription supprimee : on recoit donc deja ses donnees.
+    /// </summary>
+    public void ConfirmerAnnulation(Inscription inscription)
+    {
+        try
+        {
+            if (inscription.IdCitoyenNavigation?.Email is not { } courriel || inscription.IdActiviteNavigation is not { } activite)
+                return;
+
+            var titre = activite.Titre ?? "Activité";
+            var lienActivite = _navigation.ToAbsoluteUri($"/Detail/{activite.Id}").ToString();
+
+            EnvoyerEnArrierePlan(
+            [
+                (courriel,
+                 ModelesCourriel.SujetAnnulation(titre),
+                 ModelesCourriel.Annulation(
+                     inscription.IdCitoyenNavigation.Prenom ?? "", titre, activite.DateHeur, activite.Lieu, lienActivite))
+            ]);
+        }
+        catch (Exception ex)
+        {
+            _journal.LogError(ex, "Courriel d'annulation de l'inscription {IdInscription} impossible", inscription.Id);
+        }
+    }
+
+    /// <summary>
     /// Avise les inscrits si un champ qui les concerne a change (titre, date,
     /// lieu, description). La capacite ou l'image ne declenchent pas d'envoi.
     /// </summary>

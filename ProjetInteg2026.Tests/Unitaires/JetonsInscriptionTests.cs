@@ -65,6 +65,24 @@ public class JetonsInscriptionTests
     }
 
     [Fact]
+    public void Confirmation_PuisLire_RetrouveLId()
+    {
+        var jetons = new JetonsInscription(_protection);
+
+        Assert.Equal(42, jetons.LireConfirmation(jetons.CreerConfirmation(42)));
+    }
+
+    [Fact]
+    public void JetonsAnnulationEtConfirmation_NeSontPasInterchangeables()
+    {
+        var jetons = new JetonsInscription(_protection);
+
+        // Le lien d'annulation ne doit pas confirmer, ni le lien de confirmation annuler.
+        Assert.Null(jetons.LireConfirmation(jetons.Creer(5)));
+        Assert.Null(jetons.Lire(jetons.CreerConfirmation(5)));
+    }
+
+    [Fact]
     public void Lire_JetonDUneAutreInstallation_RetourneNull()
     {
         var jeton = new JetonsInscription(new EphemeralDataProtectionProvider()).Creer(5);

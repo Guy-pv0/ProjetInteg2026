@@ -1,0 +1,173 @@
+@page "/ConfirmerInscription"
+@using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@inject IDbContextFactory<AppDbContext> Factory
+@inject JetonsInscription Jetons
+@inject ServiceReservations Reservations
+@inject ServiceNotifications Notifications
+
+<PageTitle>Confirmer mon inscription</PageTitle>
+
+<div class="confirmation-inscription">
+
+    <h1 class="titre">Confirmer mon inscription</h1>
+
+    @if (etat == Etat.Chargement)
+    {
+        <p class="texte-courrant">Chargement...</p>
+    }
+    else if (etat == Etat.AConfirmer)
+    {
+        <p class="texte-courrant">
+            Une place vous est réservée à l'activité <strong>@titre</strong>
+            du @dateActivite?.ToString("dd MMMM yyyy 'à' HH'h'mm").
+        </p>
+        <p class="texte-courrant">
+            Confirmez votre inscription avant le <strong>@expiration?.ToLocalTime().ToString("dd MMMM 'à' HH'h'mm")</strong> :
+            sans confirmation, la place sera offerte à la personne suivante.
+        </p>
+
+        <button class="btn btn-success texte-courrant" disabled="@enTraitement" @onclick="Confirmer">
+            Oui, je confirme mon inscription
+        </button>
+        <a href="/" class="btn btn-secondary texte-courrant">Pas maintenant</a>
+    }
+    else
+    {
+        <div class="alert @ClasseAlerte texte-courrant" role="alert">
+            @message
+        </div>
+
+        @if (idActivite is not null && etat == Etat.Expiree)
+        {
+            <a href="/Detail/@idActivite" class="btn btn-primary texte-courrant">Voir l'activité</a>
+        }
+        <a href="/" class="btn btn-primary texte-courrant">Retour à l'accueil</a>
+    }
+</div>
+
+@code {
+    private enum Etat { Chargement, AConfirmer, Confirmee, DejaConfirmee, Expiree, Erreur }
+
+    // Le lien du courriel arrive sous la forme /ConfirmerInscription?jeton=...
+    [SupplyParameterFromQuery(Name = "jeton")]
+    public string? Jeton { get; set; }
+
+    private Etat etat = Etat.Chargement;
+    private bool enTraitement;
+    private string message = "";
+    private int? idInscription;
+    private int? idActivite;
+    private string? titre;
+    private DateTime? dateActivite;
+    private DateTime? expiration;
+
+    private string ClasseAlerte => etat switch
+    {
+        Etat.Confirmee => "alert-success",
+        Etat.DejaConfirmee => "alert-info",
+        _ => "alert-danger"
+    };
+
+    // On ne confirme pas au chargement de la page : certains logiciels de
+    // courriel ouvrent les liens pour les analyser. Il faut cliquer.
+    protected override async Task OnInitializedAsync()
+    {
+        idInscription = Jetons.LireConfirmation(Jeton);
+
+        if (idInscription is null)
+        {
+            Afficher(Etat.Erreur, "Ce lien de confirmation est invalide.");
+            return;
+        }
+
+        await using var db = await Factory.CreateDbContextAsync();
+
+        var inscription = await db.Inscriptions
+            .AsNoTracking()
+            .Include(i => i.IdActiviteNavigation)
+            .FirstOrDefaultAsync(i => i.Id == idInscription);
+
+        if (inscription is null)
+        {
+            // Supprimee par la tache de fond (delai depasse) ou annulee.
+            Afficher(Etat.Expiree, "Le délai de confirmation est dépassé : la place a été offerte à une autre personne.");
+            return;
+        }
+
+        idActivite = inscription.IdActivite;
+        titre = inscription.IdActiviteNavigation.Titre;
+        dateActivite = inscription.IdActiviteNavigation.DateHeur;
+        expiration = inscription.DateExpirationConfirmation is { } fin
+            ? DateTime.SpecifyKind(fin, DateTimeKind.Utc)
+            : null;
+
+        if (inscription.Statut != ProjetInteg2026.Models.Inscription.Provisoire)
+        {
+            Afficher(Etat.DejaConfirmee, $"Votre inscription à « {titre} » est déjà confirmée. À bientôt !");
+            return;
+        }
+
+        if (dateActivite <= DateTime.Now)
+        {
+            Afficher(Etat.Erreur, "Cette activité est déjà commencée ou terminée.");
+            return;
+        }
+
+        if (expiration <= DateTime.UtcNow)
+        {
+            Afficher(Etat.Expiree, "Le délai de confirmation est dépassé : la place a été offerte à une autre personne.");
+            return;
+        }
+
+        etat = Etat.AConfirmer;
+    }
+
+    private async Task Confirmer()
+    {
+        if (idInscription is null)
+            return;
+
+        enTraitement = true;
+
+        try
+        {
+            switch (await Reservations.ConfirmerInscriptionAsync(idInscription.Value))
+            {
+                case ResultatConfirmation.Confirmee:
+                    // Courriel « Inscription confirmée », avec le lien pour se desinscrire.
+                    await Notifications.ConfirmerInscriptionAsync(idInscription.Value);
+                    Afficher(Etat.Confirmee,
+                        $"Merci ! Votre inscription à « {titre} » est confirmée. Un courriel de confirmation vous a été envoyé.");
+                    break;
+
+                case ResultatConfirmation.DejaConfirmee:
+                    Afficher(Etat.DejaConfirmee, $"Votre inscription à « {titre} » est déjà confirmée. À bientôt !");
+                    break;
+
+                case ResultatConfirmation.Fermee:
+                    Afficher(Etat.Erreur, "Cette activité est déjà commencée ou terminée.");
+                    break;
+
+                default:
+                    Afficher(Etat.Expiree, "Le délai de confirmation est dépassé : la place a été offerte à une autre personne.");
+                    break;
+            }
+        }
+        catch (Exception)
+        {
+            Afficher(Etat.Erreur, "Une erreur s'est produite. Veuillez réessayer dans quelques instants.");
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+    }
+
+    private void Afficher(Etat nouvelEtat, string texte)
+    {
+        etat = nouvelEtat;
+        message = texte;
+    }
+}

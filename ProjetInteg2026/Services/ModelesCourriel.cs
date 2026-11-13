@@ -172,6 +172,118 @@ public static class ModelesCourriel
             """);
     }
 
+    public static string SujetConfirmationRequise(string titre) =>
+        $"Confirmez votre inscription : {titre}";
+
+    public static string SujetPromotionAConfirmer(string titre) =>
+        $"Une place s'est libérée, confirmez-la : {titre}";
+
+    /// <summary>
+    /// Envoye quand une place est gardee de facon provisoire : le citoyen doit
+    /// cliquer sur le lien avant l'expiration, sinon la place va au suivant.
+    /// </summary>
+    /// <param name="depuisListeAttente">Vrai si la place vient de se liberer pour une personne en liste d'attente.</param>
+    /// <param name="lienConfirmation">URL absolue de la page de confirmation.</param>
+    public static string ConfirmationRequise(
+        string prenom, string titre, DateTime? debut, string? lieu,
+        string lienConfirmation, int minutes, bool depuisListeAttente)
+    {
+        var nom = WebUtility.HtmlEncode(prenom);
+        var activite = WebUtility.HtmlEncode(titre);
+        var url = WebUtility.HtmlEncode(lienConfirmation);
+        var delai = WebUtility.HtmlEncode(Delai(minutes));
+
+        var introduction = depuisListeAttente
+            ? $"""
+              <p>Bonne nouvelle ! Une place s'est libérée pour l'activité <strong>{activite}</strong>
+                 et, comme vous étiez sur la liste d'attente, elle vous est réservée.</p>
+              """
+            : $"""
+              <p>Merci de votre intérêt pour l'activité <strong>{activite}</strong> !
+                 Une place vous est réservée temporairement.</p>
+              """;
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            {{introduction}}
+            {{TableauActivite(debut, lieu)}}
+            <p><strong>Pour garder cette place, confirmez votre inscription d'ici {{delai}}.</strong>
+               Sans confirmation, elle sera offerte à la personne suivante.</p>
+            <p style="text-align:center;margin:32px 0;">
+              <a href="{{url}}" style="background:#68B545;color:#fff;padding:14px 28px;border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;">
+                Confirmer mon inscription
+              </a>
+            </p>
+            <p style="font-size:13px;color:#666;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+              <a href="{{url}}">{{url}}</a>
+            </p>
+            <p style="font-size:13px;color:#666;">Vous ne souhaitez plus participer ? Ignorez simplement ce message : la place sera libérée automatiquement.</p>
+            """);
+    }
+
+    public static string SujetConfirmationExpiree(string titre) =>
+        $"Inscription non confirmée : {titre}";
+
+    /// <summary>Envoye quand une inscription provisoire n'a pas ete confirmee a temps.</summary>
+    /// <param name="lienActivite">URL absolue de la page de l'activite, pour se reinscrire.</param>
+    public static string ConfirmationExpiree(
+        string prenom, string titre, DateTime? debut, string? lieu, string lienActivite)
+    {
+        var nom = WebUtility.HtmlEncode(prenom);
+        var activite = WebUtility.HtmlEncode(titre);
+        var url = WebUtility.HtmlEncode(lienActivite);
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            <p>Votre inscription à l'activité <strong>{{activite}}</strong> n'a pas été confirmée à temps.
+               La place qui vous était réservée a été libérée pour une autre personne.</p>
+            {{TableauActivite(debut, lieu)}}
+            <p>Toujours intéressé(e) ? Vous pouvez vous inscrire de nouveau, s'il reste des places,
+               ou rejoindre la liste d'attente :</p>
+            <p style="text-align:center;margin:16px 0 32px;">
+              <a href="{{url}}" style="background:#0076D5;color:#fff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;">
+                Voir l'activité
+              </a>
+            </p>
+            """);
+    }
+
+    public static string SujetAnnulation(string titre) =>
+        $"Inscription annulée : {titre}";
+
+    /// <summary>Accuse de reception envoye quand le citoyen annule son inscription.</summary>
+    /// <param name="lienActivite">URL absolue de la page de l'activite, pour se reinscrire.</param>
+    public static string Annulation(
+        string prenom, string titre, DateTime? debut, string? lieu, string lienActivite)
+    {
+        var nom = WebUtility.HtmlEncode(prenom);
+        var activite = WebUtility.HtmlEncode(titre);
+        var url = WebUtility.HtmlEncode(lienActivite);
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            <p>Votre inscription à l'activité <strong>{{activite}}</strong> est bien annulée.
+               Merci de nous avoir prévenus : votre place a été offerte à une autre personne.</p>
+            {{TableauActivite(debut, lieu)}}
+            <p>Vous changez d'idée ? Vous pouvez vous inscrire de nouveau, s'il reste des places :</p>
+            <p style="text-align:center;margin:16px 0 32px;">
+              <a href="{{url}}" style="background:#0076D5;color:#fff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;">
+                Voir l'activité
+              </a>
+            </p>
+            <p style="font-size:13px;color:#666;">Vous n'avez pas demandé cette annulation ? Communiquez avec nous.</p>
+            """);
+    }
+
+    /// <summary>« 1 heure », « 2 heures », « 30 minutes ».</summary>
+    public static string Delai(int minutes) => minutes switch
+    {
+        60 => "1 heure",
+        _ when minutes % 60 == 0 => $"{minutes / 60} heures",
+        1 => "1 minute",
+        _ => $"{minutes} minutes"
+    };
+
     public static string SujetModification(string titre) =>
         $"Changement à l'activité : {titre}";
 

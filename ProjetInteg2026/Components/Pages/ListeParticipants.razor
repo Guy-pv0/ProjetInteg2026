@@ -106,7 +106,9 @@
             .Where(c => db.Inscriptions
                 .Any(i =>
                     i.IdActivite == idActivite &&
-                    i.IdCitoyen == c.Id))
+                    i.IdCitoyen == c.Id &&
+                    // Pas encore confirmee par courriel : pas (encore) un participant.
+                    i.Statut != ProjetInteg2026.Models.Inscription.Provisoire))
             .ToListAsync();
     }
 

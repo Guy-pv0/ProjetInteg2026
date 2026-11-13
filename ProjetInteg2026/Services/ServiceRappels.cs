@@ -97,8 +97,10 @@ public class ServiceRappels : BackgroundService
             .AsNoTracking()
             .Include(i => i.IdActiviteNavigation)
             .Include(i => i.IdCitoyenNavigation)
+            // Une inscription provisoire (pas encore confirmee par courriel) n'a pas de rappel.
             .Where(i => i.IdActiviteNavigation.DateHeur > maintenant
                      && i.IdActiviteNavigation.DateHeur <= horizon
+                     && i.Statut != Inscription.Provisoire
                      && i.IdCitoyenNavigation.Email != null)
             .ToListAsync(arret);
 

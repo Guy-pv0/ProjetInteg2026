@@ -204,6 +204,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Statut)
                 .HasColumnType("text")
                 .HasColumnName("statut");
+            entity.Property(e => e.DateExpirationConfirmation)
+                .HasColumnType("datetime")
+                .HasColumnName("dateExpirationConfirmation");
 
             entity.HasOne(d => d.IdActiviteNavigation).WithMany(p => p.Inscriptions)
                 .HasForeignKey(d => d.IdActivite)

@@ -7,6 +7,7 @@
 @inject EtatConnexion Session
 @inject JetonsInscription Jetons
 @inject ServiceReservations Reservations
+@inject ServiceNotifications Notifications
 
 <PageTitle>Annuler mon inscription</PageTitle>
 
@@ -104,6 +105,9 @@
 
             // La place liberee va a la premiere personne de la liste d'attente.
             await Reservations.PromouvoirAsync(inscription.IdActivite);
+
+            // Accuse de reception (en arriere-plan : un echec d'envoi n'annule rien).
+            Notifications.ConfirmerAnnulation(inscription);
 
             var citoyen = inscription.IdCitoyenNavigation;
             await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new

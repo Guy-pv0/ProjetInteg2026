@@ -449,6 +449,13 @@
                     TerminerFormulaire(L["RegistrationConfirmed"]);
                     break;
 
+                case ResultatDemande.ConfirmationRequise:
+                    // Pas connecte : la place est gardee le temps de cliquer
+                    // sur le lien du courriel (envoye par le service).
+                    OublierReservation();
+                    TerminerFormulaire(L["RegistrationPendingConfirmation", (int)Reservations.DureeConfirmation.TotalMinutes]);
+                    break;
+
                 case ResultatDemande.EnAttente:
                     TerminerFormulaire(L["WaitingListJoined", demande.Position ?? 0]);
                     break;

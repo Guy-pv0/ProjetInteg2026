@@ -43,11 +43,28 @@ public sealed class ServiceReservationsTests : IDisposable
         Telephone = "819-555-0000"
     };
 
+    /// <summary>Courriel du compte connecte : l'inscription est confirmee sans passer par le courriel.</summary>
+    private static string Connecte(string prenom) => $"{prenom.ToLowerInvariant()}@exemple.ca";
+
     private async Task ExpirerReservationsAsync()
     {
         await using var db = _bd.CreateDbContext();
         await db.ReservationsPlace.ExecuteUpdateAsync(r =>
             r.SetProperty(x => x.DateExpiration, DateTime.UtcNow.AddMinutes(-1)));
+    }
+
+    private async Task ExpirerConfirmationsAsync()
+    {
+        await using var db = _bd.CreateDbContext();
+        await db.Inscriptions
+            .Where(i => i.Statut == Inscription.Provisoire)
+            .ExecuteUpdateAsync(r => r.SetProperty(x => x.DateExpirationConfirmation, DateTime.UtcNow.AddMinutes(-1)));
+    }
+
+    private async Task<Inscription> LireInscriptionAsync(int id)
+    {
+        await using var db = _bd.CreateDbContext();
+        return await db.Inscriptions.AsNoTracking().SingleAsync(i => i.Id == id);
     }
 
     [Fact]
@@ -87,9 +104,10 @@ public sealed class ServiceReservationsTests : IDisposable
         var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
         var reservation = await _service.ReserverAsync(activite.Id);
 
-        var demande = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+        var demande = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), Connecte("Ana"));
 
         Assert.Equal(ResultatDemande.Inscrit, demande.Resultat);
+        Assert.Equal(Inscription.Confirmee, (await LireInscriptionAsync(demande.IdInscription!.Value)).Statut);
         var etat = await _service.ObtenirEtatAsync(activite.Id);
         Assert.Equal(1, etat.Inscrits);
         Assert.Equal(0, etat.Reservees);
@@ -111,7 +129,7 @@ public sealed class ServiceReservationsTests : IDisposable
     {
         var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
         var reservation = await _service.ReserverAsync(activite.Id);
-        var inscrit = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+        var inscrit = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), Connecte("Ana"));
 
         var bob = await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Bob"), null);
         var chloe = await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Chloe"), null);
@@ -132,7 +150,10 @@ public sealed class ServiceReservationsTests : IDisposable
         {
             var nouvelInscrit = await db.Inscriptions.Include(i => i.IdCitoyenNavigation).SingleAsync();
             Assert.Equal("Bob", nouvelInscrit.IdCitoyenNavigation.Prenom);
-            Assert.Equal(Inscription.Confirmee, nouvelInscrit.Statut);
+
+            // Bob n'a pas de compte : la place lui est gardee le temps de confirmer.
+            Assert.Equal(Inscription.Provisoire, nouvelInscrit.Statut);
+            Assert.NotNull(nouvelInscrit.DateExpirationConfirmation);
         }
 
         var chloeEncore = await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Chloe"), null);
@@ -142,7 +163,9 @@ public sealed class ServiceReservationsTests : IDisposable
         var avis = Assert.Single(courriels);
         Assert.Equal("bob@exemple.ca", avis.Destinataire);
         Assert.Contains("place", avis.Sujet);
-        Assert.Contains("https://site.test/AnnulerInscription?jeton=", avis.Corps);
+        Assert.Contains("confirmez", avis.Sujet);
+        Assert.Contains("https://site.test/ConfirmerInscription?jeton=", avis.Corps);
+        Assert.Contains("1 heure", avis.Corps);
     }
 
     [Fact]
@@ -176,7 +199,7 @@ public sealed class ServiceReservationsTests : IDisposable
         var reservation = await _service.ReserverAsync(activite.Id);
         await ExpirerReservationsAsync();
 
-        var demande = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+        var demande = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), Connecte("Ana"));
 
         Assert.Equal(ResultatDemande.Inscrit, demande.Resultat);
     }
@@ -203,7 +226,7 @@ public sealed class ServiceReservationsTests : IDisposable
     {
         var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
 
-        var demande = await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Ana"), null);
+        var demande = await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Ana"), Connecte("Ana"));
 
         Assert.Equal(ResultatDemande.Inscrit, demande.Resultat);
         Assert.NotNull(demande.IdInscription);
@@ -215,10 +238,10 @@ public sealed class ServiceReservationsTests : IDisposable
     {
         var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 5);
         var r1 = await _service.ReserverAsync(activite.Id);
-        await _service.ConfirmerAsync(activite.Id, r1.Jeton!, Formulaire("Ana"), null);
+        await _service.ConfirmerAsync(activite.Id, r1.Jeton!, Formulaire("Ana"), Connecte("Ana"));
 
         var r2 = await _service.ReserverAsync(activite.Id);
-        var doublon = await _service.ConfirmerAsync(activite.Id, r2.Jeton!, Formulaire("Ana"), null);
+        var doublon = await _service.ConfirmerAsync(activite.Id, r2.Jeton!, Formulaire("Ana"), Connecte("Ana"));
 
         Assert.Equal(ResultatDemande.DejaInscrit, doublon.Resultat);
         var etat = await _service.ObtenirEtatAsync(activite.Id);
@@ -241,7 +264,7 @@ public sealed class ServiceReservationsTests : IDisposable
     {
         var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
         var reservation = await _service.ReserverAsync(activite.Id);
-        await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+        await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), Connecte("Ana"));
         await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Bob"), null);
 
         // Toujours en attente pendant que l'activite est a venir : aucun avis.
@@ -288,7 +311,7 @@ public sealed class ServiceReservationsTests : IDisposable
     {
         var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 5);
         var r1 = await _service.ReserverAsync(activite.Id);
-        await _service.ConfirmerAsync(activite.Id, r1.Jeton!, Formulaire("Ana"), null);
+        await _service.ConfirmerAsync(activite.Id, r1.Jeton!, Formulaire("Ana"), Connecte("Ana"));
         await _service.ReserverAsync(activite.Id);
 
         Assert.Equal(2, (await _service.ObtenirPlacesPrisesAsync())[activite.Id]);
@@ -296,5 +319,175 @@ public sealed class ServiceReservationsTests : IDisposable
         // Une reservation expiree ne compte plus.
         await ExpirerReservationsAsync();
         Assert.Equal(1, (await _service.ObtenirPlacesPrisesAsync())[activite.Id]);
+    }
+
+    [Fact]
+    public async Task Confirmer_SansConnexion_ProvisoireEtCourrielDeConfirmation()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
+        var reservation = await _service.ReserverAsync(activite.Id);
+
+        var demande = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+
+        Assert.Equal(ResultatDemande.ConfirmationRequise, demande.Resultat);
+        var inscription = await LireInscriptionAsync(demande.IdInscription!.Value);
+        Assert.Equal(Inscription.Provisoire, inscription.Statut);
+        Assert.InRange(inscription.DateExpirationConfirmation!.Value, DateTime.UtcNow.AddMinutes(59), DateTime.UtcNow.AddMinutes(61));
+
+        // Le courriel part en arriere-plan sur la meme connexion SQLite : on l'attend.
+        var courriel = Assert.Single(await _boite.AttendreAsync(1));
+
+        // La place provisoire compte comme prise.
+        Assert.Equal(ResultatReservation.Complete, (await _service.ReserverAsync(activite.Id)).Resultat);
+
+        Assert.Equal("ana@exemple.ca", courriel.Destinataire);
+        Assert.Contains("Confirmez", courriel.Sujet);
+        Assert.Contains("https://site.test/ConfirmerInscription?jeton=", courriel.Corps);
+    }
+
+    [Fact]
+    public async Task ConfirmerInscription_DansLeDelai_DevientConfirmee()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
+        var reservation = await _service.ReserverAsync(activite.Id);
+        var demande = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+        await _boite.AttendreAsync(1);
+
+        Assert.Equal(ResultatConfirmation.Confirmee, await _service.ConfirmerInscriptionAsync(demande.IdInscription!.Value));
+
+        var inscription = await LireInscriptionAsync(demande.IdInscription.Value);
+        Assert.Equal(Inscription.Confirmee, inscription.Statut);
+        Assert.Null(inscription.DateExpirationConfirmation);
+
+        // Deuxieme clic sur le lien, et passage de la tache de fond : rien ne change.
+        Assert.Equal(ResultatConfirmation.DejaConfirmee, await _service.ConfirmerInscriptionAsync(demande.IdInscription.Value));
+        await _service.TraiterAsync();
+        Assert.Equal(1, (await _service.ObtenirEtatAsync(activite.Id)).Inscrits);
+    }
+
+    [Fact]
+    public async Task ConfirmerInscription_DelaiDepasse_Expiree()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
+        var reservation = await _service.ReserverAsync(activite.Id);
+        var demande = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+        await _boite.AttendreAsync(1);
+        await ExpirerConfirmationsAsync();
+
+        // Pas encore nettoyee par la tache de fond : le lien est quand meme refuse.
+        Assert.Equal(ResultatConfirmation.Expiree, await _service.ConfirmerInscriptionAsync(demande.IdInscription!.Value));
+
+        await _service.TraiterAsync();
+        Assert.Equal(ResultatConfirmation.Expiree, await _service.ConfirmerInscriptionAsync(demande.IdInscription.Value));
+    }
+
+    [Fact]
+    public async Task Traiter_ConfirmationExpiree_LibereLaPlaceEtAviseLeSuivant()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
+        var reservation = await _service.ReserverAsync(activite.Id);
+        var ana = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), null);
+        await _boite.AttendreAsync(1);
+        var bob = await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Bob"), null);
+        Assert.Equal(ResultatDemande.EnAttente, bob.Resultat);
+
+        await ExpirerConfirmationsAsync();
+        await _service.TraiterAsync();
+
+        // Ana : demande de confirmation puis avis d'expiration. Bob : place a confirmer.
+        var courriels = await _boite.AttendreAsync(3);
+
+        // Ana est retiree ; Bob obtient la place, provisoirement lui aussi.
+        await using (var db = _bd.CreateDbContext())
+        {
+            Assert.False(await db.Inscriptions.AnyAsync(i => i.Id == ana.IdInscription));
+            var nouvelle = await db.Inscriptions.Include(i => i.IdCitoyenNavigation).SingleAsync();
+            Assert.Equal("Bob", nouvelle.IdCitoyenNavigation.Prenom);
+            Assert.Equal(Inscription.Provisoire, nouvelle.Statut);
+        }
+
+        Assert.Equal(0, (await _service.ObtenirEtatAsync(activite.Id)).EnAttente);
+
+        Assert.Equal(3, courriels.Count);
+        Assert.Contains(courriels, c => c.Destinataire == "ana@exemple.ca" && c.Sujet.Contains("non confirmée")
+                                     && c.Corps.Contains($"https://site.test/Detail/{activite.Id}"));
+        Assert.Contains(courriels, c => c.Destinataire == "bob@exemple.ca" && c.Sujet.Contains("place s'est libérée")
+                                     && c.Corps.Contains("https://site.test/ConfirmerInscription?jeton="));
+
+        // Passage suivant : personne n'est avise deux fois.
+        Assert.Empty(await _service.ExpirerConfirmationsAsync());
+    }
+
+    [Fact]
+    public async Task ListeAttente_CompteValide_InscritSansConfirmation()
+    {
+        await Fabrique.AjouterUtilisateurAsync(_bd, courriel: "bob@exemple.ca");
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
+        var reservation = await _service.ReserverAsync(activite.Id);
+        var ana = await _service.ConfirmerAsync(activite.Id, reservation.Jeton!, Formulaire("Ana"), Connecte("Ana"));
+        await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Bob"), null);
+
+        await using (var db = _bd.CreateDbContext())
+        {
+            await db.Inscriptions.Where(i => i.Id == ana.IdInscription).ExecuteDeleteAsync();
+        }
+
+        Assert.Equal(1, await _service.PromouvoirAsync(activite.Id));
+        var avis = Assert.Single(await _boite.AttendreAsync(1));
+
+        await using (var db = _bd.CreateDbContext())
+        {
+            var inscription = await db.Inscriptions.SingleAsync();
+            Assert.Equal(Inscription.Confirmee, inscription.Statut);
+            Assert.Null(inscription.DateExpirationConfirmation);
+        }
+
+        Assert.Equal("bob@exemple.ca", avis.Destinataire);
+        Assert.Contains("https://site.test/AnnulerInscription?jeton=", avis.Corps);
+        Assert.DoesNotContain("ConfirmerInscription", avis.Corps);
+    }
+
+    [Fact]
+    public async Task Confirmer_DejaProvisoire_RenvoieLeLienPuisConfirmeUneFoisConnecte()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 5);
+        var r1 = await _service.ReserverAsync(activite.Id);
+        var premiere = await _service.ConfirmerAsync(activite.Id, r1.Jeton!, Formulaire("Ana"), null);
+        await _boite.AttendreAsync(1);
+        var expiration = (await LireInscriptionAsync(premiere.IdInscription!.Value)).DateExpirationConfirmation;
+
+        // Formulaire soumis de nouveau sans etre connecte : meme inscription, delai inchange.
+        var r2 = await _service.ReserverAsync(activite.Id);
+        var seconde = await _service.ConfirmerAsync(activite.Id, r2.Jeton!, Formulaire("Ana"), null);
+        Assert.Equal(2, (await _boite.AttendreAsync(2)).Count);
+
+        Assert.Equal(new Demande(ResultatDemande.ConfirmationRequise, premiere.IdInscription), seconde);
+        Assert.Equal(expiration, (await LireInscriptionAsync(premiere.IdInscription.Value)).DateExpirationConfirmation);
+
+        // Une fois connectee, la meme demande confirme l'inscription.
+        var r3 = await _service.ReserverAsync(activite.Id);
+        var connectee = await _service.ConfirmerAsync(activite.Id, r3.Jeton!, Formulaire("Ana"), Connecte("Ana"));
+
+        Assert.Equal(new Demande(ResultatDemande.Inscrit, premiere.IdInscription), connectee);
+        Assert.Equal(Inscription.Confirmee, (await LireInscriptionAsync(premiere.IdInscription.Value)).Statut);
+
+        var etat = await _service.ObtenirEtatAsync(activite.Id);
+        Assert.Equal(1, etat.Inscrits);
+        Assert.Equal(0, etat.Reservees);
+    }
+
+    [Fact]
+    public async Task RejoindreListeAttente_PlaceLibreSansConnexion_Provisoire()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 1);
+
+        var demande = await _service.RejoindreListeAttenteAsync(activite.Id, Formulaire("Ana"), null);
+
+        Assert.Equal(ResultatDemande.ConfirmationRequise, demande.Resultat);
+        Assert.Equal(Inscription.Provisoire, (await LireInscriptionAsync(demande.IdInscription!.Value)).Statut);
+
+        // Un seul courriel : la demande de confirmation, pas « une place s'est liberee ».
+        var courriel = Assert.Single(await _boite.AttendreAsync(1));
+        Assert.Contains("Confirmez", courriel.Sujet);
     }
 }
