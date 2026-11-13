@@ -83,33 +83,32 @@
         <a href="Activites_Creee/@idAdmin" class="btn btn-primary">@L["CreateActivity"]</a>
     </div>
 
-    <div class="admin-grid">
+    <ul class="activity-list">
         @foreach (var activite in activites)
         {
             int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
             int capaciteMax = activite.CapaciteMax ?? 0;
             int placesRestantes = capaciteMax - nombreInscriptions;
 
-            <div @key="activite.Id" class="card admin-card activity-admin-card">
-                <img src="@activite.ImageRef" alt="Activité" class="card-img-top admin-card-img" />
-                <div class="card-body admin-card-body">
-                    <h3 class="card-title admin-card-title titre">@TitreActiviteAffiche(activite)</h3>
-                    <p class="texte-courrant proposal-meta">
-                        @activite.DateHeur?.ToString("g", CultureInfo.CurrentCulture)<br />
-                        @activite.Lieu
-                    </p>
-                    <p class="texte-courrant proposal-meta">
-                        <span class="activity-places">@placesRestantes / @capaciteMax</span> @L["Places"]
-                    </p>
-                    <div class="admin-card-actions">
-                        <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
-                        <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
-                        <a href="Participants/@activite.Id" class="btn btn-primary texte-courrant">@L["ViewParticipants"]</a>
-                    </div>
+            <li @key="activite.Id" class="activity-row">
+                <img src="@activite.ImageRef" alt="" class="activity-row-img" />
+                <div class="activity-row-info">
+                    @* Le titre mene a la liste des participants (ancien bouton "Voir les participants"). *@
+                    <a href="Participants/@activite.Id" class="activity-row-title titre" title="@L["ViewParticipants"]">@TitreActiviteAffiche(activite)</a>
+                    <span class="texte-courrant activity-row-meta">
+                        @activite.DateHeur?.ToString("g", CultureInfo.CurrentCulture) · @activite.Lieu
+                    </span>
                 </div>
-            </div>
+                <span class="texte-courrant activity-row-places">
+                    <span class="activity-places">@placesRestantes / @capaciteMax</span> @L["Places"]
+                </span>
+                <div class="activity-row-actions">
+                    <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
+                    <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
+                </div>
+            </li>
         }
-    </div>
+    </ul>
 
     @* Traduction des categories : moderateur et plus. *@
     @if (Etat.isModerateur)
