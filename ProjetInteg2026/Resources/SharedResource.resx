@@ -155,6 +155,7 @@
   <data name="ProposalDateInPast" xml:space="preserve"><value>La date de l'activité doit être dans le futur.</value></data>
   <data name="ProposalError" xml:space="preserve"><value>Une erreur s'est produite lors de l'envoi. Veuillez réessayer.</value></data>
   <data name="PendingProposals" xml:space="preserve"><value>Propositions en attente</value></data>
+  <data name="RefreshProposals" xml:space="preserve"><value>Actualiser</value></data>
   <data name="NoPendingProposals" xml:space="preserve"><value>Aucune proposition en attente.</value></data>
   <data name="Places" xml:space="preserve"><value>places</value></data>
   <data name="ProposedBy" xml:space="preserve"><value>Proposée par {0}</value></data>
@@ -218,4 +219,63 @@
   <data name="RegistrationConfirmed" xml:space="preserve"><value>Votre inscription est confirmée ! Un courriel de confirmation vous a été envoyé.</value></data>
   <data name="WaitingListJoined" xml:space="preserve"><value>Vous êtes sur la liste d'attente, en position {0}. Vous recevrez un courriel si une place se libère.</value></data>
   <data name="AlreadyOnWaitingList" xml:space="preserve"><value>Vous êtes déjà sur la liste d'attente de cette activité (position {0}).</value></data>
+  <data name="ActivityHistory" xml:space="preserve"><value>Historique des activités</value></data>
+  <data name="RefreshActivityHistory" xml:space="preserve"><value>Actualiser l'historique</value></data>
+  <data name="NoActivityHistory" xml:space="preserve"><value>Aucune entrée d'historique ne correspond aux critères.</value></data>
+  <data name="ActivityHistoryLoadFailed" xml:space="preserve"><value>Impossible de charger l'historique des activités.</value></data>
+  <data name="ActivityHistoryDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ActivityHistoryAction" xml:space="preserve"><value>Action</value></data>
+  <data name="ActivityHistoryActivity" xml:space="preserve"><value>ID de l'activité</value></data>
+  <data name="ActivityHistoryActor" xml:space="preserve"><value>Effectué par</value></data>
+  <data name="ActivityHistoryDetails" xml:space="preserve"><value>Détails</value></data>
+  <data name="ViewActivityHistoryDetails" xml:space="preserve"><value>Voir les détails</value></data>
+  <data name="PreviousActivityHistoryPage" xml:space="preserve"><value>Précédent</value></data>
+  <data name="NextActivityHistoryPage" xml:space="preserve"><value>Suivant</value></data>
+  <data name="ActivityHistoryPage" xml:space="preserve"><value>Page {0} de {1}</value></data>
+  <data name="ActivityHistoryUserId" xml:space="preserve"><value>Compte #{0}</value></data>
+  <data name="UnknownActivityHistoryActor" xml:space="preserve"><value>Utilisateur inconnu</value></data>
+  <data name="UndoActivityModification" xml:space="preserve"><value>Rétablir l'état précédent</value></data>
+  <data name="ConfirmUndoActivityModification" xml:space="preserve"><value>Confirmez-vous le rétablissement de l'état antérieur ? Seule la dernière action de cette activité peut être annulée.</value></data>
+  <data name="CancelUndoActivityModification" xml:space="preserve"><value>Garder l'état actuel</value></data>
+  <data name="ActivityModificationUndone" xml:space="preserve"><value>L'état précédent a été rétabli et cette action a été ajoutée à l'historique.</value></data>
+  <data name="ActivityModificationUndoUnavailable" xml:space="preserve"><value>Cette modification ne peut pas être annulée : une action plus récente existe ou les données ont changé.</value></data>
+  <data name="ActivityModificationUndoFailed" xml:space="preserve"><value>Impossible de rétablir l'état précédent.</value></data>
+  <data name="ActivityHistoryActionFilter" xml:space="preserve"><value>Filtrer par action</value></data>
+  <data name="ActivityHistoryAllActions" xml:space="preserve"><value>Toutes les actions</value></data>
+  <data name="ActivityHistoryCreated" xml:space="preserve"><value>Création</value></data>
+  <data name="ActivityHistoryModified" xml:space="preserve"><value>Modification</value></data>
+  <data name="ActivityHistoryDeleted" xml:space="preserve"><value>Suppression</value></data>
+  <data name="ActivityHistorySearchActor" xml:space="preserve"><value>Effectué par</value></data>
+  <data name="ActivityHistorySearchAll" xml:space="preserve"><value>Recherche dans tout l'historique</value></data>
+  <data name="ActivityHistoryFromDate" xml:space="preserve"><value>Du</value></data>
+  <data name="ActivityHistoryToDate" xml:space="preserve"><value>Au</value></data>
+  <data name="SearchActivityHistory" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="ClearActivityHistoryFilters" xml:space="preserve"><value>Effacer les filtres</value></data>
+  <data name="ActivityHistoryInvalidDateRange" xml:space="preserve"><value>La date de début doit être antérieure ou égale à la date de fin.</value></data>
+  <data name="ActivityHistoryInvalidAction" xml:space="preserve"><value>Le filtre d'action sélectionné n'est pas valide.</value></data>
+  <data name="ActivityHistoryDetailsUnavailable" xml:space="preserve"><value>Les détails ne peuvent pas être affichés.</value></data>
+  <data name="ActivityHistoryNoValue" xml:space="preserve"><value>Aucune valeur</value></data>
+  <data name="ActivityHistoryBefore" xml:space="preserve"><value>Avant</value></data>
+  <data name="ActivityHistoryAfter" xml:space="preserve"><value>Après</value></data>
+  <data name="ActivityHistoryActivityDetails" xml:space="preserve"><value>Activité</value></data>
+  <data name="ActivityHistoryActivityId" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="ActivityHistoryTitle" xml:space="preserve"><value>Titre</value></data>
+  <data name="ActivityHistoryDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="ActivityHistoryTranslation" xml:space="preserve"><value>Traduction</value></data>
+  <data name="ActivityHistoryTranslations" xml:space="preserve"><value>Traductions</value></data>
+  <data name="ActivityHistoryCustomFields" xml:space="preserve"><value>Champs supplémentaires</value></data>
+  <data name="ActivityHistoryCustomField" xml:space="preserve"><value>Champ supplémentaire</value></data>
+  <data name="ActivityHistoryCustomFieldId" xml:space="preserve"><value>Identifiant du champ</value></data>
+  <data name="ActivityHistoryLanguage" xml:space="preserve"><value>Langue</value></data>
+  <data name="ActivityHistoryTextValue" xml:space="preserve"><value>Valeur texte</value></data>
+  <data name="ActivityHistoryNumberValue" xml:space="preserve"><value>Valeur numérique</value></data>
+  <data name="ActivityHistoryDateValue" xml:space="preserve"><value>Valeur date</value></data>
+  <data name="ActivityHistoryBooleanValue" xml:space="preserve"><value>Valeur oui/non</value></data>
+  <data name="ActivityHistoryProposalId" xml:space="preserve"><value>Proposition liée</value></data>
+  <data name="ActivityHistoryProposerName" xml:space="preserve"><value>Nom du proposant</value></data>
+  <data name="ActivityHistoryProposerFirstName" xml:space="preserve"><value>Prénom du proposant</value></data>
+  <data name="ActivityHistoryProposerEmail" xml:space="preserve"><value>Courriel du proposant</value></data>
+  <data name="ActivityHistoryProposerPhone" xml:space="preserve"><value>Téléphone du proposant</value></data>
+  <data name="ActivityHistoryUndoReference" xml:space="preserve"><value>Modification annulée</value></data>
+  <data name="ActivityHistoryItem" xml:space="preserve"><value>Élément {0}</value></data>
 </root>

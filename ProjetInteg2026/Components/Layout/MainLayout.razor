@@ -15,7 +15,7 @@
                 <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
                     <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> @L["Home"]
                 </NavLink>
-                @if (!Etat.isGestionnaire)
+                @if (!Etat.isPersonnel)
                 {
                     <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="ProposerActivite">
                         <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["ProposeActivity"]
@@ -23,20 +23,22 @@
                 }
                 @if (Etat.isConnected)
                 {
-                    @if (Etat.isAdmin || Etat.isMod || Etat.isGestionnaire)
+                    @if (Etat.isPersonnel)
                     {
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienAdmin">
                             <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> @L["Admin"]
                         </NavLink>
-                          }
-                           @if (Etat.isAdmin)
-                            {
+                    }
+                    @if (Etat.isAdmin)
+                    {
+                        <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienHistoriqueActivites">
+                            @L["ActivityHistory"]
+                        </NavLink>
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Inscription">
                             <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["CreateAccount"]
                         </NavLink>
-                          }
+                    }
 
-                  
                     <button type="button" class="nav-link texte-courrant btn btn-link" style="font-size: 1rem; color: #ffffff; text-decoration: none;" @onclick="Deconnexion">
                         <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["Logout"]
                     </button>
@@ -79,13 +81,13 @@
                 <nav class="footer-column" aria-label="@L["FooterNavigation"]">
                         <h3 class="titre" style="font-size: 1.5rem;">@L["Navigation"]</h3>
                         <NavLink href="" Match="NavLinkMatch.All" class="texte-courrant">@L["Home"]</NavLink>
-                    @if (!Etat.isGestionnaire)
+                    @if (!Etat.isPersonnel)
                     {
                         <NavLink href="ProposerActivite" class="texte-courrant">@L["ProposeActivity"]</NavLink>
                     }
                     @if (Etat.isConnected)
                     {
-                        <button type="button" class="texte-courrant btn btn-link p-0 text-start" style="text-decoration: none;" @onclick="Deconnexion"></button>
+                        <button type="button" class="texte-courrant btn btn-link p-0 text-start" style="text-decoration: none;" @onclick="Deconnexion">@L["Logout"]</button>
                     }
                     else
                     {
@@ -139,6 +141,7 @@
 
     // La route Admin exige l'id de l'utilisateur connecte.
     private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+    private string LienHistoriqueActivites => $"/Admin/{Etat.Utilisateur?.Id}/HistoriqueActivites";
 
     private string LienCulture(string culture)
     {

@@ -27,51 +27,49 @@
                     @L["PendingProposals"]
                     <span class="badge proposals-count">@propositions.Count</span>
                 </h2>
+                <button type="button" class="btn btn-outline-primary" @onclick="RechargerPropositions">
+                    @L["RefreshProposals"]
+                </button>
             </div>
 
             @if (!string.IsNullOrEmpty(messagePropositions))
             {
                 <div class="alert @classeMessagePropositions texte-courrant" role="status">@messagePropositions</div>
             }
-
-        @if (!string.IsNullOrEmpty(messagePropositions))
-        {
-            <div class="alert @classeMessagePropositions texte-courrant" role="status">@messagePropositions</div>
-        }
-
-        else if (propositions.Count == 0)
-        {
-            <div class="alert alert-light border texte-courrant">@L["NoPendingProposals"]</div>
-        }
-        else
-        {
-            <div class="admin-grid">
-                @foreach (var proposition in propositions)
-                {
-                    <div @key="proposition.Id" class="card admin-card proposal-card">
-                        @if (!string.IsNullOrEmpty(proposition.ImageRef))
-                        {
-                            <img src="@proposition.ImageRef" alt="" class="card-img-top admin-card-img" />
-                        }
-                        <div class="card-body admin-card-body">
-                            <h3 class="card-title admin-card-title titre">@proposition.Titre</h3>
-                            <p class="texte-courrant proposal-meta">
-                                @proposition.DateHeur?.ToString("g", CultureInfo.CurrentCulture)<br />
-                                @proposition.Lieu · @proposition.CapaciteMax @L["Places"]
-                            </p>
-                            <p class="texte-courrant proposal-description">@proposition.Description</p>
-                            <p class="texte-courrant proposal-meta">
-                                @L["ProposedBy", string.Join(" ", new[] { proposition.PrenomProposeur, proposition.NomProposeur }.Where(nom => !string.IsNullOrWhiteSpace(nom)))]<br />
-                                <a href="mailto:@proposition.CourrielProposeur">@proposition.CourrielProposeur</a>
-                                @if (!string.IsNullOrWhiteSpace(proposition.TelephoneProposeur))
-                                {
-                                    <br /><a href="tel:@proposition.TelephoneProposeur">@proposition.TelephoneProposeur</a>
-                                }
-                            </p>
-                            <div class="admin-card-actions">
-                                <button type="button" class="btn btn-success texte-courrant" disabled="@enTraitement" @onclick="() => AccepterProposition(proposition.Id)">@L["Accept"]</button>
-                                <a href="/Propositions/@proposition.Id" class="btn btn-warning texte-courrant">@L["Modify"]</a>
-                                <button type="button" class="btn btn-danger texte-courrant" disabled="@enTraitement" @onclick="() => OuvrirPopupRefus(proposition.Id)">@L["Refuse"]</button>
+            else if (propositions.Count == 0)
+            {
+                <div class="alert alert-light border texte-courrant">@L["NoPendingProposals"]</div>
+            }
+            else
+            {
+                <div class="admin-grid">
+                    @foreach (var proposition in propositions)
+                    {
+                        <div @key="proposition.Id" class="card admin-card proposal-card">
+                            @if (!string.IsNullOrEmpty(proposition.ImageRef))
+                            {
+                                <img src="@proposition.ImageRef" alt="" class="card-img-top admin-card-img" />
+                            }
+                            <div class="card-body admin-card-body">
+                                <h3 class="card-title admin-card-title titre">@proposition.Titre</h3>
+                                <p class="texte-courrant proposal-meta">
+                                    @proposition.DateHeur?.ToString("g", CultureInfo.CurrentCulture)<br />
+                                    @proposition.Lieu · @proposition.CapaciteMax @L["Places"]
+                                </p>
+                                <p class="texte-courrant proposal-description">@proposition.Description</p>
+                                <p class="texte-courrant proposal-meta">
+                                    @L["ProposedBy", string.Join(" ", new[] { proposition.PrenomProposeur, proposition.NomProposeur }.Where(nom => !string.IsNullOrWhiteSpace(nom)))]<br />
+                                    <a href="mailto:@proposition.CourrielProposeur">@proposition.CourrielProposeur</a>
+                                    @if (!string.IsNullOrWhiteSpace(proposition.TelephoneProposeur))
+                                    {
+                                        <br /><a href="tel:@proposition.TelephoneProposeur">@proposition.TelephoneProposeur</a>
+                                    }
+                                </p>
+                                <div class="admin-card-actions">
+                                    <button type="button" class="btn btn-success texte-courrant" disabled="@enTraitement" @onclick="() => AccepterProposition(proposition.Id)">@L["Accept"]</button>
+                                    <a href="/Propositions/@proposition.Id" class="btn btn-warning texte-courrant">@L["Modify"]</a>
+                                    <button type="button" class="btn btn-danger texte-courrant" disabled="@enTraitement" @onclick="() => OuvrirPopupRefus(proposition.Id)">@L["Refuse"]</button>
+                                </div>
                             </div>
                         </div>
                     }
@@ -199,16 +197,7 @@
         }
 
         await ChargerActivites();
-        try
-        {
-            propositions = await Propositions.ListerEnAttenteAsync();
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Chargement des propositions en attente impossible");
-            messagePropositions = "Impossible de charger les propositions. Vérifiez les journaux et la configuration de la base de données.";
-            classeMessagePropositions = "alert-danger";
-        }
+        await RechargerPropositions();
 
         await using var db = await DbFactory.CreateDbContextAsync();
 
@@ -232,6 +221,23 @@
                 Nombre = g.Count()
             })
             .ToDictionaryAsync(x => x.IdActivite, x => x.Nombre);
+
+    }
+
+    private async Task RechargerPropositions()
+    {
+        messagePropositions = null;
+
+        try
+        {
+            propositions = await Propositions.ListerEnAttenteAsync();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Chargement des propositions en attente impossible");
+            messagePropositions = "Impossible de charger les propositions. Vérifiez les journaux et la configuration de la base de données.";
+            classeMessagePropositions = "alert-danger";
+        }
     }
 
     private async Task ChargerActivites()
@@ -333,15 +339,20 @@
             return;
         }
 
-        var instantane = ServiceArchive.Instantane(activite);
         var traductions = await db.ActiviteTraductions
             .Where(traduction => traduction.IdActivite == id)
             .ToListAsync();
+        var valeursSupplementaires = await db.ValeurChampSupplementaire
+            .Include(valeur => valeur.ChampSupplementaire)
+            .Where(valeur => valeur.IdActivite == id)
+            .ToListAsync();
+        var instantane = ServiceArchive.InstantaneComplet(activite, traductions, valeursSupplementaires);
         db.ActiviteTraductions.RemoveRange(traductions);
         db.Activites.Remove(activite);
 
         try
         {
+            Archive.Ajouter(db, ServiceArchive.Suppression, ServiceArchive.TypeActivite, id, instantane);
             await db.SaveChangesAsync();
         }
         catch (DbUpdateException exception)
@@ -351,7 +362,6 @@
             return;
         }
 
-        await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Activité", id, instantane);
         activites.RemoveAll(item => item.Id == id);
         ClosePopup();
     }
