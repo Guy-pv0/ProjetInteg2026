@@ -1,0 +1,104 @@
+@page "/MotDePasseOublie"
+@using ProjetInteg2026.Services
+@inject AuthService AuthService
+@inject ServiceCourriel Courriel
+@inject NavigationManager Navigation
+@inject ILogger<MotDePasseOublie> Journal
+@inject Microsoft.Extensions.Options.IOptions<OptionsCourriel> OptionsCourriel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
+<PageTitle>@L["ForgotPasswordTitle"]</PageTitle>
+
+<div class="mot-de-passe">
+
+    <h1 class="titre">@L["ForgotPasswordTitle"]</h1>
+
+    @if (envoye)
+    {
+        <div class="alert alert-success texte-courrant" role="alert">
+            @string.Format(L["ResetLinkSent"], MinutesValidite)
+        </div>
+
+        @if (!Courriel.EnvoiReel)
+        {
+            <div class="alert alert-info texte-courrant" role="alert">@L["SmtpNotConfigured"]</div>
+        }
+
+        <a href="/Connexion" class="btn btn-primary texte-courrant">@L["BackToLogin"]</a>
+    }
+    else
+    {
+        <p class="texte-courrant">@L["ForgotPasswordInstructions"]</p>
+
+        <EditForm Model="@demande" OnValidSubmit="Envoyer">
+            <label class="texte-courrant">@L["UsernameOrEmail"] :</label>
+            <InputText @bind-Value="demande.Identifiant" class="form-control texte-courrant" />
+
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="alert alert-danger mt-3 texte-courrant">@message</div>
+            }
+
+            <button type="submit" class="btn btn-success mt-3 texte-courrant" disabled="@enTraitement">
+                @(enTraitement ? L["Processing"] : L["SendResetLink"])
+            </button>
+            <a href="/Connexion" class="btn btn-secondary mt-3 texte-courrant">@L["BackToLogin"]</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private int MinutesValidite => OptionsCourriel.Value.MinutesValiditeReinitialisation;
+
+    private DemandeModel demande = new();
+    private string message = "";
+    private bool enTraitement;
+    private bool envoye;
+
+    private async Task Envoyer()
+    {
+        message = "";
+
+        if (string.IsNullOrWhiteSpace(demande.Identifiant))
+        {
+            message = L["FillAllFields"];
+            return;
+        }
+
+        enTraitement = true;
+
+        try
+        {
+            var (user, jeton) = await AuthService.DemanderReinitialisationAsync(demande.Identifiant);
+
+            if (user is not null)
+            {
+                var lien = Navigation
+                    .ToAbsoluteUri($"/ReinitialiserMotDePasse?jeton={Uri.EscapeDataString(jeton!)}")
+                    .ToString();
+
+                await Courriel.EnvoyerAsync(
+                    user.Courriel!,
+                    ModelesCourriel.SujetReinitialisation,
+                    ModelesCourriel.Reinitialisation(user.Identifiant, lien, MinutesValidite));
+            }
+        }
+        catch (Exception ex)
+        {
+            // Meme message que pour un compte inexistant : la page ne doit pas
+            // permettre de deviner quelles adresses ont un compte.
+            Journal.LogError(ex, "Envoi du lien de reinitialisation pour {Identifiant} impossible", demande.Identifiant);
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+
+        envoye = true;
+    }
+
+    public class DemandeModel
+    {
+        public string Identifiant { get; set; } = "";
+    }
+}

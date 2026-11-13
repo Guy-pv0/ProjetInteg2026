@@ -18,16 +18,21 @@
 <div class="admin-page">
     <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
 
-@if (Etat.isAdmin || Etat.isMod)
-{
+    @* Les propositions des citoyens : moderateur et plus. *@
+    @if (Etat.isModerateur)
+    {
+        <section class="proposals-section">
+            <div class="admin-header">
+                <h2 class="titre" style="font-size: 3rem;">
+                    @L["PendingProposals"]
+                    <span class="badge proposals-count">@propositions.Count</span>
+                </h2>
+            </div>
 
-    <section class="proposals-section">
-        <div class="admin-header">
-            <h2 class="titre" style="font-size: 3rem;">
-                @L["PendingProposals"]
-                <span class="badge proposals-count">@propositions.Count</span>
-            </h2>
-        </div>
+            @if (!string.IsNullOrEmpty(messagePropositions))
+            {
+                <div class="alert @classeMessagePropositions texte-courrant" role="status">@messagePropositions</div>
+            }
 
         @if (!string.IsNullOrEmpty(messagePropositions))
         {
@@ -69,13 +74,12 @@
                                 <button type="button" class="btn btn-danger texte-courrant" disabled="@enTraitement" @onclick="() => OuvrirPopupRefus(proposition.Id)">@L["Refuse"]</button>
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
-        }
-    </section>
-    
-}
+                    }
+                </div>
+            }
+        </section>
+    }
+
     <div class="admin-header">
         <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">@L["ActivityList"]</h1>
         <a href="Activites_Creee/@idAdmin" class="btn btn-primary">@L["CreateActivity"]</a>
@@ -109,20 +113,24 @@
         }
     </div>
 
-    <section class="mt-5">
-        <h2 class="titre">@L["Categories"]</h2>
-        <div class="d-grid gap-3">
-            @foreach (var categorie in categoriesTraductions)
-            {
-                <div @key="categorie.Categorie.Id" class="d-flex flex-wrap align-items-center gap-3">
-                    <span class="texte-courrant">@categorie.Categorie.Nom</span>
-                    <label class="visually-hidden" for="categorie-en-@categorie.Categorie.Id" lang="en-CA">@L["CategoryNameEnglish"]</label>
-                    <input id="categorie-en-@categorie.Categorie.Id" class="form-control" maxlength="255" lang="en-CA" @bind="categorie.Traduction.Nom" />
-                    <button type="button" class="btn btn-outline-primary" @onclick="() => EnregistrerTraductionCategorie(categorie)">@L["SaveTranslation"]</button>
-                </div>
-            }
-        </div>
-    </section>
+    @* Traduction des categories : moderateur et plus. *@
+    @if (Etat.isModerateur)
+    {
+        <section class="mt-5">
+            <h2 class="titre">@L["Categories"]</h2>
+            <div class="d-grid gap-3">
+                @foreach (var categorie in categoriesTraductions)
+                {
+                    <div @key="categorie.Categorie.Id" class="d-flex flex-wrap align-items-center gap-3">
+                        <span class="texte-courrant">@categorie.Categorie.Nom</span>
+                        <label class="visually-hidden" for="categorie-en-@categorie.Categorie.Id" lang="en-CA">@L["CategoryNameEnglish"]</label>
+                        <input id="categorie-en-@categorie.Categorie.Id" class="form-control" maxlength="255" lang="en-CA" @bind="categorie.Traduction.Nom" />
+                        <button type="button" class="btn btn-outline-primary" @onclick="() => EnregistrerTraductionCategorie(categorie)">@L["SaveTranslation"]</button>
+                    </div>
+                }
+            </div>
+        </section>
+    }
 </div>
 
 @if (showPopup)
@@ -174,11 +182,19 @@
     private string? messagePropositions;
     private string classeMessagePropositions = "alert-success";
 
+    // Page de gestion commune au personnel (gestionnaire et plus) : les
+    // sections au-dessus du niveau de l'utilisateur ne sont pas rendues.
     protected override async Task OnInitializedAsync()
     {
-        if (!(Etat.isAdmin || Etat.isMod || Etat.isGestionnaire))
+        if (!Etat.isConnected)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isGestionnaire)
+        {
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 
@@ -299,6 +315,10 @@
 
     public async Task DeleteActivite(int id)
     {
+        // On revalide au moment de l'action : le rendu seul n'est pas une securite.
+        if (!Etat.isGestionnaire)
+            return;
+
         await using var db = await DbFactory.CreateDbContextAsync();
         Activite? activite = await db.Activites.FindAsync(id);
         if (activite == null)
@@ -353,6 +373,9 @@
 
     private async Task EnregistrerTraductionCategorie(CategorieTraductionEdition categorie)
     {
+        if (!Etat.isModerateur)
+            return;
+
         await using var db = await DbFactory.CreateDbContextAsync();
         var traduction = await db.CategorieTraductions.FirstOrDefaultAsync(item =>
             item.IdCategorie == categorie.Categorie.Id && item.Culture == "en-CA");

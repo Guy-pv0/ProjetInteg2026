@@ -102,4 +102,184 @@ public static class ModelesCourriel
         </html>
         """;
     }
+
+    /// <summary>« jeudi 5 novembre 2026 à 14h00 », ou « À confirmer ».</summary>
+    public static string DateHeure(DateTime? debut) =>
+        debut is null ? "À confirmer" : debut.Value.ToString("dddd d MMMM yyyy 'à' HH'h'mm", _fr);
+
+    public static string SujetConfirmationInscription(string titre) =>
+        $"Inscription confirmée : {titre}";
+
+    /// <param name="lienAnnulation">URL absolue de la page d'annulation.</param>
+    public static string ConfirmationInscription(
+        string prenom, string titre, DateTime? debut, string? lieu, string lienAnnulation)
+    {
+        var nom = WebUtility.HtmlEncode(prenom);
+        var activite = WebUtility.HtmlEncode(titre);
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            <p>Votre inscription à l'activité <strong>{{activite}}</strong> est confirmée. À bientôt !</p>
+            {{TableauActivite(debut, lieu)}}
+            <p>Vous recevrez un rappel par courriel quelques jours avant l'activité.</p>
+            {{BoutonAnnulation(lienAnnulation, "Vos plans changent ? Vous pouvez vous désinscrire en tout temps :")}}
+            """);
+    }
+
+    public static string SujetPromotionListeAttente(string titre) =>
+        $"Une place s'est libérée : {titre}";
+
+    /// <summary>Envoye quand une personne de la liste d'attente obtient une place.</summary>
+    /// <param name="lienAnnulation">URL absolue de la page d'annulation.</param>
+    public static string PromotionListeAttente(
+        string prenom, string titre, DateTime? debut, string? lieu, string lienAnnulation)
+    {
+        var nom = WebUtility.HtmlEncode(prenom);
+        var activite = WebUtility.HtmlEncode(titre);
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            <p>Bonne nouvelle ! Une place s'est libérée pour l'activité <strong>{{activite}}</strong>.
+               Comme vous étiez sur la liste d'attente, vous êtes maintenant inscrit(e).</p>
+            {{TableauActivite(debut, lieu)}}
+            <p>Vous recevrez un rappel par courriel quelques jours avant l'activité.</p>
+            {{BoutonAnnulation(lienAnnulation, "Vous ne pouvez plus y aller ? Libérez votre place pour la personne suivante :")}}
+            """);
+    }
+
+    public static string SujetListeAttenteSansPlace(string titre) =>
+        $"Aucune place ne s'est libérée : {titre}";
+
+    /// <summary>
+    /// Envoye quand l'activite commence alors que la personne est encore sur
+    /// la liste d'attente : elle n'aura pas de place et en est retiree.
+    /// </summary>
+    /// <param name="urlSite">Adresse publique du site, pour voir les autres activites.</param>
+    public static string ListeAttenteSansPlace(
+        string prenom, string titre, DateTime? debut, string? lieu, string urlSite)
+    {
+        var nom = WebUtility.HtmlEncode(prenom);
+        var activite = WebUtility.HtmlEncode(titre);
+        var site = WebUtility.HtmlEncode(urlSite);
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            <p>L'activité <strong>{{activite}}</strong> a commencé et, malheureusement, aucune place
+               ne s'est libérée pour vous. Vous avez été retiré(e) de la liste d'attente.</p>
+            {{TableauActivite(debut, lieu)}}
+            <p>Merci de votre intérêt ! D'autres activités vous attendent peut-être :
+               <a href="{{site}}">{{site}}</a></p>
+            """);
+    }
+
+    public static string SujetModification(string titre) =>
+        $"Changement à l'activité : {titre}";
+
+    /// <param name="changements">Champs modifies : libelle, ancienne et nouvelle valeur.</param>
+    /// <param name="lienAnnulation">URL absolue de la page d'annulation.</param>
+    public static string Modification(
+        string prenom, string titre, DateTime? debut, string? lieu, string? description,
+        IReadOnlyList<(string Libelle, string Avant, string Apres)> changements,
+        bool descriptionModifiee, string lienAnnulation)
+    {
+        var nom = WebUtility.HtmlEncode(prenom);
+        var activite = WebUtility.HtmlEncode(titre);
+
+        var lignes = string.Concat(changements.Select(c => $$"""
+            <tr>
+              <td style="padding:4px 16px 4px 0;color:#666;vertical-align:top;">{{WebUtility.HtmlEncode(c.Libelle)}}</td>
+              <td style="padding:4px 0;"><span style="color:#999;text-decoration:line-through;">{{WebUtility.HtmlEncode(c.Avant)}}</span><br><strong>{{WebUtility.HtmlEncode(c.Apres)}}</strong></td>
+            </tr>
+            """));
+
+        var tableau = changements.Count == 0
+            ? ""
+            : $"""<table style="border-collapse:collapse;margin:16px 0;">{lignes}</table>""";
+
+        var nouvelleDescription = descriptionModifiee && !string.IsNullOrWhiteSpace(description)
+            ? $"""
+              <p>La description a été mise à jour :</p>
+              <p style="white-space:pre-line;border-left:3px solid #68B545;padding-left:12px;">{WebUtility.HtmlEncode(description)}</p>
+              """
+            : "";
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            <p>L'activité <strong>{{activite}}</strong> à laquelle vous êtes inscrit(e) a été modifiée. Votre place est toujours réservée.</p>
+            {{tableau}}
+            {{nouvelleDescription}}
+            <p style="margin-top:24px;">Voici les informations à jour :</p>
+            {{TableauActivite(debut, lieu)}}
+            {{BoutonAnnulation(lienAnnulation, "Ces changements ne vous conviennent plus ? Libérez votre place pour quelqu'un d'autre :")}}
+            """);
+    }
+
+    public const string SujetReinitialisation = "Réinitialisez votre mot de passe";
+
+    /// <param name="lien">URL absolue de la page de reinitialisation.</param>
+    public static string Reinitialisation(string identifiant, string lien, int minutes)
+    {
+        var nom = WebUtility.HtmlEncode(identifiant);
+        var url = WebUtility.HtmlEncode(lien);
+
+        return Gabarit($$"""
+            <p>Bonjour {{nom}},</p>
+            <p>Nous avons reçu une demande pour changer le mot de passe de votre compte. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.</p>
+            <p style="text-align:center;margin:32px 0;">
+              <a href="{{url}}" style="background:#68B545;color:#fff;padding:14px 28px;border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;">
+                Choisir un nouveau mot de passe
+              </a>
+            </p>
+            <p style="font-size:13px;color:#666;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+              <a href="{{url}}">{{url}}</a>
+            </p>
+            <p style="font-size:13px;color:#666;">Ce lien expire dans {{minutes}} minutes et ne peut servir qu'une seule fois.</p>
+            <p style="font-size:13px;color:#666;">Si vous n'avez rien demandé, ignorez ce message : votre mot de passe actuel reste valide.</p>
+            """);
+    }
+
+    private static string TableauActivite(DateTime? debut, string? lieu)
+    {
+        var date = WebUtility.HtmlEncode(DateHeure(debut));
+        var endroit = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(lieu) ? "À confirmer" : lieu);
+
+        return $$"""
+            <table style="border-collapse:collapse;margin:16px 0;">
+              <tr><td style="padding:4px 16px 4px 0;color:#666;">Quand</td><td style="padding:4px 0;">{{date}}</td></tr>
+              <tr><td style="padding:4px 16px 4px 0;color:#666;">Lieu</td><td style="padding:4px 0;">{{endroit}}</td></tr>
+            </table>
+            """;
+    }
+
+    private static string BoutonAnnulation(string lienAnnulation, string invitation)
+    {
+        var url = WebUtility.HtmlEncode(lienAnnulation);
+
+        return $$"""
+            <p style="margin-top:32px;">{{WebUtility.HtmlEncode(invitation)}}</p>
+            <p style="text-align:center;margin:16px 0 32px;">
+              <a href="{{url}}" style="background:#c0392b;color:#fff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:bold;display:inline-block;">
+                Annuler mon inscription
+              </a>
+            </p>
+            <p style="font-size:13px;color:#666;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+              <a href="{{url}}">{{url}}</a>
+            </p>
+            <p style="font-size:13px;color:#666;">Vous recevez ce courriel parce que vous vous êtes inscrit(e) à cette activité.</p>
+            """;
+    }
+
+    /// <summary>Entete et cadre communs aux nouveaux courriels.</summary>
+    private static string Gabarit(string contenu) => $$"""
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head><meta charset="utf-8"></head>
+        <body style="margin:0;padding:24px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#222;">
+          <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:8px;padding:32px;">
+            <h1 style="margin:0 0 16px;font-size:24px;">Activités Trois-Rivières</h1>
+            {{contenu}}
+          </div>
+        </body>
+        </html>
+        """;
 }

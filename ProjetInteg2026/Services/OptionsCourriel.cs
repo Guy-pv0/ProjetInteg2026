@@ -32,5 +32,8 @@ public class OptionsCourriel
     /// <summary>Duree de validite du lien de validation.</summary>
     public int HeuresValiditeJeton { get; set; } = 24;
 
+    /// <summary>Duree de validite du lien « mot de passe oublie ».</summary>
+    public int MinutesValiditeReinitialisation { get; set; } = 60;
+
     public bool SmtpConfigure => !string.IsNullOrWhiteSpace(Hote);
 }

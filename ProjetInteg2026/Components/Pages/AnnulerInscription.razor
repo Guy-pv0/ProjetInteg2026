@@ -5,6 +5,8 @@
 @inject IDbContextFactory<AppDbContext> Factory
 @inject ServiceArchive Archive
 @inject EtatConnexion Session
+@inject JetonsInscription Jetons
+@inject ServiceReservations Reservations
 
 <PageTitle>Annuler mon inscription</PageTitle>
 
@@ -46,7 +48,8 @@
 @code {
     private enum Etat { Chargement, Confirmation, Annulee, Erreur }
 
-    // Le lien du courriel de rappel arrive sous la forme /AnnulerInscription?jeton=...
+    // Les liens des courriels (rappel, confirmation, modification) arrivent
+    // sous la forme /AnnulerInscription?jeton=...
     [SupplyParameterFromQuery(Name = "jeton")]
     public string? Jeton { get; set; }
 
@@ -99,12 +102,15 @@
             db.Inscriptions.Remove(inscription);
             await db.SaveChangesAsync();
 
+            // La place liberee va a la premiere personne de la liste d'attente.
+            await Reservations.PromouvoirAsync(inscription.IdActivite);
+
             var citoyen = inscription.IdCitoyenNavigation;
             await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new
             {
                 Origine = IdActivite.HasValue
                     ? "Annulation par le citoyen (portail)"
-                    : "Annulation par le citoyen (lien du rappel)",
+                    : "Annulation par le citoyen (lien d'un courriel)",
                 inscription.IdActivite,
                 inscription.IdCitoyen,
                 citoyen.Prenom,
@@ -177,10 +183,13 @@
             return null;
         }
 
+        // Jeton d'un rappel (stocke en base), sinon jeton signe d'un courriel
+        // de confirmation ou de modification.
         var idInscription = await db.Rappels
             .Where(r => r.JetonAnnulation == Jeton)
             .Select(r => (int?)r.IdInscription)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync()
+            ?? Jetons.Lire(Jeton);
 
         if (idInscription is null)
         {
