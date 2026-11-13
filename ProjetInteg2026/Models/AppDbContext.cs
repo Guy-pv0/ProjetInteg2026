@@ -307,7 +307,9 @@ public partial class AppDbContext : DbContext
                 .HasColumnName("nomProposeur");
             entity.Property(e => e.PrenomProposeur)
                 .HasMaxLength(64)
-                .HasColumnName("prenomProposeur");
+                .HasColumnName("prenomProposeur")
+                // Older proposals have no first name; the form still requires it via DataAnnotations.
+                .IsRequired(false);
             entity.Property(e => e.CourrielProposeur)
                 .HasMaxLength(255)
                 .HasColumnName("courrielProposeur");

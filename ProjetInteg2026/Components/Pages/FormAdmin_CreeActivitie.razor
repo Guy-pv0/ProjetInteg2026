@@ -222,22 +222,29 @@
         }
 
         await using var db = await DbFactory.CreateDbContextAsync();
+        await using var transaction = await db.Database.BeginTransactionAsync();
         db.Activites.Add(activite);
         await db.SaveChangesAsync();
 
+        var traductions = new List<ActiviteTraduction>();
         if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
         {
-            db.ActiviteTraductions.Add(new ActiviteTraduction
+            var traduction = new ActiviteTraduction
             {
                 IdActivite = activite.Id,
                 Culture = "en-CA",
                 Titre = titreAnglais.Trim(),
                 Description = descriptionAnglaise.Trim()
-            });
+            };
+            traductions.Add(traduction);
+            db.ActiviteTraductions.Add(traduction);
         }
 
         var idsChampsActifs = champsSupplementaires.Select(champ => champ.Id).ToHashSet();
-        foreach (var valeur in valeursSupplementaires.Where(valeur => idsChampsActifs.Contains(valeur.IdChampSupplementaire)))
+        var valeursEnregistrees = valeursSupplementaires
+            .Where(valeur => idsChampsActifs.Contains(valeur.IdChampSupplementaire))
+            .ToList();
+        foreach (var valeur in valeursEnregistrees)
         {
             valeur.IdActivite = activite.Id;
             db.ValeurChampSupplementaire.Add(valeur);
@@ -246,8 +253,13 @@
         await db.SaveChangesAsync();
 
         // Apres SaveChanges : l'id genere par la BD est maintenant connu.
-        await Archive.EnregistrerAsync(ServiceArchive.Creation, "Activité", activite.Id,
-            ServiceArchive.Instantane(activite));
+        var nomsChampsSupplementaires = champsSupplementaires
+            .ToDictionary(champ => champ.Id, champ => champ.Nom);
+        var instantane = ServiceArchive.InstantaneComplet(
+            activite, traductions, valeursEnregistrees, nomsChampsSupplementaires);
+        Archive.Ajouter(db, ServiceArchive.Creation, ServiceArchive.TypeActivite, activite.Id, instantane);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         message = L["ActivityCreatedSuccess"];
 

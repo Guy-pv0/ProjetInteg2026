@@ -32,12 +32,15 @@ public class EtatConnexion
     //  - admin        : + creation des comptes du personnel
     public bool isAdmin => Utilisateur?.Role == "admin";
     public bool isModerateur => isAdmin || Utilisateur?.Role == "moderateur";
+    public bool isMod => isModerateur;
     public bool isGestionnaire => isModerateur || Utilisateur?.Role == "gestionnaire";
 
     // Ou envoyer l'utilisateur apres la connexion, ou quand il ouvre une page
     // au-dessus de son niveau : le personnel sur sa page de gestion, les
     // citoyens sur l'accueil.
-    public string PageDeDemarrage => isGestionnaire ? $"/Admin/{Utilisateur!.Id}" : "/";
+    public bool isPersonnel => isGestionnaire;
+
+    public string PageDeDemarrage => isPersonnel ? $"/Admin/{Utilisateur!.Id}" : "/";
 
     public event Action? OnChange;
 

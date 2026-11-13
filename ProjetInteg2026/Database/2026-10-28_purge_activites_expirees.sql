@@ -33,6 +33,48 @@ BEGIN
 
     START TRANSACTION;
 
+    INSERT INTO archive (dateAction, idUtilisateur, identifiant, action, typeEntite, idEntite, details)
+    SELECT
+        NOW(),
+        NULL,
+        'Système (purge)',
+        'Suppression',
+        'Activité',
+        a.id,
+        JSON_OBJECT(
+            'Activite', JSON_OBJECT(
+                'Id', a.id,
+                'Titre', a.titre,
+                'Description', a.description,
+                'DateHeur', a.dateHeur,
+                'Lieu', a.lieu,
+                'CapaciteMax', a.capaciteMax,
+                'ImageRef', a.imageRef
+            ),
+            'Traductions', COALESCE((
+                SELECT JSON_ARRAYAGG(JSON_OBJECT(
+                    'Culture', t.culture,
+                    'Titre', t.titre,
+                    'Description', t.description
+                ))
+                FROM activite_traduction AS t
+                WHERE t.id_activite = a.id
+            ), JSON_ARRAY()),
+            'ChampsSupplementaires', COALESCE((
+                SELECT JSON_ARRAYAGG(JSON_OBJECT(
+                    'IdChampSupplementaire', v.idChampSupplementaire,
+                    'ValeurTexte', v.valeurTexte,
+                    'ValeurNombre', v.valeurNombre,
+                    'ValeurDate', v.valeurDate,
+                    'ValeurBool', v.valeurBool
+                ))
+                FROM valeur_champ_supplementaire AS v
+                WHERE v.idActivite = a.id
+            ), JSON_ARRAY())
+        )
+    FROM activite AS a
+    WHERE a.dateHeur < limite;
+
     DELETE FROM inscription
      WHERE id_activite IN (SELECT id FROM activite WHERE dateHeur < limite);
 

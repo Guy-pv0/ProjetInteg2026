@@ -140,15 +140,18 @@ public class ServicePropositions
         db.Activites.Add(activite);
         await db.SaveChangesAsync();
 
+        var traductions = new List<ActiviteTraduction>();
         if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
         {
-            db.ActiviteTraductions.Add(new ActiviteTraduction
+            var traduction = new ActiviteTraduction
             {
                 IdActivite = activite.Id,
                 Culture = "en-CA",
                 Titre = titreAnglais?.Trim() ?? string.Empty,
                 Description = descriptionAnglaise?.Trim() ?? string.Empty
-            });
+            };
+            traductions.Add(traduction);
+            db.ActiviteTraductions.Add(traduction);
         }
 
         // L'entite suivie a encore l'ancien statut (ExecuteUpdate passe par
@@ -157,18 +160,20 @@ public class ServicePropositions
         proposition.DateTraitement = DateTime.Now;
         proposition.IdActiviteCreee = activite.Id;
 
-        await db.SaveChangesAsync();
-        await transaction.CommitAsync();
-
-        await _archive.EnregistrerAsync(ServiceArchive.Creation, "Activité", activite.Id, new
+        var instantane = ServiceArchive.InstantaneComplet(
+            activite, traductions, Array.Empty<ValeurChampSupplementaire>());
+        _archive.Ajouter(db, ServiceArchive.Creation, ServiceArchive.TypeActivite, activite.Id, new
         {
             IdProposition = proposition.Id,
             proposition.NomProposeur,
             proposition.PrenomProposeur,
             proposition.CourrielProposeur,
             proposition.TelephoneProposeur,
-            Activite = ServiceArchive.Instantane(activite)
+            Activite = instantane
         });
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return activite.Id;
     }
