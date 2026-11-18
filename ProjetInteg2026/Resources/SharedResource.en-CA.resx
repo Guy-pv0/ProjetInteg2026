@@ -232,6 +232,7 @@
   <data name="JoinWaitingList" xml:space="preserve"><value>Join the waiting list</value></data>
   <data name="RegistrationClosed" xml:space="preserve"><value>Registration for this activity is closed.</value></data>
   <data name="RegistrationConfirmed" xml:space="preserve"><value>Your registration is confirmed! A confirmation email has been sent to you.</value></data>
+  <data name="RegistrationPendingConfirmation" xml:space="preserve"><value>Your spot is reserved! An email has been sent to you: click the link within {0} minutes to confirm your registration.</value></data>
   <data name="WaitingListJoined" xml:space="preserve"><value>You are on the waiting list, in position {0}. You will receive an email if a spot opens up.</value></data>
   <data name="AlreadyOnWaitingList" xml:space="preserve"><value>You are already on the waiting list for this activity (position {0}).</value></data>
   <data name="ActivityHistory" xml:space="preserve"><value>Activity history</value></data>

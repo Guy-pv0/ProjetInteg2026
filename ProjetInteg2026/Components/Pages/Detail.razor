@@ -30,7 +30,7 @@
         <div class="detail-actions">
             @* Places libres = capacite - inscrits - reservations en cours. Rafraichi en direct. *@
             <span class="places-count titre" aria-live="polite">
-                @FormaterNombre(PlacesDisponibles)
+                @FormaterNombre(nombreInscriptions)
                 <span class="places-separator">/</span>
                 @FormaterNombre(activite?.CapaciteMax)
             </span>
@@ -453,7 +453,7 @@
                     // Pas connecte : la place est gardee le temps de cliquer
                     // sur le lien du courriel (envoye par le service).
                     OublierReservation();
-                    TerminerFormulaire(L["RegistrationPendingConfirmation", (int)Reservations.DureeConfirmation.TotalMinutes]);
+                    TerminerFormulaire("");
                     break;
 
                 case ResultatDemande.EnAttente:
