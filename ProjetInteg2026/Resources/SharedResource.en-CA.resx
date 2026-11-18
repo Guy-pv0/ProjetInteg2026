@@ -223,7 +223,7 @@
   <data name="PasswordChanged" xml:space="preserve"><value>Your password has been changed. You can now log in.</value></data>
   <data name="PlacesBeingReserved" xml:space="preserve"><value>{0} spot(s) currently being reserved by other people</value></data>
   <data name="PeopleOnWaitingList" xml:space="preserve"><value>{0} person(s) on the waiting list</value></data>
-  <data name="AvailablePlaces" xml:space="preserve"><value>Available spots</value></data>
+  <data name="AvailablePlaces" xml:space="preserve"><value>Occupied spots</value></data>
   <data name="WaitingListTitle" xml:space="preserve"><value>Waiting list</value></data>
   <data name="WaitingListIntro" xml:space="preserve"><value>All spots are taken or currently being reserved. Fill out the form to join the waiting list: first come, first served. If a spot opens up, you will be registered automatically and notified by email.</value></data>
   <data name="PlaceReservedFor" xml:space="preserve"><value>A spot is held for you for {0}. Fill out the form to confirm your registration.</value></data>
