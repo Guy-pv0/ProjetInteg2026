@@ -6,7 +6,11 @@
 @inject IJSRuntime JS
 @inject ServiceTraduction serviceTraduction
 @inject EtatConnexion Etat
+@inject ServiceNotifications Notifications
+@inject ServiceReservations Reservations
+@inject ILogger<Detail> Journal
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+@implements IAsyncDisposable
 
 <PageTitle>@L["ActivityDetails"]</PageTitle>
 
@@ -21,15 +25,18 @@
         <h4 class="texte-courrant detail-description">@DescriptionActiviteAffiche(activite)</h4>
 
 
-        <h2 class="sous-titre places-title">@L["RemainingPlaces"]</h2>
+        <h2 class="sous-titre places-title">@L["AvailablePlaces"]</h2>
 
         <div class="detail-actions">
-            <span class="places-count titre">
-                @FormaterNombre(activite?.CapaciteMax - nombreInscriptions)
+            @* Places libres = capacite - inscrits - reservations en cours. Rafraichi en direct. *@
+            <span class="places-count titre" aria-live="polite">
+                @FormaterNombre(PlacesDisponibles)
                 <span class="places-separator">/</span>
                 @FormaterNombre(activite?.CapaciteMax)
             </span>
-            <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">@L["Register"]</button>
+            <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">
+                @(PlacesDisponibles == 0 ? L["JoinWaitingList"] : L["Register"])
+            </button>
             @if (activite?.DateHeur is DateTime)
             {
                 <button type="button" class="btn-outline-success texte-courrant" style="border-radius: 5px;" @onclick="OpenGoogleCalendar" aria-label="@L["AddGoogleCalendar"]">
@@ -40,6 +47,19 @@
                 </button>
             }
         </div>
+
+        @if (places is { Reservees: > 0 })
+        {
+            <p class="texte-courrant text-muted mt-2">@L["PlacesBeingReserved", places.Reservees]</p>
+        }
+        @if (places is { EnAttente: > 0 })
+        {
+            <p class="texte-courrant text-muted mt-2">@L["PeopleOnWaitingList", places.EnAttente]</p>
+        }
+        @if (!string.IsNullOrEmpty(messageSucces))
+        {
+            <div class="alert alert-success mt-3 texte-courrant" role="status">@messageSucces</div>
+        }
     </div>
 
     <div class="detail-image">
@@ -95,13 +115,40 @@
     <div class="modal-background">
         <div class="modal-box">
 
-            <h3 class="titre">@L["Registration"]</h3>
+            <button type="button" class="modal-close-x" @onclick="ClosePopup" aria-label="@L["Close"]">&times;</button>
+
+            <h3 class="titre">@(modeAttente ? L["WaitingListTitle"] : L["Registration"])</h3>
             @if (!string.IsNullOrEmpty(fullActivityError))
             {
                 <div class="alert alert-danger mt-3">
                     @fullActivityError
                 </div>
             }
+
+            @if (inscriptionsFermees)
+            {
+                <button type="button" class="btn btn-quit texte-courrant" @onclick="ClosePopup">@L["Close"]</button>
+            }
+            else
+            {
+            @if (modeAttente)
+            {
+                <div class="alert alert-warning texte-courrant">@L["WaitingListIntro"]</div>
+            }
+            else if (expirationReservation is not null)
+            {
+                @if (TempsRestant > TimeSpan.Zero)
+                {
+                    <div class="alert alert-info texte-courrant" role="timer">
+                        @L["PlaceReservedFor", FormaterDuree(TempsRestant)]
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning texte-courrant">@L["ReservationTimeUp"]</div>
+                }
+            }
+
             <EditForm Model="@citoyen" OnValidSubmit="SaveUser">
                 <DataAnnotationsValidator />
 
@@ -159,16 +206,17 @@
                 </div>
 
 
-                <button type="submit" class="btn btn-success texte-courrant" >
-                    @L["Register"]
+                <button type="submit" class="btn btn-success texte-courrant" disabled="@enTraitement">
+                    @(modeAttente ? L["JoinWaitingList"] : L["Register"])
                 </button>
 
                 <button type="button"
-                        class="btn btn-quit btn-danger texte-courrant"
+                        class="btn btn-quit texte-courrant"
                         @onclick="ClosePopup">
                     @L["Close"]
                 </button>
             </EditForm>
+            }
 
         </div>
     </div>
@@ -183,6 +231,28 @@
     private string? consentementError;
 
     private int nombreInscriptions = 0;
+    private EtatPlaces? places;
+
+    // Sans etat des reservations (tables absentes), on retombe sur capacite - inscrits.
+    private int PlacesDisponibles =>
+        places?.Restantes ?? Math.Max(0, (activite?.CapaciteMax ?? 0) - nombreInscriptions);
+
+    // Place gardee pendant que le formulaire est ouvert (voir ServiceReservations).
+    private string? jetonReservation;
+    private DateTime? expirationReservation;
+    private System.Threading.Timer? minuterie;
+
+    // Activite complete : le formulaire sert a rejoindre la liste d'attente.
+    private bool modeAttente;
+    private bool inscriptionsFermees;
+    private bool enTraitement;
+    private string? messageSucces;
+
+    private TimeSpan TempsRestant =>
+        expirationReservation is { } fin && fin > DateTime.UtcNow ? fin - DateTime.UtcNow : TimeSpan.Zero;
+
+    private static string FormaterDuree(TimeSpan duree) =>
+        $"{(int)duree.TotalMinutes}:{duree.Seconds:00}";
 
     private bool mapLoaded = false;
 
@@ -275,8 +345,48 @@
     {
         consentement = false;
         consentementError = null;
+        emailError = null;
+        fullActivityError = null;
+        messageSucces = null;
+        inscriptionsFermees = false;
         profilCitoyenTrouve = false;
         citoyen = new Citoyen();
+
+        // Le clic sur « S'inscrire » garde une place le temps de remplir le
+        // formulaire. Si tout est pris (ou reserve par d'autres), le
+        // formulaire servira a rejoindre la liste d'attente.
+        try
+        {
+            var reservation = await Reservations.ReserverAsync(id, jetonReservation);
+
+            switch (reservation.Resultat)
+            {
+                case ResultatReservation.Reservee:
+                    modeAttente = false;
+                    jetonReservation = reservation.Jeton;
+                    expirationReservation = reservation.ExpirationUtc;
+                    DemarrerMinuterie();
+                    break;
+
+                case ResultatReservation.Complete:
+                    modeAttente = true;
+                    OublierReservation();
+                    break;
+
+                default:
+                    inscriptionsFermees = true;
+                    fullActivityError = L["RegistrationClosed"];
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Journal.LogError(ex, "Reservation d'une place pour l'activite {IdActivite} impossible", id);
+            inscriptionsFermees = true;
+            fullActivityError = L["RegistrationError"];
+        }
+
+        await RafraichirPlacesAsync();
 
         if (EstCitoyenConnecte)
         {
@@ -297,12 +407,15 @@
 
         showPopup = true;
     }
-    private void ClosePopup()
+
+    private async Task ClosePopup()
     {
         showPopup = false;
+        await LibererReservationAsync();
+        await RafraichirPlacesAsync();
     }
 
-   private async Task SaveUser()
+    private async Task SaveUser()
     {
         emailError = null;
         fullActivityError = null;
@@ -314,94 +427,177 @@
             return;
         }
 
-        using var transaction =
-            await dbContext.Database.BeginTransactionAsync();
+        enTraitement = true;
 
         try
         {
             // Le compte connecté reste la source de référence pour son courriel.
             var courrielCompte = EstCitoyenConnecte ? Etat.Utilisateur!.Courriel : null;
-            var courrielRecherche = string.IsNullOrWhiteSpace(courrielCompte)
-                ? citoyen.Email
-                : courrielCompte;
-            var citoyenExistant = await dbContext.Citoyens
-                .FirstOrDefaultAsync(c => c.Email == courrielRecherche);
 
-            if (citoyenExistant != null)
+            var demande = modeAttente || jetonReservation is null
+                ? await Reservations.RejoindreListeAttenteAsync(id, citoyen, courrielCompte)
+                : await Reservations.ConfirmerAsync(id, jetonReservation, citoyen, courrielCompte);
+
+            switch (demande.Resultat)
             {
-                bool dejaInscrit = await dbContext.Inscriptions
-                    .AnyAsync(i =>
-                        i.IdCitoyen == citoyenExistant.Id &&
-                        i.IdActivite == id);
+                case ResultatDemande.Inscrit:
+                    OublierReservation();
 
-                if (dejaInscrit)
-                {
+                    // Un probleme de courriel ne doit pas annuler l'inscription.
+                    await Notifications.ConfirmerInscriptionAsync(demande.IdInscription!.Value);
+
+                    TerminerFormulaire(L["RegistrationConfirmed"]);
+                    break;
+
+                case ResultatDemande.ConfirmationRequise:
+                    // Pas connecte : la place est gardee le temps de cliquer
+                    // sur le lien du courriel (envoye par le service).
+                    OublierReservation();
+                    TerminerFormulaire(L["RegistrationPendingConfirmation", (int)Reservations.DureeConfirmation.TotalMinutes]);
+                    break;
+
+                case ResultatDemande.EnAttente:
+                    TerminerFormulaire(L["WaitingListJoined", demande.Position ?? 0]);
+                    break;
+
+                case ResultatDemande.DejaEnAttente:
+                    emailError = L["AlreadyOnWaitingList", demande.Position ?? 0];
+                    break;
+
+                case ResultatDemande.DejaInscrit:
+                    // La reservation a ete rendue par le service.
+                    OublierReservation();
                     emailError = L["AlreadyRegistered"];
+                    break;
 
-                    await transaction.RollbackAsync();
-                    return;
-                }
+                case ResultatDemande.ReservationExpiree:
+                    // Le formulaire reste rempli : un clic de plus pour la liste d'attente.
+                    OublierReservation();
+                    modeAttente = true;
+                    fullActivityError = L["ReservationLost"];
+                    break;
+
+                default:
+                    OublierReservation();
+                    inscriptionsFermees = true;
+                    fullActivityError = L["RegistrationClosed"];
+                    break;
             }
-
-            // Vérifier la capacité après le doublon pour afficher l'erreur exacte.
-            var totalInscriptions = await dbContext.Inscriptions
-                .CountAsync(i => i.IdActivite == id);
-
-            if (activite == null || totalInscriptions >= activite.CapaciteMax)
-            {
-                fullActivityError = L["ActivityFull"];
-
-                await transaction.RollbackAsync();
-                return;
-            }
-
-            int citoyenId;
-            if (citoyenExistant is not null)
-            {
-                citoyenId = citoyenExistant.Id;
-            }
-            else
-            {
-                dbContext.Citoyens.Add(citoyen);
-                await dbContext.SaveChangesAsync();
-
-                citoyenId = citoyen.Id;
-            }
-
-            // Créer l'inscription
-            var inscription = new ProjetInteg2026.Models.Inscription
-            {
-                IdCitoyen = citoyenId,
-                IdActivite = id,
-                DateInscription = DateTime.UtcNow,
-                Statut = ProjetInteg2026.Models.Inscription.Confirmee
-            };
-
-            dbContext.Inscriptions.Add(inscription);
-
-            await dbContext.SaveChangesAsync();
-
-            await transaction.CommitAsync();
-
-            nombreInscriptions++;
-
-            showPopup = false;
-
-            citoyen = new Citoyen();
-
-            consentement = false;
         }
         catch (Exception ex)
         {
-            await transaction.RollbackAsync();
-
-            Console.WriteLine(ex.Message);
-
+            Journal.LogError(ex, "Inscription a l'activite {IdActivite} impossible", id);
             emailError = L["RegistrationError"];
         }
+        finally
+        {
+            enTraitement = false;
+        }
+
+        await RafraichirPlacesAsync();
     }
+
+    private void TerminerFormulaire(string message)
+    {
+        messageSucces = message;
+        showPopup = false;
+        modeAttente = false;
+        citoyen = new Citoyen();
+        consentement = false;
+    }
+
+    private async Task RafraichirPlacesAsync()
+    {
+        try
+        {
+            places = await Reservations.ObtenirEtatAsync(id);
+            nombreInscriptions = places.Inscrits;
+        }
+        catch (Exception ex)
+        {
+            // Tables de reservation absentes (script SQL pas encore execute) : on garde l'ancien compte.
+            Journal.LogError(ex, "Etat des places de l'activite {IdActivite} impossible", id);
+        }
+    }
+
+    private void DemarrerMinuterie()
+    {
+        minuterie?.Dispose();
+        minuterie = new System.Threading.Timer(
+            _ => InvokeAsync(() =>
+            {
+                if (TempsRestant <= TimeSpan.Zero)
+                    ArreterMinuterie();
+
+                StateHasChanged();
+            }),
+            null,
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(1));
+    }
+
+    private void ArreterMinuterie()
+    {
+        minuterie?.Dispose();
+        minuterie = null;
+    }
+
+    private void OublierReservation()
+    {
+        ArreterMinuterie();
+        jetonReservation = null;
+        expirationReservation = null;
+    }
+
+    private async Task LibererReservationAsync()
+    {
+        var jeton = jetonReservation;
+        OublierReservation();
+
+        if (jeton is null)
+            return;
+
+        try
+        {
+            await Reservations.LibererAsync(jeton);
+        }
+        catch (Exception ex)
+        {
+            // Pas grave : la reservation expirera d'elle-meme.
+            Journal.LogWarning(ex, "Liberation de la reservation de l'activite {IdActivite} impossible", id);
+        }
+    }
+
+    // Quelqu'un d'autre reserve, s'inscrit ou annule : le nombre de places se met a jour sans recharger.
+    protected override void OnInitialized() => Reservations.PlacesModifiees += SurPlacesModifiees;
+
+    private void SurPlacesModifiees(int idActivite)
+    {
+        if (idActivite != id)
+            return;
+
+        _ = InvokeAsync(async () =>
+        {
+            await RafraichirPlacesAsync();
+            StateHasChanged();
+        });
+    }
+
+    // Onglet ferme ou navigation ailleurs : la place revient tout de suite au suivant.
+    public async ValueTask DisposeAsync()
+    {
+        Reservations.PlacesModifiees -= SurPlacesModifiees;
+        await LibererReservationAsync();
+    }
+
   protected override async Task OnParametersSetAsync()
 {
+    // Passage a une autre activite (lien « activite similaire ») : on rend la place gardee.
+    showPopup = false;
+    modeAttente = false;
+    messageSucces = null;
+    await LibererReservationAsync();
+
     // Réinitialise les informations de l'ancienne activité
     activite = null;
     activiteSimilaire = null;
@@ -428,6 +624,7 @@
     // Nombre d'inscriptions
     nombreInscriptions = await dbContext.Inscriptions
         .CountAsync(i => i.IdActivite == id);
+    await RafraichirPlacesAsync();
 
     if (activite != null)
     {
@@ -459,24 +656,23 @@
     
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
-{
-    if (!mapLoaded &&
-        activite != null &&
-        !string.IsNullOrWhiteSpace(activite.Lieu))
     {
-        string adresse =
-            $"{activite.Lieu}, Trois-Rivières, QC, Canada";
+        if (!mapLoaded &&
+            activite != null &&
+            !string.IsNullOrWhiteSpace(activite.Lieu))
+            {
+                string adresse =
+                    $"{activite.Lieu}, Trois-Rivières, QC, Canada";
 
-        Console.WriteLine($"Envoi de l'adresse : {adresse}");
+                Console.WriteLine($"Envoi de l'adresse : {adresse}");
 
-        await JS.InvokeVoidAsync(
-            "googleMaps.showAddress",
-            "map",
-            adresse
-        );
+                await JS.InvokeVoidAsync(
+                    "googleMaps.showAddress",
+                    "map",
+                    adresse
+                );
 
-        mapLoaded = true;
+                mapLoaded = true;
+            }
     }
-}
-
 }

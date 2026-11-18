@@ -1,0 +1,523 @@
+@page "/Admin/{idAdmin:int}/HistoriqueActivites"
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@using Microsoft.EntityFrameworkCore
+@using System.Globalization
+@using System.Text.Json
+
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject EtatConnexion Etat
+@inject ServiceArchive Archive
+@inject NavigationManager Navigation
+@inject ILogger<HistoriqueActivites> Logger
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
+<PageTitle>@L["ActivityHistory"]</PageTitle>
+
+<section class="activity-history-page">
+    <div class="admin-header">
+        <h1 class="titre">@L["ActivityHistory"]</h1>
+        <div class="activity-history-actions">
+            <button type="button" class="btn btn-outline-primary" @onclick="RechargerHistorique">
+                @L["RefreshActivityHistory"]
+            </button>
+            <a class="btn btn-primary" href="@($"/Admin/{idAdmin}")">@L["Admin"]</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(messageAction))
+    {
+        <div class="alert @(annulationReussie ? "alert-success" : "alert-danger")" role="status">@messageAction</div>
+    }
+
+    @if (idEntreeAnnulation is not null)
+    {
+        <div class="alert alert-warning" role="alert">
+            <p>@L["ConfirmUndoActivityModification"]</p>
+            <div class="activity-history-actions">
+                <button type="button" class="btn btn-outline-secondary" disabled="@enAnnulation" @onclick="AnnulerDemande">
+                    @L["CancelUndoActivityModification"]
+                </button>
+                <button type="button" class="btn btn-danger" disabled="@enAnnulation" @onclick="AnnulerModification">
+                    @L["UndoActivityModification"]
+                </button>
+            </div>
+        </div>
+    }
+
+    <div class="activity-history-filters">
+        <div>
+            <label class="form-label texte-courrant" for="activity-history-action">@L["ActivityHistoryActionFilter"]</label>
+            <select id="activity-history-action" class="form-select" @bind="actionFiltre">
+                <option value="">@L["ActivityHistoryAllActions"]</option>
+                <option value="@ServiceArchive.Creation">@L["ActivityHistoryCreated"]</option>
+                <option value="@ServiceArchive.Modification">@L["ActivityHistoryModified"]</option>
+                <option value="@ServiceArchive.Suppression">@L["ActivityHistoryDeleted"]</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label texte-courrant" for="activity-history-actor">@L["ActivityHistorySearchActor"]</label>
+            <input id="activity-history-actor" class="form-control" type="search"
+                   @bind="rechercheAuteur" @bind:event="oninput" />
+        </div>
+        <div>
+            <label class="form-label texte-courrant" for="activity-history-search">@L["ActivityHistorySearchAll"]</label>
+            <input id="activity-history-search" class="form-control" type="search"
+                   @bind="rechercheGenerale" @bind:event="oninput" />
+        </div>
+        <div>
+            <label class="form-label texte-courrant" for="activity-history-from">@L["ActivityHistoryFromDate"]</label>
+            <input id="activity-history-from" class="form-control" type="date" @bind="dateDebut" />
+        </div>
+        <div>
+            <label class="form-label texte-courrant" for="activity-history-to">@L["ActivityHistoryToDate"]</label>
+            <input id="activity-history-to" class="form-control" type="date" @bind="dateFin" />
+        </div>
+        <div class="activity-history-filter-actions">
+            <button type="button" class="btn btn-primary" @onclick="AppliquerFiltres">
+                @L["SearchActivityHistory"]
+            </button>
+            <button type="button" class="btn btn-outline-secondary" @onclick="EffacerFiltres">
+                @L["ClearActivityHistoryFilters"]
+            </button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(messageErreur))
+    {
+        <div class="alert alert-danger" role="alert">@messageErreur</div>
+    }
+    else if (historique.Count == 0)
+    {
+        <div class="alert alert-light border texte-courrant">@L["NoActivityHistory"]</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle activity-history-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ActivityHistoryDate"]</th>
+                        <th scope="col">@L["ActivityHistoryAction"]</th>
+                        <th scope="col">@L["ActivityHistoryActivity"]</th>
+                        <th scope="col">@L["ActivityHistoryActor"]</th>
+                        <th scope="col">@L["ActivityHistoryDetails"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entree in historique)
+                    {
+                        <tr @key="entree.Id">
+                            <td>@entree.DateAction.ToString("g", CultureInfo.CurrentCulture)</td>
+                            <td>@entree.Action</td>
+                            <td>@(entree.IdEntite?.ToString() ?? "—")</td>
+                            <td>@Acteur(entree)</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(entree.Details))
+                                {
+                                    <details>
+                                        <summary>@L["ViewActivityHistoryDetails"]</summary>
+                                        <ul class="activity-log-details">
+                                            @foreach (var detail in DetailsLisibles(entree))
+                                            {
+                                                <li><strong>@detail.Champ</strong>: @detail.Valeur</li>
+                                            }
+                                        </ul>
+                                    </details>
+                                }
+                                @if (ServiceArchive.EstModificationAnnulable(entree))
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger mt-2"
+                                            disabled="@enAnnulation"
+                                            @onclick="() => DemanderAnnulation(entree.Id)">
+                                        @L["UndoActivityModification"]
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (nombrePages > 1)
+        {
+            <nav class="activity-history-pagination" aria-label="@L["ActivityHistory"]">
+                <button type="button" class="btn btn-outline-primary"
+                        disabled="@(page <= 1)"
+                        @onclick="() => ChargerHistorique(page - 1)">
+                    @L["PreviousActivityHistoryPage"]
+                </button>
+                <span class="texte-courrant">@L["ActivityHistoryPage", page, nombrePages]</span>
+                <button type="button" class="btn btn-outline-primary"
+                        disabled="@(page >= nombrePages)"
+                        @onclick="() => ChargerHistorique(page + 1)">
+                    @L["NextActivityHistoryPage"]
+                </button>
+            </nav>
+        }
+    }
+</section>
+
+@code {
+    private const int TaillePage = 20;
+    private List<Archive> historique = new();
+    private int page = 1;
+    private int nombrePages = 1;
+    private string? messageErreur;
+    private string? messageAction;
+    private string actionFiltre = "";
+    private string rechercheAuteur = "";
+    private string rechercheGenerale = "";
+    private DateTime? dateDebut;
+    private DateTime? dateFin;
+    private int? idEntreeAnnulation;
+    private bool annulationReussie;
+    private bool enAnnulation;
+
+    private sealed record DetailLisible(string Champ, string Valeur);
+
+    [Parameter]
+    public int idAdmin { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
+            return;
+        }
+
+        if (idAdmin != Etat.Utilisateur!.Id)
+        {
+            Navigation.NavigateTo($"/Admin/{Etat.Utilisateur.Id}/HistoriqueActivites", replace: true);
+            return;
+        }
+
+        await ChargerHistorique(1);
+    }
+
+    private Task RechargerHistorique() => ChargerHistorique(1);
+
+    private Task AppliquerFiltres() => ChargerHistorique(1);
+
+    private async Task EffacerFiltres()
+    {
+        actionFiltre = "";
+        rechercheAuteur = "";
+        rechercheGenerale = "";
+        dateDebut = null;
+        dateFin = null;
+        await ChargerHistorique(1);
+    }
+
+    private void DemanderAnnulation(int idArchive)
+    {
+        idEntreeAnnulation = idArchive;
+        messageAction = null;
+    }
+
+    private void AnnulerDemande() => idEntreeAnnulation = null;
+
+    private async Task AnnulerModification()
+    {
+        if (!Etat.isAdmin || idEntreeAnnulation is not int idArchive)
+            return;
+
+        enAnnulation = true;
+        messageAction = null;
+
+        try
+        {
+            if (!await Archive.AnnulerModificationActiviteAsync(idArchive))
+            {
+                idEntreeAnnulation = null;
+                annulationReussie = false;
+                messageAction = L["ActivityModificationUndoUnavailable"];
+                return;
+            }
+
+            idEntreeAnnulation = null;
+            await ChargerHistorique(page);
+            annulationReussie = true;
+            messageAction = L["ActivityModificationUndone"];
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Annulation de la modification de l'activité impossible ({ArchiveId})", idArchive);
+            idEntreeAnnulation = null;
+            annulationReussie = false;
+            messageAction = L["ActivityModificationUndoFailed"];
+        }
+        finally
+        {
+            enAnnulation = false;
+        }
+    }
+
+    private async Task ChargerHistorique(int pageDemandee)
+    {
+        if (!Etat.isAdmin)
+            return;
+
+        messageErreur = null;
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+            var requete = db.Archives
+                .AsNoTracking()
+                .Where(entree => entree.TypeEntite == ServiceArchive.TypeActivite);
+
+            if (!string.IsNullOrWhiteSpace(actionFiltre))
+            {
+                if (actionFiltre != ServiceArchive.Creation &&
+                    actionFiltre != ServiceArchive.Modification &&
+                    actionFiltre != ServiceArchive.Suppression)
+                {
+                    historique.Clear();
+                    messageErreur = L["ActivityHistoryInvalidAction"];
+                    return;
+                }
+
+                requete = requete.Where(entree => entree.Action == actionFiltre);
+            }
+
+            string auteur = rechercheAuteur.Trim();
+            if (auteur.Length > 0)
+            {
+                bool auteurEstId = int.TryParse(auteur, out int idAuteur);
+                requete = requete.Where(entree =>
+                    (entree.Identifiant != null && entree.Identifiant.Contains(auteur)) ||
+                    (auteurEstId && entree.IdUtilisateur == idAuteur));
+            }
+
+            string terme = rechercheGenerale.Trim();
+            if (terme.Length > 0)
+            {
+                bool termeEstId = int.TryParse(terme, out int idRecherche);
+                requete = requete.Where(entree =>
+                    (entree.Identifiant != null && entree.Identifiant.Contains(terme)) ||
+                    entree.Action.Contains(terme) ||
+                    (entree.Details != null && entree.Details.Contains(terme)) ||
+                    (termeEstId && (entree.IdEntite == idRecherche || entree.IdUtilisateur == idRecherche)));
+            }
+
+            if (dateDebut.HasValue && dateFin.HasValue &&
+                dateDebut.Value.Date > dateFin.Value.Date)
+            {
+                historique.Clear();
+                page = 1;
+                nombrePages = 1;
+                messageErreur = L["ActivityHistoryInvalidDateRange"];
+                return;
+            }
+
+            if (dateDebut.HasValue)
+            {
+                DateTime debut = dateDebut.Value.Date;
+                requete = requete.Where(entree => entree.DateAction >= debut);
+            }
+
+            if (dateFin.HasValue)
+            {
+                DateTime finExclusive = dateFin.Value.Date.AddDays(1);
+                requete = requete.Where(entree => entree.DateAction < finExclusive);
+            }
+
+            int total = await requete.CountAsync();
+            nombrePages = Math.Max(1, (int)Math.Ceiling(total / (double)TaillePage));
+            page = Math.Max(1, Math.Min(pageDemandee, nombrePages));
+            historique = await requete
+                .OrderByDescending(entree => entree.DateAction)
+                .ThenByDescending(entree => entree.Id)
+                .Skip((page - 1) * TaillePage)
+                .Take(TaillePage)
+                .ToListAsync();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Chargement de l'historique des activités impossible");
+            historique.Clear();
+            messageErreur = L["ActivityHistoryLoadFailed"];
+        }
+    }
+
+    private string Acteur(Archive entree) =>
+        !string.IsNullOrWhiteSpace(entree.Identifiant)
+            ? entree.Identifiant
+            : entree.IdUtilisateur is int idUtilisateur
+                ? L["ActivityHistoryUserId", idUtilisateur]
+                : L["UnknownActivityHistoryActor"];
+
+    private List<DetailLisible> DetailsLisibles(Archive entree)
+    {
+        var details = new List<DetailLisible>();
+
+        try
+        {
+            using var document = JsonDocument.Parse(entree.Details ?? "");
+            AjouterDetails(document.RootElement, "", details, 0);
+        }
+        catch (JsonException exception)
+        {
+            Logger.LogWarning(exception, "Détails d'archive illisibles pour l'entrée {ArchiveId}", entree.Id);
+            details.Add(new DetailLisible("", L["ActivityHistoryDetailsUnavailable"]));
+        }
+
+        if (details.Count == 0)
+            details.Add(new DetailLisible("", L["ActivityHistoryDetailsUnavailable"]));
+
+        return details;
+    }
+
+    private void AjouterDetails(JsonElement element, string chemin, List<DetailLisible> details, int profondeur)
+    {
+        if (profondeur >= 8)
+        {
+            details.Add(new DetailLisible(chemin, L["ActivityHistoryDetailsUnavailable"]));
+            return;
+        }
+
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var propriete in element.EnumerateObject())
+            {
+                string libelle = EtiquetteDetail(propriete.Name);
+                string prochainChemin = chemin.Length == 0 ? libelle : $"{chemin} / {libelle}";
+
+                if (propriete.Value.ValueKind == JsonValueKind.Object)
+                {
+                    if (!propriete.Value.EnumerateObject().Any())
+                        details.Add(new DetailLisible(prochainChemin, L["ActivityHistoryNoValue"]));
+                    else
+                        AjouterDetails(propriete.Value, prochainChemin, details, profondeur + 1);
+                }
+                else if (propriete.Value.ValueKind == JsonValueKind.Array)
+                {
+                    int index = 0;
+                    foreach (var elementTableau in propriete.Value.EnumerateArray())
+                    {
+                        string item = EtiquetteElementTableau(elementTableau, index++);
+                        string cheminElement = $"{prochainChemin} / {item}";
+                        AjouterDetails(elementTableau, cheminElement, details, profondeur + 1);
+                    }
+
+                    if (index == 0)
+                        details.Add(new DetailLisible(prochainChemin, L["ActivityHistoryNoValue"]));
+                }
+                else
+                {
+                    details.Add(new DetailLisible(
+                        prochainChemin,
+                        FormaterValeur(propriete.Value, propriete.Name)));
+                }
+            }
+        }
+        else
+        {
+            details.Add(new DetailLisible(chemin, FormaterValeur(element, "")));
+        }
+    }
+
+    private string EtiquetteElementTableau(JsonElement element, int index)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            if (EssayerPropriete(element, "Culture", out var culture))
+                return FormaterValeur(culture, "Culture");
+
+            if (EssayerPropriete(element, "Nom", out var nom) &&
+                nom.ValueKind == JsonValueKind.String &&
+                !string.IsNullOrWhiteSpace(nom.GetString()))
+                return nom.GetString()!;
+
+            if (EssayerPropriete(element, "IdChampSupplementaire", out var idChamp))
+                return $"{L["ActivityHistoryCustomField"]} #{FormaterValeur(idChamp, "")}";
+        }
+
+        return L["ActivityHistoryItem", index + 1];
+    }
+
+    private string EtiquetteDetail(string nom) => nom switch
+    {
+        "avant" => L["ActivityHistoryBefore"],
+        "apres" => L["ActivityHistoryAfter"],
+        "Activite" => L["ActivityHistoryActivityDetails"],
+        "Id" => L["ActivityHistoryActivityId"],
+        "Titre" => L["ActivityHistoryTitle"],
+        "Description" => L["ActivityHistoryDescription"],
+        "DateHeur" => L["DateTime"],
+        "Lieu" => L["Location"],
+        "CapaciteMax" => L["MaximumCapacity"],
+        "ImageRef" => L["Image"],
+        "Traduction" => L["ActivityHistoryTranslation"],
+        "Traductions" => L["ActivityHistoryTranslations"],
+        "ChampsSupplementaires" => L["ActivityHistoryCustomFields"],
+        "IdChampSupplementaire" => L["ActivityHistoryCustomFieldId"],
+        "Nom" => L["ActivityHistoryCustomField"],
+        "Culture" => L["ActivityHistoryLanguage"],
+        "ValeurTexte" => L["ActivityHistoryTextValue"],
+        "ValeurNombre" => L["ActivityHistoryNumberValue"],
+        "ValeurDate" => L["ActivityHistoryDateValue"],
+        "ValeurBool" => L["ActivityHistoryBooleanValue"],
+        "IdProposition" => L["ActivityHistoryProposalId"],
+        "NomProposeur" => L["ActivityHistoryProposerName"],
+        "PrenomProposeur" => L["ActivityHistoryProposerFirstName"],
+        "CourrielProposeur" => L["ActivityHistoryProposerEmail"],
+        "TelephoneProposeur" => L["ActivityHistoryProposerPhone"],
+        "AnnuleArchiveId" => L["ActivityHistoryUndoReference"],
+        _ => nom
+    };
+
+    private string FormaterValeur(JsonElement valeur, string nomPropriete)
+    {
+        switch (valeur.ValueKind)
+        {
+            case JsonValueKind.Null:
+            case JsonValueKind.Undefined:
+                return L["ActivityHistoryNoValue"];
+            case JsonValueKind.String:
+                string? texte = valeur.GetString();
+                if (nomPropriete is "DateHeur" or "ValeurDate" &&
+                    DateTime.TryParse(texte, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
+                    return date.ToString(nomPropriete == "DateHeur" ? "g" : "d", CultureInfo.CurrentCulture);
+                return string.IsNullOrEmpty(texte) ? L["ActivityHistoryNoValue"] : texte;
+            case JsonValueKind.Number:
+                return valeur.TryGetDecimal(out var nombre)
+                    ? nombre.ToString(CultureInfo.CurrentCulture)
+                    : valeur.GetRawText();
+            case JsonValueKind.True:
+                return L["Yes"];
+            case JsonValueKind.False:
+                return L["No"];
+            default:
+                return L["ActivityHistoryNoValue"];
+        }
+    }
+
+    private static bool EssayerPropriete(JsonElement element, string nom, out JsonElement valeur)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var propriete in element.EnumerateObject())
+            {
+                if (propriete.Name.Equals(nom, StringComparison.OrdinalIgnoreCase))
+                {
+                    valeur = propriete.Value;
+                    return true;
+                }
+            }
+        }
+
+        valeur = default;
+        return false;
+    }
+}

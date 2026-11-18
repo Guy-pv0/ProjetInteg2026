@@ -32,7 +32,20 @@
             <small class="texte-courrant text-muted">@L["EmailConfirmationLink"]</small>
         </div>
         <br>
-        @if (!Etat.isAdmin)
+        @if (Etat.isAdmin)
+        {
+            @* Un admin cree un compte du personnel : il choisit son niveau de droit. *@
+            <div>
+                <label class="texte-courrant" for="role">@L["AccountRole"] :</label>
+                <InputSelect id="role" @bind-Value="inscription.Role" class="form-select texte-courrant">
+                    <option value="gestionnaire">@L["RoleManager"]</option>
+                    <option value="moderateur">@L["RoleModerator"]</option>
+                    <option value="admin">@L["RoleAdmin"]</option>
+                </InputSelect>
+            </div>
+            <br>
+        }
+        else
         {
             <div>
                 <label class="texte-courrant">@L["Telephone"] :</label>
@@ -44,6 +57,7 @@
             </div>
             <br>
         }
+        
         <div>
             <label class="texte-courrant">@L["Password"] :</label>
             <InputText @bind-Value="inscription.MotDePasse" type="password" class="form-control texte-courrant" placeholder="@L["PasswordPlaceholder"]" />
@@ -115,6 +129,7 @@
     private string? identifiantAttenteRenvoi;
 
     private InscriptionModel inscription = new InscriptionModel();
+    
 
     private string LienRetour => Etat.isAdmin ? $"/Admin/{Etat.Utilisateur?.Id}" : "/Connexion";
 
@@ -123,7 +138,7 @@
     {
         if (Etat.isConnected && !Etat.isAdmin)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
         }
     }
 
@@ -135,10 +150,10 @@
         telephoneError = "";
         idAttenteRenvoi = null;
 
-        // Seuls les admins connectes peuvent creer un autre compte admin.
+        // Seuls les admins connectes peuvent creer un compte du personnel.
         if (Etat.isConnected && !Etat.isAdmin)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 
@@ -156,13 +171,15 @@
             return;
         }
 
-        if (!Etat.isAdmin && string.IsNullOrWhiteSpace(inscription.Telephone))
+        var role = Etat.isAdmin ? inscription.Role : "citoyen";
+
+        if (role == "citoyen" && string.IsNullOrWhiteSpace(inscription.Telephone))
         {
             telephoneError = L["CitizenTelephoneRequired"];
             return;
         }
 
-        if (!Etat.isAdmin && !Regex.IsMatch(inscription.Telephone!, @"^\d{3}-\d{3}-\d{4}$"))
+        if (role == "citoyen" && !Regex.IsMatch(inscription.Telephone!, @"^\d{3}-\d{3}-\d{4}$"))
         {
             telephoneError = L["CitizenTelephoneFormat"];
             return;
@@ -194,7 +211,7 @@
                 inscription.Identifiant,
                 inscription.Courriel,
                 inscription.MotDePasse,
-                Etat.isAdmin ? "admin" : "citoyen",
+                Etat.isAdmin ? inscription.Role : "citoyen",
                 inscription.Telephone);
 
             if (resultat == ResultatCreation.IdentifiantDejaUtilise)
@@ -307,5 +324,8 @@
         public string Telephone { get; set; } = "";
         public string MotDePasse { get; set; } = "";
         public string Confirmation { get; set; } = "";
+
+        // Niveau le plus bas par defaut : l'admin doit choisir de donner plus.
+        public string Role { get; set; } = "gestionnaire";
     }
 }

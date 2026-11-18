@@ -1,0 +1,58 @@
+.activity-history-page {
+    width: 100%;
+}
+
+.activity-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.activity-history-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 1px solid rgba(11, 35, 65, 0.2);
+    border-radius: 0.5rem;
+}
+
+.activity-history-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.activity-history-table {
+    min-width: 720px;
+}
+
+.activity-log-details {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+    max-width: 40rem;
+    max-height: 20rem;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+.activity-history-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 575px) {
+    .activity-history-actions {
+        width: 100%;
+    }
+
+    .activity-history-actions .btn {
+        flex: 1 1 auto;
+    }
+}

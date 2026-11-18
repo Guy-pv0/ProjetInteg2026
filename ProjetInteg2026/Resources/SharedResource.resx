@@ -15,6 +15,7 @@
   <data name="Loading" xml:space="preserve"><value>Chargement...</value></data>
   <data name="Tagline" xml:space="preserve"><value>Des activités pour toute la communauté.</value></data>
   <data name="Navigation" xml:space="preserve"><value>Navigation</value></data>
+  <data name="SocialNetworks" xml:space="preserve"><value>Réseaux sociaux</value></data>
   <data name="Copyright" xml:space="preserve"><value>© 2026 Trois-Rivières. Tous droits réservés.</value></data>
   <data name="Language" xml:space="preserve"><value>Langue</value></data>
   <data name="ActivitiesAndLeisure" xml:space="preserve"><value>Activités et loisirs</value></data>
@@ -25,6 +26,7 @@
   <data name="AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
   <data name="SelectedCategories" xml:space="preserve"><value>{0} catégorie(s) sélectionnée(s)</value></data>
   <data name="RemainingPlaces" xml:space="preserve"><value>Nombre de places restantes</value></data>
+  <data name="RegisteredPlaces" xml:space="preserve"><value>Places occupées</value></data>
   <data name="SearchActivity" xml:space="preserve"><value>Rechercher une activité...</value></data>
   <data name="AdminPage" xml:space="preserve"><value>Page Admin</value></data>
   <data name="ActivityList" xml:space="preserve"><value>Liste des activités</value></data>
@@ -111,6 +113,21 @@
   <data name="MyPreferences" xml:space="preserve"><value>Mes préférences</value></data>
   <data name="ParticipantsDeLActivite" xml:space="preserve"><value>Participants de l'activité {0}</value></data>
   <data name="ExportParticipantsCsv" xml:space="preserve"><value>Exporter la liste de participants en CSV</value></data>
+  <data name="CreateAttendanceSheet" xml:space="preserve"><value>Créer une liste de présence</value></data>
+  <data name="AttendanceSheetOptions" xml:space="preserve"><value>Choisir les colonnes</value></data>
+  <data name="AttendanceNameAlwaysIncluded" xml:space="preserve"><value>Le nom du participant sera toujours inclus.</value></data>
+  <data name="AttendancePresent" xml:space="preserve"><value>Présence</value></data>
+  <data name="AttendanceEmail" xml:space="preserve"><value>Courriel</value></data>
+  <data name="AttendanceTelephone" xml:space="preserve"><value>Téléphone</value></data>
+  <data name="AttendanceNotes" xml:space="preserve"><value>Notes</value></data>
+  <data name="GenerateAttendanceSheet" xml:space="preserve"><value>Générer la feuille</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="AttendanceSheet" xml:space="preserve"><value>Liste de présence</value></data>
+  <data name="BackToParticipants" xml:space="preserve"><value>Retour aux participants</value></data>
+  <data name="PrintAttendanceSheet" xml:space="preserve"><value>Imprimer / enregistrer en PDF</value></data>
+  <data name="AttendanceActivityDate" xml:space="preserve"><value>Date et heure de l'activité</value></data>
+  <data name="AttendanceTotal" xml:space="preserve"><value>Participants inscrits : {0}</value></data>
+  <data name="AttendanceParticipant" xml:space="preserve"><value>Participant</value></data>
   <data name="DeleteThisParticipant" xml:space="preserve"><value>Supprimer ce participant</value></data>
   <data name="AreYouSure" xml:space="preserve"><value>Êtes-vous sûr ?</value></data>
   <data name="ActivityDetails" xml:space="preserve"><value>Détails de l'activité</value></data>
@@ -142,7 +159,7 @@
   <data name="CitizenTelephoneFormat" xml:space="preserve"><value>Le numéro de téléphone doit avoir le format 999-999-9999.</value></data>
   <data name="ProposeActivity" xml:space="preserve"><value>Proposer une activité</value></data>
   <data name="ProposeActivityIntro" xml:space="preserve"><value>Vous avez une idée d'activité pour la communauté ? Remplissez ce formulaire : un administrateur l'examinera avant qu'elle soit publiée.</value></data>
-  <data name="AdminProposeHint" xml:space="preserve"><value>En tant qu'administrateur, vous pouvez créer l'activité directement.</value></data>
+  <data name="AdminProposeHint" xml:space="preserve"><value>En tant que membre du personnel, vous pouvez créer l'activité directement.</value></data>
   <data name="YourInformation" xml:space="preserve"><value>Vos coordonnées</value></data>
   <data name="YourName" xml:space="preserve"><value>Votre nom</value></data>
   <data name="ActivityInformation" xml:space="preserve"><value>L'activité</value></data>
@@ -153,6 +170,7 @@
   <data name="ProposalDateInPast" xml:space="preserve"><value>La date de l'activité doit être dans le futur.</value></data>
   <data name="ProposalError" xml:space="preserve"><value>Une erreur s'est produite lors de l'envoi. Veuillez réessayer.</value></data>
   <data name="PendingProposals" xml:space="preserve"><value>Propositions en attente</value></data>
+  <data name="RefreshProposals" xml:space="preserve"><value>Actualiser</value></data>
   <data name="NoPendingProposals" xml:space="preserve"><value>Aucune proposition en attente.</value></data>
   <data name="Places" xml:space="preserve"><value>places</value></data>
   <data name="ProposedBy" xml:space="preserve"><value>Proposée par {0}</value></data>
@@ -186,4 +204,93 @@
   <data name="ProposalNameLength" xml:space="preserve"><value>Le nom ne peut pas dépasser 64 caractères.</value></data>
   <data name="Unregister" xml:space="preserve"><value>Se désinscrire</value></data>
   <data name="ConfirmDeleteActivity" xml:space="preserve"><value>Êtes-vous sûr de vouloir supprimer cette activité ?</value></data>
+  <data name="AccountRole" xml:space="preserve"><value>Niveau de droit</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="RoleModerator" xml:space="preserve"><value>Modérateur</value></data>
+  <data name="RoleManager" xml:space="preserve"><value>Gestionnaire</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Mot de passe oublié ?</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Mot de passe oublié</value></data>
+  <data name="ForgotPasswordInstructions" xml:space="preserve"><value>Entrez votre identifiant ou votre adresse courriel. Nous vous enverrons un lien pour choisir un nouveau mot de passe.</value></data>
+  <data name="UsernameOrEmail" xml:space="preserve"><value>Identifiant ou courriel</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Envoyer le lien</value></data>
+  <data name="ResetLinkSent" xml:space="preserve"><value>Si un compte correspond, un lien de réinitialisation vient d'être envoyé à son adresse courriel. Il expire dans {0} minutes.</value></data>
+  <data name="SmtpNotConfigured" xml:space="preserve"><value>Aucun serveur SMTP n'est configuré : le courriel a été écrit dans le dossier « courriels-dev ».</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Nouveau mot de passe</value></data>
+  <data name="ChooseNewPasswordFor" xml:space="preserve"><value>Choisissez un nouveau mot de passe pour le compte « {0} ».</value></data>
+  <data name="ChangePasswordButton" xml:space="preserve"><value>Changer mon mot de passe</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Ce lien est invalide, expiré ou a déjà été utilisé.</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Demander un nouveau lien</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Votre mot de passe a été changé. Vous pouvez maintenant vous connecter.</value></data>
+  <data name="PlacesBeingReserved" xml:space="preserve"><value>{0} place(s) en cours de réservation par d'autres personnes</value></data>
+  <data name="PeopleOnWaitingList" xml:space="preserve"><value>{0} personne(s) sur la liste d'attente</value></data>
+  <data name="AvailablePlaces" xml:space="preserve"><value>Places disponibles</value></data>
+  <data name="WaitingListTitle" xml:space="preserve"><value>Liste d'attente</value></data>
+  <data name="WaitingListIntro" xml:space="preserve"><value>Toutes les places sont prises ou en cours de réservation. Remplissez le formulaire pour rejoindre la liste d'attente : premier arrivé, premier servi. Si une place se libère, vous serez inscrit automatiquement et avisé par courriel.</value></data>
+  <data name="PlaceReservedFor" xml:space="preserve"><value>Une place vous est réservée pendant {0}. Remplissez le formulaire pour confirmer votre inscription.</value></data>
+  <data name="ReservationTimeUp" xml:space="preserve"><value>Le délai de réservation est écoulé. Vous pouvez quand même soumettre le formulaire : vous serez inscrit si une place est encore libre, sinon on vous proposera la liste d'attente.</value></data>
+  <data name="ReservationLost" xml:space="preserve"><value>Votre réservation a expiré et il n'y a plus de place libre. Soumettez de nouveau le formulaire pour rejoindre la liste d'attente.</value></data>
+  <data name="JoinWaitingList" xml:space="preserve"><value>Rejoindre la liste d'attente</value></data>
+  <data name="RegistrationClosed" xml:space="preserve"><value>Les inscriptions à cette activité sont fermées.</value></data>
+  <data name="RegistrationConfirmed" xml:space="preserve"><value>Votre inscription est confirmée ! Un courriel de confirmation vous a été envoyé.</value></data>
+  <data name="WaitingListJoined" xml:space="preserve"><value>Vous êtes sur la liste d'attente, en position {0}. Vous recevrez un courriel si une place se libère.</value></data>
+  <data name="AlreadyOnWaitingList" xml:space="preserve"><value>Vous êtes déjà sur la liste d'attente de cette activité (position {0}).</value></data>
+  <data name="ActivityHistory" xml:space="preserve"><value>Historique des activités</value></data>
+  <data name="RefreshActivityHistory" xml:space="preserve"><value>Actualiser l'historique</value></data>
+  <data name="NoActivityHistory" xml:space="preserve"><value>Aucune entrée d'historique ne correspond aux critères.</value></data>
+  <data name="ActivityHistoryLoadFailed" xml:space="preserve"><value>Impossible de charger l'historique des activités.</value></data>
+  <data name="ActivityHistoryDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ActivityHistoryAction" xml:space="preserve"><value>Action</value></data>
+  <data name="ActivityHistoryActivity" xml:space="preserve"><value>ID de l'activité</value></data>
+  <data name="ActivityHistoryActor" xml:space="preserve"><value>Effectué par</value></data>
+  <data name="ActivityHistoryDetails" xml:space="preserve"><value>Détails</value></data>
+  <data name="ViewActivityHistoryDetails" xml:space="preserve"><value>Voir les détails</value></data>
+  <data name="PreviousActivityHistoryPage" xml:space="preserve"><value>Précédent</value></data>
+  <data name="NextActivityHistoryPage" xml:space="preserve"><value>Suivant</value></data>
+  <data name="ActivityHistoryPage" xml:space="preserve"><value>Page {0} de {1}</value></data>
+  <data name="ActivityHistoryUserId" xml:space="preserve"><value>Compte #{0}</value></data>
+  <data name="UnknownActivityHistoryActor" xml:space="preserve"><value>Utilisateur inconnu</value></data>
+  <data name="UndoActivityModification" xml:space="preserve"><value>Rétablir l'état précédent</value></data>
+  <data name="ConfirmUndoActivityModification" xml:space="preserve"><value>Confirmez-vous le rétablissement de l'état antérieur ? Seule la dernière action de cette activité peut être annulée.</value></data>
+  <data name="CancelUndoActivityModification" xml:space="preserve"><value>Garder l'état actuel</value></data>
+  <data name="ActivityModificationUndone" xml:space="preserve"><value>L'état précédent a été rétabli et cette action a été ajoutée à l'historique.</value></data>
+  <data name="ActivityModificationUndoUnavailable" xml:space="preserve"><value>Cette modification ne peut pas être annulée : une action plus récente existe ou les données ont changé.</value></data>
+  <data name="ActivityModificationUndoFailed" xml:space="preserve"><value>Impossible de rétablir l'état précédent.</value></data>
+  <data name="ActivityHistoryActionFilter" xml:space="preserve"><value>Filtrer par action</value></data>
+  <data name="ActivityHistoryAllActions" xml:space="preserve"><value>Toutes les actions</value></data>
+  <data name="ActivityHistoryCreated" xml:space="preserve"><value>Création</value></data>
+  <data name="ActivityHistoryModified" xml:space="preserve"><value>Modification</value></data>
+  <data name="ActivityHistoryDeleted" xml:space="preserve"><value>Suppression</value></data>
+  <data name="ActivityHistorySearchActor" xml:space="preserve"><value>Effectué par</value></data>
+  <data name="ActivityHistorySearchAll" xml:space="preserve"><value>Recherche dans tout l'historique</value></data>
+  <data name="ActivityHistoryFromDate" xml:space="preserve"><value>Du</value></data>
+  <data name="ActivityHistoryToDate" xml:space="preserve"><value>Au</value></data>
+  <data name="SearchActivityHistory" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="ClearActivityHistoryFilters" xml:space="preserve"><value>Effacer les filtres</value></data>
+  <data name="ActivityHistoryInvalidDateRange" xml:space="preserve"><value>La date de début doit être antérieure ou égale à la date de fin.</value></data>
+  <data name="ActivityHistoryInvalidAction" xml:space="preserve"><value>Le filtre d'action sélectionné n'est pas valide.</value></data>
+  <data name="ActivityHistoryDetailsUnavailable" xml:space="preserve"><value>Les détails ne peuvent pas être affichés.</value></data>
+  <data name="ActivityHistoryNoValue" xml:space="preserve"><value>Aucune valeur</value></data>
+  <data name="ActivityHistoryBefore" xml:space="preserve"><value>Avant</value></data>
+  <data name="ActivityHistoryAfter" xml:space="preserve"><value>Après</value></data>
+  <data name="ActivityHistoryActivityDetails" xml:space="preserve"><value>Activité</value></data>
+  <data name="ActivityHistoryActivityId" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="ActivityHistoryTitle" xml:space="preserve"><value>Titre</value></data>
+  <data name="ActivityHistoryDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="ActivityHistoryTranslation" xml:space="preserve"><value>Traduction</value></data>
+  <data name="ActivityHistoryTranslations" xml:space="preserve"><value>Traductions</value></data>
+  <data name="ActivityHistoryCustomFields" xml:space="preserve"><value>Champs supplémentaires</value></data>
+  <data name="ActivityHistoryCustomField" xml:space="preserve"><value>Champ supplémentaire</value></data>
+  <data name="ActivityHistoryCustomFieldId" xml:space="preserve"><value>Identifiant du champ</value></data>
+  <data name="ActivityHistoryLanguage" xml:space="preserve"><value>Langue</value></data>
+  <data name="ActivityHistoryTextValue" xml:space="preserve"><value>Valeur texte</value></data>
+  <data name="ActivityHistoryNumberValue" xml:space="preserve"><value>Valeur numérique</value></data>
+  <data name="ActivityHistoryDateValue" xml:space="preserve"><value>Valeur date</value></data>
+  <data name="ActivityHistoryBooleanValue" xml:space="preserve"><value>Valeur oui/non</value></data>
+  <data name="ActivityHistoryProposalId" xml:space="preserve"><value>Proposition liée</value></data>
+  <data name="ActivityHistoryProposerName" xml:space="preserve"><value>Nom du proposant</value></data>
+  <data name="ActivityHistoryProposerFirstName" xml:space="preserve"><value>Prénom du proposant</value></data>
+  <data name="ActivityHistoryProposerEmail" xml:space="preserve"><value>Courriel du proposant</value></data>
+  <data name="ActivityHistoryProposerPhone" xml:space="preserve"><value>Téléphone du proposant</value></data>
+  <data name="ActivityHistoryUndoReference" xml:space="preserve"><value>Modification annulée</value></data>
+  <data name="ActivityHistoryItem" xml:space="preserve"><value>Élément {0}</value></data>
 </root>

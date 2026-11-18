@@ -84,10 +84,10 @@
         }
     }
 
-    // Ce composant ecrit en BD : chaque action revalide que l'utilisateur est admin.
+    // Ce composant ecrit en BD : chaque action revalide que l'utilisateur est au moins moderateur.
     private async Task AjouterChamp()
     {
-        if (!Etat.isAdmin)
+        if (!Etat.isModerateur)
             return;
 
         if (string.IsNullOrWhiteSpace(nouveauChamp.Nom))
@@ -123,7 +123,7 @@
 
     private async Task EnregistrerTraduction(int idChamp)
     {
-        if (!Etat.isAdmin)
+        if (!Etat.isModerateur)
             return;
 
         string nom = nomsAnglais.GetValueOrDefault(idChamp, string.Empty).Trim();
@@ -155,7 +155,7 @@
 
     private async Task DesactiverChamp(int idChamp)
     {
-        if (!Etat.isAdmin)
+        if (!Etat.isModerateur)
             return;
 
         await using var db = await DbFactory.CreateDbContextAsync();

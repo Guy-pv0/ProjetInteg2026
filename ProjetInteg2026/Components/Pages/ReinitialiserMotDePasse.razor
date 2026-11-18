@@ -1,0 +1,114 @@
+@page "/ReinitialiserMotDePasse"
+@using ProjetInteg2026.Services
+@inject AuthService AuthService
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
+<PageTitle>@L["NewPassword"]</PageTitle>
+
+<div class="mot-de-passe">
+
+    <h1 class="titre">@L["NewPassword"]</h1>
+
+    @if (etat == Etat.Chargement)
+    {
+        <p class="texte-courrant">@L["Loading"]</p>
+    }
+    else if (etat == Etat.Invalide)
+    {
+        <div class="alert alert-danger texte-courrant" role="alert">@L["ResetLinkInvalid"]</div>
+        <a href="/MotDePasseOublie" class="btn btn-primary texte-courrant">@L["RequestNewLink"]</a>
+    }
+    else if (etat == Etat.Change)
+    {
+        <div class="alert alert-success texte-courrant" role="alert">@L["PasswordChanged"]</div>
+        <a href="/Connexion" class="btn btn-success texte-courrant">@L["Login"]</a>
+    }
+    else
+    {
+        <p class="texte-courrant">@string.Format(L["ChooseNewPasswordFor"], identifiant)</p>
+
+        <EditForm Model="@formulaire" OnValidSubmit="Changer">
+            <label class="texte-courrant">@L["NewPassword"] :</label>
+            <InputText @bind-Value="formulaire.MotDePasse" type="password" class="form-control texte-courrant" placeholder="@L["PasswordPlaceholder"]" />
+            <br>
+            <label class="texte-courrant">@L["ConfirmPassword"] :</label>
+            <InputText @bind-Value="formulaire.Confirmation" type="password" class="form-control texte-courrant" placeholder="@L["ConfirmPasswordPlaceholder"]" />
+
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="alert alert-danger mt-3 texte-courrant">@message</div>
+            }
+
+            <button type="submit" class="btn btn-success mt-3 texte-courrant" disabled="@enTraitement">
+                @(enTraitement ? L["Processing"] : L["ChangePasswordButton"])
+            </button>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private enum Etat { Chargement, Formulaire, Invalide, Change }
+
+    // Le lien du courriel arrive sous la forme /ReinitialiserMotDePasse?jeton=...
+    [SupplyParameterFromQuery(Name = "jeton")]
+    public string? Jeton { get; set; }
+
+    private Etat etat = Etat.Chargement;
+    private string identifiant = "";
+    private FormulaireModel formulaire = new();
+    private string message = "";
+    private bool enTraitement;
+
+    // On verifie le lien des l'ouverture pour ne pas faire remplir le
+    // formulaire a quelqu'un dont le lien est deja expire.
+    protected override async Task OnInitializedAsync()
+    {
+        var user = await AuthService.VerifierJetonReinitialisationAsync(Jeton);
+
+        if (user is null)
+        {
+            etat = Etat.Invalide;
+            return;
+        }
+
+        identifiant = user.Identifiant;
+        etat = Etat.Formulaire;
+    }
+
+    private async Task Changer()
+    {
+        message = "";
+
+        if (string.IsNullOrEmpty(formulaire.MotDePasse))
+        {
+            message = L["FillAllFields"];
+            return;
+        }
+
+        if (formulaire.MotDePasse != formulaire.Confirmation)
+        {
+            message = L["PasswordsDoNotMatch"];
+            return;
+        }
+
+        enTraitement = true;
+
+        try
+        {
+            // Le lien a pu expirer pendant que la personne tapait.
+            etat = await AuthService.ReinitialiserMotDePasseAsync(Jeton, formulaire.MotDePasse)
+                ? Etat.Change
+                : Etat.Invalide;
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+    }
+
+    public class FormulaireModel
+    {
+        public string MotDePasse { get; set; } = "";
+        public string Confirmation { get; set; } = "";
+    }
+}

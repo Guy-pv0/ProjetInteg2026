@@ -1,0 +1,9 @@
+.mot-de-passe {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 2rem 0;
+}
+
+.mot-de-passe .btn {
+    margin-right: 0.5rem;
+}

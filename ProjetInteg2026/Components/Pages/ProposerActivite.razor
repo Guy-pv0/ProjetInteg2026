@@ -13,9 +13,9 @@
     <h1 class="titre activity-form-title">@L["ProposeActivity"]</h1>
 
     <div class="activity-form-wrapper">
-        @if (Etat.isAdmin)
+        @if (Etat.isGestionnaire)
         {
-            @* Un admin n'a pas besoin de passer par la file d'attente. *@
+            @* Le personnel (gestionnaire et plus) n'a pas besoin de passer par la file d'attente. *@
             <div class="activity-form texte-courrant text-center">
                 <p>@L["AdminProposeHint"]</p>
                 <a href="Activites_Creee/@Etat.Utilisateur!.Id" class="btn btn-primary texte-courrant">@L["CreateActivity"]</a>
@@ -39,7 +39,13 @@
 
                 <div class="activity-form-grid">
                     <div class="form-field">
-                        <label class="texte-courrant" for="nom-proposeur">@L["YourName"]</label>
+                        <label class="texte-courrant" for="prenom-proposeur">@L["FirstName"]</label>
+                        <InputText id="prenom-proposeur" @bind-Value="proposition.PrenomProposeur" class="form-control form-input texte-courrant" placeholder="@L["FirstNamePlaceholder"]" />
+                        <ValidationMessage For="@(() => proposition.PrenomProposeur)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="nom-proposeur">@L["LastName"]</label>
                         <InputText id="nom-proposeur" @bind-Value="proposition.NomProposeur" class="form-control form-input texte-courrant" />
                         <ValidationMessage For="@(() => proposition.NomProposeur)" />
                     </div>
@@ -48,6 +54,12 @@
                         <label class="texte-courrant" for="courriel-proposeur">@L["EmailAddress"]</label>
                         <InputText id="courriel-proposeur" type="email" @bind-Value="proposition.CourrielProposeur" class="form-control form-input texte-courrant" placeholder="@L["EmailPlaceholder"]" />
                         <ValidationMessage For="@(() => proposition.CourrielProposeur)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label class="texte-courrant" for="telephone-proposeur">@L["Telephone"]</label>
+                        <InputText id="telephone-proposeur" type="tel" maxlength="12" @bind-Value="proposition.TelephoneProposeur" class="form-control form-input texte-courrant" placeholder="@L["TelephonePlaceholder"]" />
+                        <ValidationMessage For="@(() => proposition.TelephoneProposeur)" />
                     </div>
                 </div>
 
@@ -124,8 +136,8 @@
     {
         proposition = new PropositionActivite
         {
-            NomProposeur = Etat.Utilisateur?.Identifiant,
-            CourrielProposeur = Etat.Utilisateur?.Courriel
+            CourrielProposeur = Etat.Utilisateur?.Courriel,
+            TelephoneProposeur = Etat.Utilisateur?.Telephone
         };
     }
 

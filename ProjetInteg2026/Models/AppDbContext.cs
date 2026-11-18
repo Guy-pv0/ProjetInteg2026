@@ -26,6 +26,10 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Inscription> Inscriptions { get; set; }
 
+    public virtual DbSet<ReservationPlace> ReservationsPlace { get; set; }
+
+    public virtual DbSet<ListeAttente> ListeAttente { get; set; }
+
     public virtual DbSet<PropositionActivite> PropositionsActivite { get; set; }
 
     public virtual DbSet<Rappel> Rappels { get; set; }
@@ -200,6 +204,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Statut)
                 .HasColumnType("text")
                 .HasColumnName("statut");
+            entity.Property(e => e.DateExpirationConfirmation)
+                .HasColumnType("datetime")
+                .HasColumnName("dateExpirationConfirmation");
 
             entity.HasOne(d => d.IdActiviteNavigation).WithMany(p => p.Inscriptions)
                 .HasForeignKey(d => d.IdActivite)
@@ -211,6 +218,63 @@ public partial class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("inscription_ibfk_2");
 
+        });
+
+        modelBuilder.Entity<ReservationPlace>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("reservation_place");
+
+            entity.HasIndex(e => e.Jeton, "jeton").IsUnique();
+
+            entity.HasIndex(e => new { e.IdActivite, e.DateExpiration }, "activite_expiration");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.IdActivite).HasColumnName("idActivite");
+            entity.Property(e => e.Jeton)
+                .HasMaxLength(64)
+                .HasColumnName("jeton");
+            entity.Property(e => e.DateCreation)
+                .HasColumnType("datetime")
+                .HasColumnName("dateCreation");
+            entity.Property(e => e.DateExpiration)
+                .HasColumnType("datetime")
+                .HasColumnName("dateExpiration");
+
+            entity.HasOne<Activite>()
+                .WithMany()
+                .HasForeignKey(e => e.IdActivite)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("reservation_place_ibfk_1");
+        });
+
+        modelBuilder.Entity<ListeAttente>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("liste_attente");
+
+            entity.HasIndex(e => new { e.IdActivite, e.IdCitoyen }, "activite_citoyen").IsUnique();
+
+            entity.HasIndex(e => new { e.IdActivite, e.DateDemande, e.Id }, "activite_ordre");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.IdActivite).HasColumnName("idActivite");
+            entity.Property(e => e.IdCitoyen).HasColumnName("idCitoyen");
+            entity.Property(e => e.DateDemande)
+                .HasColumnType("datetime(6)")
+                .HasColumnName("dateDemande");
+
+            entity.HasOne(d => d.IdActiviteNavigation).WithMany()
+                .HasForeignKey(d => d.IdActivite)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("liste_attente_ibfk_1");
+
+            entity.HasOne(d => d.IdCitoyenNavigation).WithMany()
+                .HasForeignKey(d => d.IdCitoyen)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("liste_attente_ibfk_2");
         });
 
         modelBuilder.Entity<PropositionActivite>(entity =>
@@ -241,9 +305,17 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.NomProposeur)
                 .HasMaxLength(64)
                 .HasColumnName("nomProposeur");
+            entity.Property(e => e.PrenomProposeur)
+                .HasMaxLength(64)
+                .HasColumnName("prenomProposeur")
+                // Older proposals have no first name; the form still requires it via DataAnnotations.
+                .IsRequired(false);
             entity.Property(e => e.CourrielProposeur)
                 .HasMaxLength(255)
                 .HasColumnName("courrielProposeur");
+            entity.Property(e => e.TelephoneProposeur)
+                .HasMaxLength(12)
+                .HasColumnName("telephoneProposeur");
             entity.Property(e => e.IdUtilisateur).HasColumnName("idUtilisateur");
             entity.Property(e => e.Statut)
                 .HasMaxLength(16)
@@ -321,7 +393,7 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(255)
                 .HasColumnName("motDePasse");
             entity.Property(e => e.Role)
-                .HasColumnType("enum('admin','citoyen')")
+                .HasColumnType("enum('admin','citoyen','moderateur','gestionnaire')")
                 .HasDefaultValue("admin")
                 .HasColumnName("role");
             entity.Property(e => e.Courriel)

@@ -6,6 +6,7 @@ using ProjetInteg2026.Services;
 using DnsClient;
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -42,10 +43,24 @@ builder.Services.AddSingleton<ILookupClient>(_ => new LookupClient(new LookupCli
 builder.Services.AddScoped<VerificateurCourriel>();
 builder.Services.AddScoped<ServiceCourriel>();
 
+// Les liens des courriels (desinscription, mot de passe oublie) sont signes
+// avec ces cles : on les garde dans le projet pour qu'un lien envoye hier
+// fonctionne encore apres un redemarrage ou sur un autre poste du labo.
+builder.Services.AddDataProtection()
+    .SetApplicationName("ProjetInteg2026")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "cles-protection")));
+builder.Services.AddSingleton<JetonsInscription>();
+builder.Services.AddScoped<ServiceNotifications>();
+
 // Rappels automatiques (J-3, J-1) aux citoyens inscrits.
 builder.Services.Configure<OptionsRappels>(builder.Configuration.GetSection("Rappels"));
 builder.Services.AddHostedService<ServiceRappels>();
 builder.Services.AddHostedService<ServiceStatutsInscriptions>();
+
+// Place gardee pendant le formulaire d'inscription, et liste d'attente.
+builder.Services.Configure<OptionsReservations>(builder.Configuration.GetSection("Reservations"));
+builder.Services.AddSingleton<ServiceReservations>();
+builder.Services.AddHostedService<ServiceListeAttente>();
 
 builder.Services.AddLocalization(options =>
     options.ResourcesPath = "Resources");
@@ -110,3 +125,6 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+// Rend la classe Program visible au projet de tests (WebApplicationFactory).
+public partial class Program { }

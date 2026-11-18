@@ -8,10 +8,11 @@
 @inject ServiceArchive Archive
 @inject EtatConnexion Etat
 @inject IDbContextFactory<AppDbContext> DbFactory
+@inject ServiceNotifications Notifications
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
-@* Seul un admin connecte peut modifier des activites : on ne rend rien aux autres. *@
-@if (Etat.isAdmin)
+@* Seul le personnel connecte (gestionnaire et plus) peut modifier des activites : on ne rend rien aux autres. *@
+@if (Etat.isGestionnaire)
 {
 <div class="activity-form-page">
     <h1 class="titre activity-form-title">@L["ChangeActivity"]</h1>
@@ -79,7 +80,11 @@
 
                 <ValidationMessage For="@(() => activite.ImageRef)" />
 
-                <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+                @* Les champs supplementaires se gerent a partir du niveau moderateur. *@
+                @if (Etat.isModerateur)
+                {
+                    <GestionChampsSupplementaires Champs="champsSupplementaires" OnChampsModifies="RechargerChampsSupplementaires" />
+                }
 
                 @if (champsSupplementaires.Any())
                 {
@@ -152,7 +157,7 @@
                ?? champ.Nom;
     }
 
-    // Garde : il faut etre connecte ET admin. MainLayout a deja restaure la
+    // Garde : il faut etre connecte ET au moins gestionnaire. MainLayout a deja restaure la
     // session avant de rendre le body, donc l'etat est fiable ici.
     protected override async Task OnInitializedAsync()
     {
@@ -162,9 +167,9 @@
             return;
         }
 
-        if (!Etat.isAdmin)
+        if (!Etat.isGestionnaire)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 
@@ -213,9 +218,9 @@
     private async Task ModifierActivite()
     {
         // On revalide au moment de l'action : le rendu seul n'est pas une securite.
-        if (!Etat.isAdmin)
+        if (!Etat.isGestionnaire)
         {
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
             return;
         }
 
@@ -227,6 +232,28 @@
         if (activiteEnBase == null)
             return;
 
+        var traduction = await db.ActiviteTraductions
+            .FirstOrDefaultAsync(t => t.IdActivite == activiteEnBase.Id && t.Culture == "en-CA");
+        var valeursAvant = await db.ValeurChampSupplementaire
+            .Include(valeur => valeur.ChampSupplementaire)
+            .Where(valeur => valeur.IdActivite == activiteEnBase.Id)
+            .ToListAsync();
+        var instantaneAvant = ServiceArchive.InstantaneComplet(
+            activiteEnBase,
+            traduction is null ? Array.Empty<ActiviteTraduction>() : new[] { traduction },
+            valeursAvant);
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        // Copie des valeurs actuelles : sert a dire aux inscrits ce qui a change.
+        var avant = new Activite
+        {
+            Id = activiteEnBase.Id,
+            Titre = activiteEnBase.Titre,
+            Description = activiteEnBase.Description,
+            DateHeur = activiteEnBase.DateHeur,
+            Lieu = activiteEnBase.Lieu
+        };
+
         activiteEnBase.Titre = activite.Titre;
         activiteEnBase.Description = activite.Description;
         activiteEnBase.DateHeur = activite.DateHeur;
@@ -234,21 +261,19 @@
         activiteEnBase.Lieu = activite.Lieu;
         activiteEnBase.ImageRef = activite.ImageRef;
 
-        var changements = ServiceArchive.Changements(db.Entry(activiteEnBase));
-
         foreach (var champ in champsSupplementaires)
         {
             var valeur = valeursSupplementaires.FirstOrDefault(v => v.IdChampSupplementaire == champ.Id);
             if (valeur == null)
                 continue;
 
-            var existant = await db.ValeurChampSupplementaire
-                .FirstOrDefaultAsync(v => v.IdActivite == activiteEnBase.Id && v.IdChampSupplementaire == valeur.IdChampSupplementaire);
+            var existant = valeursAvant.FirstOrDefault(v => v.IdChampSupplementaire == valeur.IdChampSupplementaire);
 
             if (existant == null)
             {
                 valeur.IdActivite = activiteEnBase.Id;
                 db.ValeurChampSupplementaire.Add(valeur);
+                valeursAvant.Add(valeur);
             }
             else
             {
@@ -258,9 +283,6 @@
                 existant.ValeurBool = valeur.ValeurBool;
             }
         }
-
-        var traduction = await db.ActiviteTraductions
-            .FirstOrDefaultAsync(t => t.IdActivite == activiteEnBase.Id && t.Culture == "en-CA");
 
         if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
         {
@@ -284,8 +306,29 @@
 
         await db.SaveChangesAsync();
 
-        if (changements.Count > 0)
-            await Archive.EnregistrerAsync(ServiceArchive.Modification, "Activité", activiteEnBase.Id, changements);
+        var traductionsApres = await db.ActiviteTraductions
+            .Where(t => t.IdActivite == activiteEnBase.Id)
+            .ToListAsync();
+        var valeursApres = await db.ValeurChampSupplementaire
+            .Include(valeur => valeur.ChampSupplementaire)
+            .Where(valeur => valeur.IdActivite == activiteEnBase.Id)
+            .ToListAsync();
+        var instantaneApres = ServiceArchive.InstantaneComplet(
+            activiteEnBase, traductionsApres, valeursApres);
+
+        if (!ServiceArchive.InstantanesIdentiques(instantaneAvant, instantaneApres))
+        {
+            Archive.Ajouter(
+                db,
+                ServiceArchive.Modification,
+                ServiceArchive.TypeActivite,
+                activiteEnBase.Id,
+                new { avant = instantaneAvant, apres = instantaneApres });
+            await db.SaveChangesAsync();
+        }
+
+        await transaction.CommitAsync();
+        await Notifications.NotifierModificationAsync(avant, activiteEnBase);
 
         Navigation.NavigateTo($"/Admin/{Etat.Utilisateur!.Id}");
     }

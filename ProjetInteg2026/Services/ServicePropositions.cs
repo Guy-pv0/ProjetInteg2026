@@ -5,7 +5,7 @@ namespace ProjetInteg2026.Services;
 
 /// <summary>
 /// Propositions d'activites : soumission par le public, puis traitement
-/// (modification, acceptation, refus) par un admin.
+/// (modification, acceptation, refus) par un moderateur ou un admin.
 /// </summary>
 public class ServicePropositions
 {
@@ -30,7 +30,11 @@ public class ServicePropositions
         proposition.Description = proposition.Description?.Trim();
         proposition.Lieu = proposition.Lieu?.Trim();
         proposition.NomProposeur = proposition.NomProposeur?.Trim();
+        proposition.PrenomProposeur = proposition.PrenomProposeur?.Trim();
         proposition.CourrielProposeur = proposition.CourrielProposeur?.Trim();
+        proposition.TelephoneProposeur = string.IsNullOrWhiteSpace(proposition.TelephoneProposeur)
+            ? null
+            : proposition.TelephoneProposeur.Trim();
         proposition.IdUtilisateur = _etat.Utilisateur?.Id;
         proposition.Statut = PropositionActivite.EnAttente;
         proposition.DateSoumission = DateTime.Now;
@@ -43,7 +47,7 @@ public class ServicePropositions
 
     public async Task<List<PropositionActivite>> ListerEnAttenteAsync()
     {
-        if (!_etat.isAdmin) return new();
+        if (!_etat.isModerateur) return new();
 
         using var db = await _factory.CreateDbContextAsync();
 
@@ -56,7 +60,7 @@ public class ServicePropositions
 
     public async Task<PropositionActivite?> ObtenirAsync(int id)
     {
-        if (!_etat.isAdmin) return null;
+        if (!_etat.isModerateur) return null;
 
         using var db = await _factory.CreateDbContextAsync();
 
@@ -68,7 +72,7 @@ public class ServicePropositions
     /// <summary>Enregistre les corrections d'un admin sur une proposition encore en attente.</summary>
     public async Task<bool> ModifierAsync(PropositionActivite modifiee)
     {
-        if (!_etat.isAdmin) return false;
+        if (!_etat.isModerateur) return false;
 
         using var db = await _factory.CreateDbContextAsync();
 
@@ -99,7 +103,7 @@ public class ServicePropositions
         string? titreAnglais = null,
         string? descriptionAnglaise = null)
     {
-        if (!_etat.isAdmin) return null;
+        if (!_etat.isModerateur) return null;
 
         using var db = await _factory.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -136,15 +140,18 @@ public class ServicePropositions
         db.Activites.Add(activite);
         await db.SaveChangesAsync();
 
+        var traductions = new List<ActiviteTraduction>();
         if (!string.IsNullOrWhiteSpace(titreAnglais) || !string.IsNullOrWhiteSpace(descriptionAnglaise))
         {
-            db.ActiviteTraductions.Add(new ActiviteTraduction
+            var traduction = new ActiviteTraduction
             {
                 IdActivite = activite.Id,
                 Culture = "en-CA",
                 Titre = titreAnglais?.Trim() ?? string.Empty,
                 Description = descriptionAnglaise?.Trim() ?? string.Empty
-            });
+            };
+            traductions.Add(traduction);
+            db.ActiviteTraductions.Add(traduction);
         }
 
         // L'entite suivie a encore l'ancien statut (ExecuteUpdate passe par
@@ -153,16 +160,20 @@ public class ServicePropositions
         proposition.DateTraitement = DateTime.Now;
         proposition.IdActiviteCreee = activite.Id;
 
-        await db.SaveChangesAsync();
-        await transaction.CommitAsync();
-
-        await _archive.EnregistrerAsync(ServiceArchive.Creation, "Activité", activite.Id, new
+        var instantane = ServiceArchive.InstantaneComplet(
+            activite, traductions, Array.Empty<ValeurChampSupplementaire>());
+        _archive.Ajouter(db, ServiceArchive.Creation, ServiceArchive.TypeActivite, activite.Id, new
         {
             IdProposition = proposition.Id,
             proposition.NomProposeur,
+            proposition.PrenomProposeur,
             proposition.CourrielProposeur,
-            Activite = ServiceArchive.Instantane(activite)
+            proposition.TelephoneProposeur,
+            Activite = instantane
         });
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return activite.Id;
     }
@@ -170,7 +181,7 @@ public class ServicePropositions
     /// <summary>Refuse (annule) une proposition en attente. Elle reste en base pour l'historique.</summary>
     public async Task<bool> RefuserAsync(int id)
     {
-        if (!_etat.isAdmin) return false;
+        if (!_etat.isModerateur) return false;
 
         using var db = await _factory.CreateDbContextAsync();
 

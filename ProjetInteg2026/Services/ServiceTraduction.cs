@@ -10,16 +10,19 @@ public sealed class ServiceTraduction
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly ILogger<ServiceTraduction> _logger;
+    private readonly ServiceArchive _archive;
     private bool _configurationManquanteSignalee;
 
     public ServiceTraduction(
         HttpClient httpClient,
         IConfiguration configuration,
-        ILogger<ServiceTraduction> logger)
+        ILogger<ServiceTraduction> logger,
+        ServiceArchive archive)
     {
         _httpClient = httpClient;
         _configuration = configuration;
         _logger = logger;
+        _archive = archive;
     }
 
     public async Task<string?> TraduireTexteAsync(
@@ -118,6 +121,13 @@ public sealed class ServiceTraduction
         if (string.IsNullOrWhiteSpace(titreTraduit))
             return activite.Titre ?? string.Empty;
 
+        var traductionAvant = traduction is null ? null : new
+        {
+            traduction.Culture,
+            traduction.Titre,
+            traduction.Description
+        };
+
         if (traduction == null)
         {
             traduction = new ActiviteTraduction
@@ -130,6 +140,20 @@ public sealed class ServiceTraduction
         }
 
         traduction.Titre = titreTraduit;
+        var traductionApres = new
+        {
+            traduction.Culture,
+            traduction.Titre,
+            traduction.Description
+        };
+        _archive.Ajouter(
+            db,
+            ServiceArchive.Modification,
+            ServiceArchive.TypeActivite,
+            activite.Id,
+            new { Traduction = new { avant = traductionAvant, apres = traductionApres } },
+            ServiceArchive.ActeurTraductionAutomatique,
+            actionAutomatique: true);
         await db.SaveChangesAsync(cancellationToken);
         return titreTraduit;
     }
@@ -158,6 +182,13 @@ public sealed class ServiceTraduction
         if (string.IsNullOrWhiteSpace(descriptionTraduite))
             return activite.Description ?? string.Empty;
 
+        var traductionAvant = traduction is null ? null : new
+        {
+            traduction.Culture,
+            traduction.Titre,
+            traduction.Description
+        };
+
         if (traduction == null)
         {
             traduction = new ActiviteTraduction
@@ -171,6 +202,20 @@ public sealed class ServiceTraduction
         }
 
         traduction.Description = descriptionTraduite;
+        var traductionApres = new
+        {
+            traduction.Culture,
+            traduction.Titre,
+            traduction.Description
+        };
+        _archive.Ajouter(
+            db,
+            ServiceArchive.Modification,
+            ServiceArchive.TypeActivite,
+            activite.Id,
+            new { Traduction = new { avant = traductionAvant, apres = traductionApres } },
+            ServiceArchive.ActeurTraductionAutomatique,
+            actionAutomatique: true);
         await db.SaveChangesAsync(cancellationToken);
         return descriptionTraduite;
     }
