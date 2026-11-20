@@ -25,15 +25,20 @@
         <h4 class="texte-courrant detail-description">@DescriptionActiviteAffiche(activite)</h4>
 
 
-        <h2 class="sous-titre places-title">@L["AvailablePlaces"]</h2>
+        <h2 class="sous-titre places-title @(ActiviteComplete ? "activity-full-label" : "")">
+            @(ActiviteComplete ? L["ActivityFullLabel"] : L["RegisteredPlaces"])
+        </h2>
 
         <div class="detail-actions">
             @* Places libres = capacite - inscrits - reservations en cours. Rafraichi en direct. *@
-            <span class="places-count titre" aria-live="polite">
-                @FormaterNombre(nombreInscriptions)
-                <span class="places-separator">/</span>
-                @FormaterNombre(activite?.CapaciteMax)
-            </span>
+            @if (!ActiviteComplete)
+            {
+                <span class="places-count titre" aria-live="polite">
+                    @FormaterNombre(NombrePlacesOccupees)
+                    <span class="places-separator">/</span>
+                    @FormaterNombre(activite?.CapaciteMax)
+                </span>
+            }
             <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">
                 @(PlacesDisponibles == 0 ? L["JoinWaitingList"] : L["Register"])
             </button>
@@ -236,6 +241,10 @@
     // Sans etat des reservations (tables absentes), on retombe sur capacite - inscrits.
     private int PlacesDisponibles =>
         places?.Restantes ?? Math.Max(0, (activite?.CapaciteMax ?? 0) - nombreInscriptions);
+    private int NombrePlacesOccupees =>
+        places is null ? nombreInscriptions : places.Inscrits + places.Reservees;
+    private bool ActiviteComplete =>
+        (activite?.CapaciteMax ?? 0) > 0 && PlacesDisponibles == 0;
 
     // Place gardee pendant que le formulaire est ouvert (voir ServiceReservations).
     private string? jetonReservation;

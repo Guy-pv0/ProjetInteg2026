@@ -4,11 +4,14 @@
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
 @using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
 @inject EtatConnexion Etat
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject ServiceNotifications Notifications
+@inject ServiceImagesActivites Images
+@inject ILogger<FormAdmin_ModifierActivite> Journal
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @* Seul le personnel connecte (gestionnaire et plus) peut modifier des activites : on ne rend rien aux autres. *@
@@ -26,7 +29,7 @@
     else
     {
         <div class="activity-form-wrapper">
-            <EditForm Model="activite" OnValidSubmit="ModifierActivite" class="activity-form">
+            <EditForm Model="activite" OnSubmit="ModifierActivite" class="activity-form">
                 <DataAnnotationsValidator />
                 <ValidationSummary />
 
@@ -72,13 +75,27 @@
                     </div>
 
                     <div class="form-field">
-                        <label class="texte-courrant" for="image">@L["Image"]</label>
+                        <label class="texte-courrant" for="image">@L["Image"] (HTTPS)</label>
                         <InputText id="image" @bind-Value="activite.ImageRef" class="form-control form-input texte-courrant" />
                         <ValidationMessage For="@(() => activite.ImageRef)" />
+                    </div>
+
+                    <div class="form-field activity-image-upload-panel">
+                        <label class="texte-courrant" for="image-upload">@L["ImageUpload"]</label>
+                        <InputFile id="image-upload" class="activity-image-upload" OnChange="SelectionnerImage" accept="image/jpeg,image/png,image/webp" />
+                        <small class="text-muted texte-courrant activity-image-upload-help">@L["ImageUploadHelp"]</small>
+                        @if (imageSelectionnee is not null)
+                        {
+                            <span class="activity-image-upload-selected"><span aria-hidden="true">&#10003;</span>@imageSelectionnee.Name</span>
+                        }
                     </div>
                 </div>
 
                 <ValidationMessage For="@(() => activite.ImageRef)" />
+                @if (!string.IsNullOrEmpty(erreurImage))
+                {
+                    <div class="alert alert-danger mt-3">@erreurImage</div>
+                }
 
                 @* Les champs supplementaires se gerent a partir du niveau moderateur. *@
                 @if (Etat.isModerateur)
@@ -140,6 +157,8 @@
     private Activite? activite;
     private string titreAnglais = string.Empty;
     private string descriptionAnglaise = string.Empty;
+    private IBrowserFile? imageSelectionnee;
+    private string? erreurImage;
     private List<ChampSupplementaire> champsSupplementaires = new();
     private List<ValeurChampSupplementaire> valeursSupplementaires = new();
 
@@ -215,7 +234,13 @@
         }
     }
 
-    private async Task ModifierActivite()
+    private void SelectionnerImage(InputFileChangeEventArgs args)
+    {
+        imageSelectionnee = args.File;
+        erreurImage = null;
+    }
+
+    private async Task ModifierActivite(EditContext contexte)
     {
         // On revalide au moment de l'action : le rendu seul n'est pas une securite.
         if (!Etat.isGestionnaire)
@@ -226,6 +251,32 @@
 
         if (activite == null)
             return;
+
+        erreurImage = null;
+        var imageAvantValidation = activite.ImageRef;
+        if (imageSelectionnee is not null)
+            activite.ImageRef = "https://upload-placeholder.invalid/image.png";
+
+        if (!contexte.Validate())
+        {
+            activite.ImageRef = imageAvantValidation;
+            return;
+        }
+
+        if (imageSelectionnee is not null)
+        {
+            try
+            {
+                activite.ImageRef = await Images.EnregistrerAsync(imageSelectionnee);
+            }
+            catch (InvalidDataException ex)
+            {
+                Journal.LogWarning(ex, "Photo invalide pour la modification de l'activité {ActiviteId}", id);
+                activite.ImageRef = imageAvantValidation;
+                erreurImage = L["ImageUploadInvalid"];
+                return;
+            }
+        }
 
         await using var db = await DbFactory.CreateDbContextAsync();
         var activiteEnBase = await db.Activites.FirstOrDefaultAsync(a => a.Id == id);

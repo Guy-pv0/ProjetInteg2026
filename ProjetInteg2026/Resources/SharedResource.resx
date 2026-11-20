@@ -146,6 +146,7 @@
   <data name="PersonalDataConsent" xml:space="preserve"><value>J'accepte que mes renseignements personnels soient utilisés pour gérer mon inscription à cette activité.</value></data>
   <data name="ConsentRequired" xml:space="preserve"><value>Vous devez accepter l'utilisation de vos renseignements pour vous inscrire.</value></data>
   <data name="ActivityFull" xml:space="preserve"><value>Désolé, cette activité est déjà complète !</value></data>
+  <data name="ActivityFullLabel" xml:space="preserve"><value>Complet</value></data>
   <data name="AlreadyRegistered" xml:space="preserve"><value>Vous êtes déjà inscrit à cette activité.</value></data>
   <data name="RegistrationError" xml:space="preserve"><value>Une erreur s'est produite lors de la réservation. Veuillez réessayer.</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
@@ -163,7 +164,11 @@
   <data name="YourInformation" xml:space="preserve"><value>Vos coordonnées</value></data>
   <data name="YourName" xml:space="preserve"><value>Votre nom</value></data>
   <data name="ActivityInformation" xml:space="preserve"><value>L'activité</value></data>
-  <data name="ImageOptional" xml:space="preserve"><value>Image (adresse web, facultatif)</value></data>
+  <data name="ImageOptional" xml:space="preserve"><value>Image (adresse HTTPS, facultatif)</value></data>
+  <data name="ImageUpload" xml:space="preserve"><value>Téléverser une photo</value></data>
+  <data name="ImageUploadHelp" xml:space="preserve"><value>JPG, PNG ou WebP, 5 Mo maximum. La photo téléversée remplacera l'adresse web.</value></data>
+  <data name="ImageUploadInvalid" xml:space="preserve"><value>La photo doit être un fichier JPG, PNG ou WebP valide de 5 Mo maximum.</value></data>
+  <data name="ImageRequired" xml:space="preserve"><value>Entrez une adresse HTTPS pour l'image ou téléversez une photo.</value></data>
   <data name="SendProposal" xml:space="preserve"><value>Envoyer la proposition</value></data>
   <data name="ProposalSent" xml:space="preserve"><value>Merci ! Votre proposition a été envoyée. Un administrateur l'examinera sous peu.</value></data>
   <data name="ProposeAnother" xml:space="preserve"><value>Proposer une autre activité</value></data>
@@ -199,7 +204,8 @@
   <data name="ProposalLocationLength" xml:space="preserve"><value>Le lieu ne peut pas dépasser 32 caractères.</value></data>
   <data name="ProposalCapacityRequired" xml:space="preserve"><value>La capacité maximum est obligatoire.</value></data>
   <data name="ProposalCapacityRange" xml:space="preserve"><value>La capacité doit être entre 1 et 10 000 personnes.</value></data>
-  <data name="ProposalImageInvalid" xml:space="preserve"><value>L'image doit être une adresse web valide (http:// ou https://).</value></data>
+  <data name="ProposalImageInvalid" xml:space="preserve"><value>L'image doit être une adresse HTTPS valide ou une photo téléversée.</value></data>
+  <data name="ActivityImageInvalid" xml:space="preserve"><value>L'image doit être une adresse HTTPS valide ou une photo téléversée.</value></data>
   <data name="ProposalNameRequired" xml:space="preserve"><value>Votre nom est obligatoire.</value></data>
   <data name="ProposalNameLength" xml:space="preserve"><value>Le nom ne peut pas dépasser 64 caractères.</value></data>
   <data name="Unregister" xml:space="preserve"><value>Se désinscrire</value></data>

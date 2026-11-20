@@ -23,9 +23,14 @@
 }
 
 .detail-date {
+    display: inline-block;
     width: fit-content;
     max-width: 100%;
     margin: 0.6rem 0;
+    padding: 0.3rem 0.65rem;
+    border-radius: 0.35rem;
+    background-color: #0076D5;
+    color: #fff;
 }
 
 .detail-description {

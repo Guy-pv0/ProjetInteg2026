@@ -16,6 +16,25 @@
     margin: 0;
 }
 
+.activity-create-button {
+    display: inline-grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    padding: 0.5rem;
+}
+
+.activity-create-icon {
+    display: block;
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 
 .admin-grid {
     display: grid;
@@ -117,6 +136,11 @@
         width: 100%;
     }
 
+    .admin-header .activity-create-button {
+        flex: 0 0 2.75rem;
+        align-self: center;
+    }
+
     .admin-card-img {
         height: 200px;
     }
@@ -184,6 +208,7 @@
 }
 
 .activity-row-title {
+    min-width: 0;
     font-size: 1.4rem;
     color: #0B2341;
     text-decoration: none;
@@ -196,6 +221,55 @@
     text-decoration: underline;
 }
 
+.activity-row-icon-button {
+    display: inline-grid;
+    flex: 0 0 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    padding: 0.35rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: #0B2341;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.activity-row-icon-button svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.activity-row-icon-button:hover,
+.activity-row-icon-button:focus-visible {
+    border-color: rgba(11, 35, 65, 0.2);
+    background: rgba(255, 255, 255, 0.75);
+    color: #0076D5;
+}
+
+.activity-row-icon-button:focus-visible {
+    outline: 2px solid rgba(0, 118, 213, 0.4);
+    outline-offset: 2px;
+}
+
+.activity-row-delete {
+    margin-left: auto;
+    color: #a52834;
+}
+
+.activity-row-delete:hover,
+.activity-row-delete:focus-visible {
+    border-color: rgba(165, 40, 52, 0.2);
+    background: #fff1f2;
+    color: #842029;
+}
+
 .activity-row-meta {
     font-size: 0.95rem;
     overflow-wrap: anywhere;
@@ -204,23 +278,6 @@
 .activity-row-places {
     flex: 0 0 auto;
     white-space: nowrap;
-}
-
-.activity-row-actions {
-    display: flex;
-    gap: 0.5rem;
-    flex: 0 0 auto;
-    margin-left: auto;
-}
-
-@media (max-width: 575px) {
-    .activity-row-actions {
-        width: 100%;
-    }
-
-    .activity-row-actions .btn {
-        flex: 1 1 0;
-    }
 }
 
 .activity-places {

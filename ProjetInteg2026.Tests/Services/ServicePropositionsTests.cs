@@ -89,6 +89,19 @@ public sealed class ServicePropositionsTests : IDisposable
         Assert.Equal("819-555-4321", enBase.TelephoneProposeur);
     }
 
+    [Fact]
+    public async Task Soumettre_RefuseUneImageSansHttps()
+    {
+        var service = await ServiceAsync(null);
+        var proposition = Fabrique.PropositionValide();
+        proposition.ImageRef = "http://exemple.ca/image.png";
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SoumettreAsync(proposition));
+
+        await using var db = _bd.CreateDbContext();
+        Assert.Empty(db.PropositionsActivite);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

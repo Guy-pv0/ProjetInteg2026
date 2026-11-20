@@ -13,12 +13,14 @@
             </NavLink>
             <nav class="nav top-nav">
                 <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="" Match="NavLinkMatch.All">
-                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> @L["Home"]
+                    <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10.5H15v-6h-6v6H3.5z" /></svg>
+                    @L["Home"]
                 </NavLink>
                 @if (!Etat.isPersonnel)
                 {
                     <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="ProposerActivite">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["ProposeActivity"]
+                        <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 13h6M12 10v6" /></svg>
+                        @L["ProposeActivity"]
                     </NavLink>
                 }
                 @if (Etat.isConnected)
@@ -26,33 +28,40 @@
                     @if (Etat.isPersonnel)
                     {
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienAdmin">
-                            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> @L["Admin"]
+                            <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2" /><path d="M8 9h2M14 9h2M8 15h2M14 15h2" /></svg>
+                            @L["Admin"]
                         </NavLink>
                     }
                     @if (Etat.isAdmin)
                     {
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienHistoriqueActivites">
+                            <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2M4 5v4h4" /></svg>
                             @L["ActivityHistory"]
                         </NavLink>
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Inscription">
-                            <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["CreateAccount"]
+                            <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 11-4.6M18 14v7M14.5 17.5h7" /></svg>
+                            @L["CreateAccount"]
                         </NavLink>
                     }
 
                     <button type="button" class="nav-link texte-courrant btn btn-link" style="font-size: 1rem; color: #ffffff; text-decoration: none;" @onclick="Deconnexion">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["Logout"]
+                        <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M13 8l4 4-4 4M8 12h9" /></svg>
+                        @L["Logout"]
                     </button>
                     <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff; text-decoration: none;" href="portail">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["Portail"]
+                        <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><rect x="3.5" y="13.5" width="7" height="7" rx="1" /><rect x="13.5" y="13.5" width="7" height="7" rx="1" /></svg>
+                        @L["Portail"]
                     </NavLink>
                 }
                 else
                 {
                     <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Connexion">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> @L["Login"]
+                        <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3" /></svg>
+                        @L["Login"]
                     </NavLink>
                 }
                 <div class="d-flex align-items-center gap-2 ms-2" role="group" aria-label="@L["Language"]">
+                    <svg class="nav-symbol nav-language-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 12h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
                     <a class="btn btn-sm @(CultureInfo.CurrentUICulture.Name == "fr-CA" ? "btn-light" : "btn-outline-light")"
                        href="@LienCulture("fr-CA")" data-enhance-nav="false" lang="fr-CA" aria-label="Français">FR</a>
                     <a class="btn btn-sm @(CultureInfo.CurrentUICulture.Name == "en-CA" ? "btn-light" : "btn-outline-light")"

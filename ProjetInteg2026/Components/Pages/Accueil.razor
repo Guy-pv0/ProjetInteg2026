@@ -90,9 +90,16 @@
             <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
                 <img src="@activite.ImageRef" alt="@TitreActiviteAffiche(activite)" class="card-img-top" width="200" height="200" />
                 <h4 class="card-title titre" style="padding-top: 20px">@TitreActiviteAffiche(activite)</h4>
-                <h5 class="card-title sous-titre">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
-                <p class="card-text">@L["RegisteredPlaces"]</p>
-                <h5 class="card-title sous-titre">@nombreInscriptions / @capaciteMax</h5>
+                <h5 class="card-title sous-titre activity-card-fact">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
+                @if (capaciteMax > 0 && nombreInscriptions >= capaciteMax)
+                {
+                    <h5 class="card-title sous-titre activity-full-label">@L["ActivityFullLabel"]</h5>
+                }
+                else
+                {
+                    <p class="card-text">@L["RegisteredPlaces"]</p>
+                    <h5 class="card-title sous-titre activity-card-fact">@nombreInscriptions / @capaciteMax</h5>
+                }
             </div>
         </a>
     }
