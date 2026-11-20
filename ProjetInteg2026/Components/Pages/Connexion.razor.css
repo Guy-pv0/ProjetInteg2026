@@ -1,13 +1,31 @@
-.container {
-    padding-top: 5cm;
+.login-page {
+    padding-top: clamp(1.5rem, 8vh, 5rem);
+    padding-bottom: 2rem;
 }
 
 .form-connexion {
+    width: min(100%, 720px);
+    margin: 0 auto;
     border: solid;
     border-radius: 20px;
-    padding: 50px 150px;
+    padding: clamp(1.25rem, 5vw, 3rem);
     background-color: #0B2341;
     color: white;
     text-align: center;
+    box-sizing: border-box;
+}
+
+.form-connexion ::deep form {
+    width: 100%;
+    max-width: 500px;
+}
+
+.login-title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.5rem, 10vw, 5rem);
+}
+
+.form-connexion ::deep .form-control {
+    min-width: 0;
 }
 

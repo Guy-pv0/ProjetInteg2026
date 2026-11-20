@@ -1,18 +1,43 @@
-.container{
-    padding-top: 10cm;
-
+.registration-page {
+    width: 100%;
+    padding: 1.5rem 0;
 }
 
-form{
-    border-style: solid;
+.registration-page ::deep .registration-form {
+    width: min(100%, 500px);
+    margin: auto;
+    padding: clamp(1.25rem, 5vw, 3rem);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 10px;
-    padding-top: 50px;
-    padding-bottom: 50px;
-    padding-right: 150px;
-    padding-left: 150px;
     background-color: #0B2341;
     color: white;
     text-align: center;
+    box-sizing: border-box;
+}
+
+.registration-title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.5rem, 10vw, 5rem);
+}
+
+.registration-page ::deep .registration-form label {
+    display: block;
+    margin-top: 10px;
+    text-align: left;
+}
+
+@media (max-width: 575.98px) {
+    .registration-page {
+        padding: 0.5rem 0;
+    }
+
+    .registration-page ::deep .registration-form {
+        padding: 1.25rem;
+    }
+
+    .registration-page ::deep .registration-form > .btn[type="submit"] {
+        width: 100%;
+    }
 }
 
 

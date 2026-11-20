@@ -15,11 +15,11 @@
 
 @if (!Etat.isConnected || Etat.isAdmin)
 {
-<div class="d-flex justify-content-center">
+<div class="d-flex justify-content-center registration-page">
 
-<EditForm Model="@inscription" OnValidSubmit="CreerCompte">
+<EditForm Model="@inscription" OnValidSubmit="CreerCompte" class="registration-form">
 
-        <h1 class="titre" style="font-size: 5rem;">@L["Registration"]</h1>
+        <h1 class="titre registration-title">@L["Registration"]</h1>
 
         <div>
             <label class="texte-courrant">@L["Username"] :</label>
