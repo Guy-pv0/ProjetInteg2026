@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using ProjetInteg2026.Models;
 using ProjetInteg2026.Services;
 using ProjetInteg2026.Tests.Infrastructure;
@@ -8,14 +10,27 @@ namespace ProjetInteg2026.Tests.Services;
 public sealed class ServicePropositionsTests : IDisposable
 {
     private readonly BaseDonneesTest _bd = new();
+    private readonly BoiteCourriels _boite = new();
+    private readonly ServiceProvider _conteneur;
 
-    public void Dispose() => _bd.Dispose();
+    public ServicePropositionsTests() => _conteneur = Fabrique.ConteneurCourriel(_boite.Racine);
+
+    public void Dispose()
+    {
+        _conteneur.Dispose();
+        _boite.Dispose();
+        _bd.Dispose();
+    }
+
+    private ServicePropositions Creer(EtatConnexion etat) =>
+        new(_bd, etat, new ServiceArchive(_bd, etat),
+            FabriqueNotifications.Creer(_bd, _conteneur, new JetonsInscription(new EphemeralDataProtectionProvider())));
 
     private async Task<ServicePropositions> ServiceAsync(string? role)
     {
         Utilisateur? user = role is null ? null : await Fabrique.AjouterUtilisateurAsync(_bd, role: role);
         var etat = await Fabrique.EtatAsync(_bd, user);
-        return new ServicePropositions(_bd, etat, new ServiceArchive(_bd, etat));
+        return Creer(etat);
     }
 
     // ---------- Soumission ----------
@@ -39,7 +54,7 @@ public sealed class ServicePropositionsTests : IDisposable
     {
         var citoyen = await Fabrique.AjouterUtilisateurAsync(_bd, role: "citoyen");
         var etat = await Fabrique.EtatAsync(_bd, citoyen);
-        var service = new ServicePropositions(_bd, etat, new ServiceArchive(_bd, etat));
+        var service = Creer(etat);
 
         await service.SoumettreAsync(Fabrique.PropositionValide());
 
@@ -132,7 +147,7 @@ public sealed class ServicePropositionsTests : IDisposable
         Assert.Null(await service.ObtenirAsync(proposition.Id));
         Assert.False(await service.ModifierAsync(proposition));
         Assert.Null(await service.AccepterAsync(proposition.Id));
-        Assert.False(await service.RefuserAsync(proposition.Id));
+        Assert.False(await service.RefuserAsync(proposition.Id, "Hors du territoire de la ville."));
 
         await using var db = _bd.CreateDbContext();
         Assert.Equal(PropositionActivite.EnAttente, (await db.PropositionsActivite.SingleAsync()).Statut);
@@ -331,7 +346,7 @@ public sealed class ServicePropositionsTests : IDisposable
         var proposition = await Fabrique.AjouterPropositionAsync(_bd);
         var moderateur = await Fabrique.AjouterUtilisateurAsync(_bd, role: "moderateur", identifiant: "modo");
         var etat = await Fabrique.EtatAsync(_bd, moderateur);
-        var service = new ServicePropositions(_bd, etat, new ServiceArchive(_bd, etat));
+        var service = Creer(etat);
 
         var idActivite = await service.AccepterAsync(proposition.Id);
 
@@ -352,7 +367,7 @@ public sealed class ServicePropositionsTests : IDisposable
         var proposition = await Fabrique.AjouterPropositionAsync(_bd);
         var service = await ServiceAsync("moderateur");
 
-        Assert.True(await service.RefuserAsync(proposition.Id));
+        Assert.True(await service.RefuserAsync(proposition.Id, "Hors du territoire de la ville."));
 
         await using var db = _bd.CreateDbContext();
         var enBase = await db.PropositionsActivite.SingleAsync();
@@ -369,7 +384,72 @@ public sealed class ServicePropositionsTests : IDisposable
         var service = await ServiceAsync("moderateur");
         await service.AccepterAsync(proposition.Id);
 
-        Assert.False(await service.RefuserAsync(proposition.Id));
-        Assert.False(await service.RefuserAsync(9999));
+        Assert.False(await service.RefuserAsync(proposition.Id, "Hors du territoire de la ville."));
+        Assert.False(await service.RefuserAsync(9999, "Hors du territoire de la ville."));
+    }
+
+    [Fact]
+    public async Task Refuser_EnvoieLaRaisonAuProposeurParCourriel()
+    {
+        var proposition = await Fabrique.AjouterPropositionAsync(_bd, titre: "Tournoi de pétanque");
+        var service = await ServiceAsync("moderateur");
+
+        Assert.True(await service.RefuserAsync(proposition.Id, "  Le parc est ferme pour travaux.  "));
+
+        var courriel = Assert.Single(await _boite.AttendreAsync(1));
+        Assert.Equal("julie@exemple.ca", courriel.Destinataire);
+        Assert.Equal("Votre proposition d'activité : Tournoi de pétanque", courriel.Sujet);
+        Assert.Contains("Bonjour Julie", courriel.Corps);
+        Assert.Contains(">Le parc est ferme pour travaux.</p>", courriel.Corps);
+        Assert.Contains("https://site.test/ProposerActivite", courriel.Corps);
+    }
+
+    [Fact]
+    public async Task Refuser_ConserveLaRaisonDansLArchive()
+    {
+        var proposition = await Fabrique.AjouterPropositionAsync(_bd);
+        var service = await ServiceAsync("moderateur");
+
+        await service.RefuserAsync(proposition.Id, "Doublon d'une activité existante.");
+
+        await using var db = _bd.CreateDbContext();
+        Assert.Contains("Doublon d", (await db.Archives.SingleAsync()).Details);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Refuser_SansRaison_RefuseEtNeChangeRien(string raison)
+    {
+        var proposition = await Fabrique.AjouterPropositionAsync(_bd);
+        var service = await ServiceAsync("moderateur");
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.RefuserAsync(proposition.Id, raison));
+
+        await using var db = _bd.CreateDbContext();
+        Assert.Equal(PropositionActivite.EnAttente, (await db.PropositionsActivite.SingleAsync()).Statut);
+        Assert.Empty(_boite.Lire());
+    }
+
+    [Fact]
+    public async Task Refuser_RaisonTropLongue_Refusee()
+    {
+        var proposition = await Fabrique.AjouterPropositionAsync(_bd);
+        var service = await ServiceAsync("moderateur");
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.RefuserAsync(proposition.Id, new string('x', ServicePropositions.LongueurMaxRaisonRefus + 1)));
+    }
+
+    [Fact]
+    public async Task Refuser_DejaTraitee_AucunCourriel()
+    {
+        var proposition = await Fabrique.AjouterPropositionAsync(_bd, statut: PropositionActivite.Acceptee);
+        var service = await ServiceAsync("moderateur");
+
+        Assert.False(await service.RefuserAsync(proposition.Id, "Raison"));
+
+        await Task.Delay(200);
+        Assert.Empty(_boite.Lire());
     }
 }

@@ -191,7 +191,7 @@
   <data name="ProposalAlreadyProcessed" xml:space="preserve"><value>Cette proposition a déjà été traitée.</value></data>
   <data name="ProposalSaved" xml:space="preserve"><value>Modifications enregistrées.</value></data>
   <data name="ProposalAccepted" xml:space="preserve"><value>Proposition acceptée : l'activité est maintenant publiée.</value></data>
-  <data name="ProposalRefused" xml:space="preserve"><value>Proposition refusée.</value></data>
+  <data name="ProposalRefused" xml:space="preserve"><value>Proposition refusée. Le proposeur a été avisé par courriel.</value></data>
   <data name="ProposalActionFailed" xml:space="preserve"><value>Une erreur s'est produite. Veuillez réessayer.</value></data>
   <data name="EnglishSavedOnAccept" xml:space="preserve"><value>La traduction anglaise est enregistrée au moment d'accepter.</value></data>
   <data name="NoImageDefault" xml:space="preserve"><value>Aucune image : une image par défaut sera utilisée.</value></data>
@@ -300,4 +300,65 @@
   <data name="ActivityHistoryProposerPhone" xml:space="preserve"><value>Téléphone du proposant</value></data>
   <data name="ActivityHistoryUndoReference" xml:space="preserve"><value>Modification annulée</value></data>
   <data name="ActivityHistoryItem" xml:space="preserve"><value>Élément {0}</value></data>
+  <data name="RefusalReasonLabel" xml:space="preserve"><value>Raison du refus (envoyée au proposeur par courriel)</value></data>
+  <data name="RefusalReasonRequired" xml:space="preserve"><value>Veuillez indiquer la raison du refus.</value></data>
+  <data name="RemovalReasonLabel" xml:space="preserve"><value>Raison (facultative, incluse dans le courriel envoyé au participant)</value></data>
+  <data name="ParticipantRemovedEmailSent" xml:space="preserve"><value>{0} a été retiré(e) de l'activité et avisé(e) par courriel.</value></data>
+  <data name="ActivityUpdatedParticipantsNotified" xml:space="preserve"><value>Activité modifiée. {0} participant(s) avisé(s) des changements par courriel.</value></data>
+  <data name="ActivityUpdatedNoNotification" xml:space="preserve"><value>Activité modifiée. Aucun courriel envoyé : aucun inscrit, ou aucun changement au titre, à la date, au lieu ou à la description.</value></data>
+  <data name="TooManyParticipantsTitle" xml:space="preserve"><value>Trop de participants</value></data>
+  <data name="TooManyParticipantsExplanation" xml:space="preserve"><value>La nouvelle capacité ({0}) est inférieure au nombre d'inscrits ({1}). Sélectionnez les {2} personne(s) à retirer.</value></data>
+  <data name="RemovedParticipantsWaitlistInfo" xml:space="preserve"><value>Elles recevront un courriel les avisant qu'il n'y a plus de place et seront placées en priorité sur la liste d'attente.</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>Sélectionné(s) : {0} / {1}</value></data>
+  <data name="SelectLatestRegistrants" xml:space="preserve"><value>Sélectionner les {0} derniers inscrits</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Tout désélectionner</value></data>
+  <data name="RegisteredOn" xml:space="preserve"><value>Inscrit(e) le {0}</value></data>
+  <data name="RemoveSelected" xml:space="preserve"><value>Retirer</value></data>
+  <data name="ConfirmRemovalText" xml:space="preserve"><value>Les {0} personne(s) suivante(s) seront retirées de l'activité :</value></data>
+  <data name="BackToSelection" xml:space="preserve"><value>Retour</value></data>
+  <data name="ConfirmRemoval" xml:space="preserve"><value>Confirmer</value></data>
+  <data name="RegistrantsChangedReselect" xml:space="preserve"><value>La liste des inscrits a changé pendant votre sélection. Veuillez sélectionner de nouveau.</value></data>
+  <data name="ParticipantsRemovedForCapacity" xml:space="preserve"><value>{0} participant(s) retiré(s) faute de places, avisé(s) par courriel et placé(s) en priorité sur la liste d'attente.</value></data>
+  <data name="Users" xml:space="preserve"><value>Utilisateurs</value></data>
+  <data name="UsersCount" xml:space="preserve"><value>{0} compte(s)</value></data>
+  <data name="UsersSearch" xml:space="preserve"><value>Rechercher (identifiant, courriel, téléphone)</value></data>
+  <data name="UsersStatusFilter" xml:space="preserve"><value>Statut</value></data>
+  <data name="UsersAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="UsersActive" xml:space="preserve"><value>Actifs</value></data>
+  <data name="UsersBanned" xml:space="preserve"><value>Bannis</value></data>
+  <data name="UsersNotValidated" xml:space="preserve"><value>Courriel non validé</value></data>
+  <data name="UsersNone" xml:space="preserve"><value>Aucun compte ne correspond à la recherche.</value></data>
+  <data name="UserColUsername" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="UserColEmail" xml:space="preserve"><value>Courriel</value></data>
+  <data name="UserColPhone" xml:space="preserve"><value>Téléphone</value></data>
+  <data name="UserColRole" xml:space="preserve"><value>Rôle</value></data>
+  <data name="UserColStatus" xml:space="preserve"><value>Statut</value></data>
+  <data name="UserColActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="RoleCitizen" xml:space="preserve"><value>Citoyen</value></data>
+  <data name="UserStatusActive" xml:space="preserve"><value>Actif</value></data>
+  <data name="UserStatusBanned" xml:space="preserve"><value>Banni</value></data>
+  <data name="UserStatusNotValidated" xml:space="preserve"><value>Courriel non validé</value></data>
+  <data name="UserBannedOn" xml:space="preserve"><value>Banni le {0}</value></data>
+  <data name="UserYou" xml:space="preserve"><value>(vous)</value></data>
+  <data name="UserBan" xml:space="preserve"><value>Bannir</value></data>
+  <data name="UserUnban" xml:space="preserve"><value>Débannir</value></data>
+  <data name="UserDelete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="UserBanTitle" xml:space="preserve"><value>Bannir le compte « {0} » ?</value></data>
+  <data name="UserBanExplanation" xml:space="preserve"><value>La personne ne pourra plus se connecter et sera déconnectée immédiatement. Seul le compte est bloqué.</value></data>
+  <data name="UserBanReasonLabel" xml:space="preserve"><value>Raison du bannissement (envoyée par courriel à la personne)</value></data>
+  <data name="UserBanReasonRequired" xml:space="preserve"><value>Veuillez indiquer la raison du bannissement.</value></data>
+  <data name="UserUnbanTitle" xml:space="preserve"><value>Lever le bannissement du compte « {0} » ?</value></data>
+  <data name="UserDeleteTitle" xml:space="preserve"><value>Supprimer définitivement le compte « {0} » ?</value></data>
+  <data name="UserDeleteWarning" xml:space="preserve"><value>Cette action est irréversible. Ses inscriptions aux activités ne sont pas annulées.</value></data>
+  <data name="UserDeleteReasonLabel" xml:space="preserve"><value>Raison (facultative, incluse dans le courriel envoyé à la personne)</value></data>
+  <data name="UserBanned" xml:space="preserve"><value>Le compte « {0} » est banni.</value></data>
+  <data name="UserUnbanned" xml:space="preserve"><value>Le compte « {0} » est de nouveau actif.</value></data>
+  <data name="UserDeleted" xml:space="preserve"><value>Le compte « {0} » a été supprimé.</value></data>
+  <data name="UserNotifiedByEmail" xml:space="preserve"><value>La personne a été avisée par courriel.</value></data>
+  <data name="UserNoEmail" xml:space="preserve"><value>Aucun courriel envoyé : ce compte n'a pas d'adresse courriel.</value></data>
+  <data name="UserCannotSelf" xml:space="preserve"><value>Vous ne pouvez pas bannir ou supprimer votre propre compte.</value></data>
+  <data name="UserAlreadyChanged" xml:space="preserve"><value>Ce compte a déjà été modifié ou supprimé. La liste a été mise à jour.</value></data>
+  <data name="UserActionFailed" xml:space="preserve"><value>Une erreur s'est produite. Veuillez réessayer.</value></data>
+  <data name="AccountBanned" xml:space="preserve"><value>Ce compte a été suspendu. Communiquez avec nous pour plus d'information.</value></data>
+  <data name="AccountBannedWithReason" xml:space="preserve"><value>Ce compte a été suspendu. Raison : {0}</value></data>
 </root>

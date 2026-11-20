@@ -143,6 +143,16 @@
     <div class="modal-background">
         <div class="modal-box">
             <h3>@L["RefuseProposalConfirmation"]</h3>
+            <div class="form-field text-start">
+                <label class="texte-courrant" for="raison-refus">@L["RefusalReasonLabel"]</label>
+                <textarea id="raison-refus" class="form-control texte-courrant" rows="4"
+                          maxlength="@ServicePropositions.LongueurMaxRaisonRefus"
+                          @bind="raisonRefus" @bind:event="oninput"></textarea>
+                @if (raisonManquante)
+                {
+                    <div class="validation-message">@L["RefusalReasonRequired"]</div>
+                }
+            </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="FermerPopup">@L["No"]</button>
                 <button type="button" class="btn btn-success" disabled="@enTraitement" @onclick="Refuser">@L["Yes"]</button>
@@ -164,6 +174,8 @@
     private bool chargement = true;
     private bool enTraitement;
     private bool showPopup;
+    private string raisonRefus = "";
+    private bool raisonManquante;
     private string? message;
     private string classeMessage = "alert-success";
 
@@ -275,15 +287,28 @@
         }
     }
 
-    private void OuvrirPopupRefus() => showPopup = true;
+    private void OuvrirPopupRefus()
+    {
+        raisonRefus = "";
+        raisonManquante = false;
+        showPopup = true;
+    }
 
     private void FermerPopup() => showPopup = false;
 
     private async Task Refuser()
     {
+        if (string.IsNullOrWhiteSpace(raisonRefus))
+        {
+            raisonManquante = true;
+            return;
+        }
+
+        raisonManquante = false;
+
         await Traiter(async () =>
         {
-            if (await Propositions.RefuserAsync(id))
+            if (await Propositions.RefuserAsync(id, raisonRefus))
             {
                 Navigation.NavigateTo(LienAdmin);
                 return;

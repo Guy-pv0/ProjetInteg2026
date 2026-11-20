@@ -6,6 +6,7 @@ public class ModelesCourrielTests
 {
     private const string Injection = "<script>alert('x')</script>";
     private const string Lien = "https://site.test/AnnulerInscription?jeton=abc&x=1";
+    private const string LienOui = "https://site.test/GarderInscription?jeton=abc&x=1";
 
     [Theory]
     [InlineData(0, "aujourd'hui")]
@@ -103,7 +104,7 @@ public class ModelesCourrielTests
     public void Modification_ListeAvantApres()
     {
         var html = ModelesCourriel.Modification("Marie", "Yoga", DateTime.Now, "Salle B", "desc",
-            [("Lieu", "Salle A", "Salle B")], descriptionModifiee: false, Lien);
+            [("Lieu", "Salle A", "Salle B")], descriptionModifiee: false, Lien, LienOui);
 
         Assert.Contains("line-through;\">Salle A</span>", html);
         Assert.Contains("<strong>Salle B</strong>", html);
@@ -114,11 +115,59 @@ public class ModelesCourrielTests
     public void Modification_DescriptionSeulement_PasDeTableauDeChangements()
     {
         var html = ModelesCourriel.Modification("Marie", "Yoga", DateTime.Now, "Salle B", "Nouvelle description",
-            [], descriptionModifiee: true, Lien);
+            [], descriptionModifiee: true, Lien, LienOui);
 
         Assert.Contains("La description a été mise à jour", html);
         Assert.Contains("Nouvelle description", html);
         Assert.DoesNotContain("line-through", html);
+    }
+
+    [Fact]
+    public void Modification_DemandeOuiOuNon()
+    {
+        var html = ModelesCourriel.Modification("Marie", "Yoga", DateTime.Now, "Salle B", "desc",
+            [("Lieu", "Salle A", "Salle B")], descriptionModifiee: false, Lien, LienOui);
+
+        Assert.Contains("Serez-vous toujours présent(e)", html);
+        Assert.Contains("href=\"https://site.test/GarderInscription?jeton=abc&amp;x=1\"", html);
+        Assert.Contains("Oui, je garde ma place", html);
+        Assert.Contains("href=\"https://site.test/AnnulerInscription?jeton=abc&amp;x=1\"", html);
+        Assert.Contains("Non, je me désinscris", html);
+    }
+
+    [Fact]
+    public void RefusProposition_ContientLaRaison()
+    {
+        Assert.Equal("Votre proposition d'activité : Yoga", ModelesCourriel.SujetRefusProposition("Yoga"));
+
+        var html = ModelesCourriel.RefusProposition("Julie", "Yoga", "Date deja prise", "https://site.test/ProposerActivite");
+
+        Assert.Contains("Bonjour Julie", html);
+        Assert.Contains("<strong>Yoga</strong>", html);
+        Assert.Contains(">Date deja prise</p>", html);
+        Assert.Contains("href=\"https://site.test/ProposerActivite\"", html);
+    }
+
+    [Fact]
+    public void RetraitParticipant_AvecRaison()
+    {
+        Assert.Equal("Retrait de votre inscription : Yoga", ModelesCourriel.SujetRetraitParticipant("Yoga"));
+
+        var html = ModelesCourriel.RetraitParticipant("Marie", "Yoga", DateTime.Now, "Salle B", " Comportement ", "https://site.test/Detail/3");
+
+        Assert.Contains("a été retirée par notre équipe", html);
+        Assert.Contains(">Comportement</p>", html);
+        Assert.Contains("href=\"https://site.test/Detail/3\"", html);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    public void RetraitParticipant_SansRaison_PasDeSection(string? raison)
+    {
+        var html = ModelesCourriel.RetraitParticipant("Marie", "Yoga", DateTime.Now, "Salle B", raison, "https://site.test/Detail/3");
+
+        Assert.DoesNotContain("Raison :", html);
     }
 
     // Tous les champs viennent de formulaires publics : aucun ne doit pouvoir
@@ -131,8 +180,13 @@ public class ModelesCourrielTests
         { "Confirmation", ModelesCourriel.ConfirmationInscription(Injection, Injection, DateTime.Now, Injection, Lien) },
         {
             "Modification", ModelesCourriel.Modification(Injection, Injection, DateTime.Now, Injection, Injection,
-                [(Injection, Injection, Injection)], true, Lien)
+                [(Injection, Injection, Injection)], true, Lien, LienOui)
         },
+        { "RefusProposition", ModelesCourriel.RefusProposition(Injection, Injection, Injection, Lien) },
+        { "RetraitParticipant", ModelesCourriel.RetraitParticipant(Injection, Injection, DateTime.Now, Injection, Injection, Lien) },
+        { "Bannissement", ModelesCourriel.Bannissement(Injection, Injection) },
+        { "Debannissement", ModelesCourriel.Debannissement(Injection, Lien) },
+        { "SuppressionCompte", ModelesCourriel.SuppressionCompte(Injection, Injection) },
         { "LienMalveillant", ModelesCourriel.Validation("bob", "\"><script>alert(1)</script>", 24) },
     };
 

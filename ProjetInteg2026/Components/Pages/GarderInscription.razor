@@ -1,0 +1,94 @@
+@page "/GarderInscription"
+@using Microsoft.EntityFrameworkCore
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@inject IDbContextFactory<AppDbContext> Factory
+@inject JetonsInscription Jetons
+
+<PageTitle>Je garde ma place</PageTitle>
+
+@* Reponse « Oui » du courriel de modification d'une activite. La reponse
+   « Non » mene a /AnnulerInscription avec le meme jeton. *@
+<div class="maintien">
+
+    <h1 class="titre">Je garde ma place</h1>
+
+    @if (etat == Etat.Chargement)
+    {
+        <p class="texte-courrant">Chargement...</p>
+    }
+    else if (etat == Etat.Conservee)
+    {
+        <div class="alert alert-success texte-courrant" role="status">
+            Merci de votre réponse ! Votre place à l'activité <strong>@titre</strong> est conservée.
+        </div>
+        <p class="texte-courrant">
+            Nous vous attendons le <strong>@dateActivite?.ToString("dd MMMM yyyy 'à' HH'h'mm")</strong>
+            — lieu : <strong>@(string.IsNullOrWhiteSpace(lieu) ? "à confirmer" : lieu)</strong>.
+        </p>
+
+        <a href="/Detail/@idActivite" class="btn btn-primary texte-courrant">Voir l'activité</a>
+        <a href="@LienAnnulation" class="btn btn-outline-danger texte-courrant">Finalement, je me désinscris</a>
+    }
+    else
+    {
+        <div class="alert alert-danger texte-courrant" role="alert">@message</div>
+        <a href="/" class="btn btn-primary texte-courrant">Retour à l'accueil</a>
+    }
+</div>
+
+@code {
+    private enum Etat { Chargement, Conservee, Erreur }
+
+    [SupplyParameterFromQuery(Name = "jeton")]
+    public string? Jeton { get; set; }
+
+    private Etat etat = Etat.Chargement;
+    private string message = "";
+    private int idActivite;
+    private string? titre;
+    private string? lieu;
+    private DateTime? dateActivite;
+
+    private string LienAnnulation => $"/AnnulerInscription?jeton={Uri.EscapeDataString(Jeton ?? "")}";
+
+    // Rien n'est modifie en base : la page ne fait que confirmer au citoyen
+    // que son inscription tient toujours. Elle peut donc s'ouvrir au chargement.
+    protected override async Task OnInitializedAsync()
+    {
+        etat = Etat.Erreur;
+        message = "Ce lien est invalide, ou l'inscription a été annulée.";
+
+        if (Jetons.Lire(Jeton) is not int idInscription)
+            return;
+
+        await using var db = await Factory.CreateDbContextAsync();
+
+        var inscription = await db.Inscriptions
+            .AsNoTracking()
+            .Include(i => i.IdActiviteNavigation)
+            .FirstOrDefaultAsync(i => i.Id == idInscription);
+
+        if (inscription is null)
+            return;
+
+        if (inscription.Statut == ProjetInteg2026.Models.Inscription.Provisoire)
+        {
+            message = "Votre inscription n'est pas encore confirmée : utilisez le bouton « Confirmer mon inscription » de votre courriel.";
+            return;
+        }
+
+        if (inscription.Statut != ProjetInteg2026.Models.Inscription.Confirmee
+            || inscription.IdActiviteNavigation.DateHeur <= DateTime.Now)
+        {
+            message = "Cette activité est déjà commencée ou terminée.";
+            return;
+        }
+
+        idActivite = inscription.IdActivite;
+        titre = inscription.IdActiviteNavigation.Titre;
+        lieu = inscription.IdActiviteNavigation.Lieu;
+        dateActivite = inscription.IdActiviteNavigation.DateHeur;
+        etat = Etat.Conservee;
+    }
+}

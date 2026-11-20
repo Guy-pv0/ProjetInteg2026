@@ -90,6 +90,22 @@
         </a>
     </div>
 
+    @* Retour de la page de modification : combien d'inscrits ont recu l'avis par courriel. *@
+    @if (Avises is int avises)
+    {
+        <div class="alert @(avises > 0 ? "alert-success" : "alert-info") texte-courrant" role="status">
+            @(avises > 0 ? L["ActivityUpdatedParticipantsNotified", avises] : L["ActivityUpdatedNoNotification"])
+        </div>
+    }
+
+    @* Capacite reduite : personnes retirees et placees en tete de la liste d'attente. *@
+    @if (Retires is int retires && retires > 0)
+    {
+        <div class="alert alert-warning texte-courrant" role="status">
+            @L["ParticipantsRemovedForCapacity", retires]
+        </div>
+    }
+
     <ul class="activity-list">
         @foreach (var activite in activites)
         {
@@ -167,6 +183,16 @@
     <div class="modal-background">
         <div class="modal-box">
             <h3>@L["RefuseProposalConfirmation"]</h3>
+            <div class="form-field text-start">
+                <label class="texte-courrant" for="raison-refus">@L["RefusalReasonLabel"]</label>
+                <textarea id="raison-refus" class="form-control texte-courrant" rows="4"
+                          maxlength="@ServicePropositions.LongueurMaxRaisonRefus"
+                          @bind="raisonRefus" @bind:event="oninput"></textarea>
+                @if (raisonManquante)
+                {
+                    <div class="validation-message">@L["RefusalReasonRequired"]</div>
+                }
+            </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="FermerPopupRefus">@L["No"]</button>
                 <button type="button" class="btn btn-success" disabled="@enTraitement" @onclick="RefuserProposition">@L["Yes"]</button>
@@ -179,6 +205,14 @@
     [Parameter]
     public int idAdmin { get; set; }
 
+    // Fourni par FormAdmin_ModifierActivite : nombre d'inscrits avises des changements.
+    [SupplyParameterFromQuery(Name = "avises")]
+    public int? Avises { get; set; }
+
+    // Fourni par FormAdmin_ModifierActivite : inscrits retires faute de places.
+    [SupplyParameterFromQuery(Name = "retires")]
+    public int? Retires { get; set; }
+
     public int id { get; set; }
     public int idActivite { get; set; }
 
@@ -190,6 +224,8 @@
 
     private List<PropositionActivite> propositions = new();
     private int? idPropositionARefuser;
+    private string raisonRefus = "";
+    private bool raisonManquante;
     private bool enTraitement;
     private string? messagePropositions;
     private string classeMessagePropositions = "alert-success";
@@ -303,7 +339,12 @@
         });
     }
 
-    private void OuvrirPopupRefus(int idProposition) => idPropositionARefuser = idProposition;
+    private void OuvrirPopupRefus(int idProposition)
+    {
+        raisonRefus = "";
+        raisonManquante = false;
+        idPropositionARefuser = idProposition;
+    }
 
     private void FermerPopupRefus() => idPropositionARefuser = null;
 
@@ -312,9 +353,17 @@
         if (idPropositionARefuser is not int idProposition)
             return;
 
+        if (string.IsNullOrWhiteSpace(raisonRefus))
+        {
+            raisonManquante = true;
+            return;
+        }
+
+        raisonManquante = false;
+
         await TraiterProposition(async () =>
         {
-            if (await Propositions.RefuserAsync(idProposition))
+            if (await Propositions.RefuserAsync(idProposition, raisonRefus))
                 MessagePropositions(L["ProposalRefused"], "alert-success");
             else
                 MessagePropositions(L["ProposalAlreadyProcessed"], "alert-info");

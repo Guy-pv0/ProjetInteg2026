@@ -24,7 +24,7 @@ public sealed class ServiceReservationsTests : IDisposable
             _conteneur.GetRequiredService<IServiceScopeFactory>(),
             new JetonsInscription(new EphemeralDataProtectionProvider()),
             Options.Create(new OptionsReservations { MinutesReservation = 10 }),
-            Options.Create(new OptionsRappels { UrlSite = "https://site.test" }),
+            new AdresseSite(Options.Create(new OptionsRappels { UrlSite = "https://site.test" })),
             NullLogger<ServiceReservations>.Instance);
     }
 
@@ -489,5 +489,109 @@ public sealed class ServiceReservationsTests : IDisposable
         // Un seul courriel : la demande de confirmation, pas « une place s'est liberee ».
         var courriel = Assert.Single(await _boite.AttendreAsync(1));
         Assert.Contains("Confirmez", courriel.Sujet);
+    }
+
+    [Fact]
+    public async Task ReduireCapacite_RetireLesChoisis_EnTeteDeListeAttente()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 3);
+        var ana = await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Ana"),
+            dateInscriptionUtc: DateTime.UtcNow.AddDays(-3));
+        var bob = await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Bob"),
+            dateInscriptionUtc: DateTime.UtcNow.AddDays(-2));
+        var eve = await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Eve"),
+            dateInscriptionUtc: DateTime.UtcNow.AddDays(-1));
+        var dan = await Fabrique.AjouterCitoyenAsync(_bd, "Dan");
+
+        await using (var db = _bd.CreateDbContext())
+        {
+            db.ListeAttente.Add(new ListeAttente
+            {
+                IdActivite = activite.Id,
+                IdCitoyen = dan.Id,
+                DateDemande = DateTime.UtcNow.AddHours(-1)
+            });
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(2, await _service.CompterEnTropAsync(activite.Id, 1));
+
+        // Ordre de la selection sans importance : c'est l'ordre d'inscription qui compte.
+        var reduction = await _service.ReduireCapaciteAsync(activite.Id, 1, [eve.Id, bob.Id]);
+
+        Assert.True(reduction.Reussie);
+        Assert.Equal([bob.Id, eve.Id], reduction.Retraits.Select(r => r.Inscription.Id));
+        Assert.Equal([1, 2], reduction.Retraits.Select(r => r.Position));
+        Assert.Equal("Bob", reduction.Retraits[0].Inscription.IdCitoyenNavigation.Prenom);
+
+        var etat = await _service.ObtenirEtatAsync(activite.Id);
+        Assert.Equal(1, etat.Capacite);
+        Assert.Equal(1, etat.Inscrits);
+        Assert.Equal(3, etat.EnAttente);
+
+        await using (var db = _bd.CreateDbContext())
+        {
+            var ordre = await db.ListeAttente
+                .Where(l => l.IdActivite == activite.Id)
+                .OrderBy(l => l.DateDemande).ThenBy(l => l.Id)
+                .Select(l => l.IdCitoyen)
+                .ToListAsync();
+            Assert.Equal([bob.IdCitoyen, eve.IdCitoyen, dan.Id], ordre);
+
+            // Une place se libere : elle revient a Bob, pas a Dan.
+            await db.Inscriptions.Where(i => i.Id == ana.Id).ExecuteDeleteAsync();
+        }
+
+        Assert.Equal(1, await _service.PromouvoirAsync(activite.Id));
+
+        await using (var db = _bd.CreateDbContext())
+        {
+            var inscrit = await db.Inscriptions.SingleAsync(i => i.IdActivite == activite.Id);
+            Assert.Equal(bob.IdCitoyen, inscrit.IdCitoyen);
+        }
+    }
+
+    [Fact]
+    public async Task ReduireCapacite_SelectionQuiNeCorrespondPlus_RienNeChange()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 3);
+        var ana = await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Ana"));
+        await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Bob"));
+        await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Eve"));
+
+        // Le gestionnaire a choisi une personne, mais il en faut deux.
+        var reduction = await _service.ReduireCapaciteAsync(activite.Id, 1, [ana.Id]);
+
+        Assert.False(reduction.Reussie);
+        Assert.Equal(2, reduction.EnTrop);
+        Assert.Empty(reduction.Retraits);
+
+        var etat = await _service.ObtenirEtatAsync(activite.Id);
+        Assert.Equal(3, etat.Capacite);
+        Assert.Equal(3, etat.Inscrits);
+        Assert.Equal(0, etat.EnAttente);
+    }
+
+    [Fact]
+    public async Task ReduireCapacite_AssezDePlaces_ChangeSeulementLaCapacite()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 5);
+        await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Ana"));
+
+        var reduction = await _service.ReduireCapaciteAsync(activite.Id, 2, []);
+
+        Assert.True(reduction.Reussie);
+        Assert.Empty(reduction.Retraits);
+        Assert.Equal(2, (await _service.ObtenirEtatAsync(activite.Id)).Capacite);
+    }
+
+    [Fact]
+    public async Task CompterEnTrop_ActiviteCommencee_Zero()
+    {
+        var activite = await Fabrique.AjouterActiviteAsync(_bd, capacite: 2, dateHeur: DateTime.Now.AddHours(-1));
+        await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Ana"));
+        await Fabrique.InscrireAsync(_bd, activite, await Fabrique.AjouterCitoyenAsync(_bd, "Bob"));
+
+        Assert.Equal(0, await _service.CompterEnTropAsync(activite.Id, 1));
     }
 }

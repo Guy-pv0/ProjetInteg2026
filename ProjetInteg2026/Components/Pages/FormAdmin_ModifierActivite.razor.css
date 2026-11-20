@@ -81,3 +81,147 @@
         width: 100%;
     }
 }
+
+/* Fenetre de retrait : capacite reduite sous le nombre d'inscrits. */
+.modal-background {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(11, 35, 65, 0.58);
+    backdrop-filter: blur(5px);
+}
+
+.retraits-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 560px);
+    max-height: calc(100vh - 2rem);
+    padding: 2rem;
+    border: 1px solid #e0e7ef;
+    border-radius: 16px;
+    background-color: #fff;
+    box-shadow: 0 20px 55px rgba(11, 35, 65, 0.3);
+}
+
+.retraits-modal-mark {
+    display: grid;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 auto 1rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff4e5;
+    color: #a65300;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.retraits-modal h3 {
+    margin: 0 0 0.75rem;
+    color: #0b2341;
+    font-size: 1.35rem;
+    text-align: center;
+}
+
+.retraits-info {
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.retraits-outils {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.retraits-outils-boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.retraits-compte {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: #fff4e5;
+    color: #a65300;
+    font-weight: 700;
+}
+
+.retraits-compte.complet {
+    background: #e8f5e1;
+    color: #2f6b18;
+}
+
+.retraits-liste {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid #e0e7ef;
+    border-radius: 10px;
+}
+
+.retraits-liste li + li {
+    border-top: 1px solid #e0e7ef;
+}
+
+.retraits-liste li.coche {
+    background: #fdecea;
+}
+
+.retraits-liste label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    align-items: center;
+    margin: 0;
+    padding: 0.65rem 0.9rem;
+    cursor: pointer;
+}
+
+.retraits-liste label.bloque {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.retraits-liste input {
+    grid-row: span 2;
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.retraits-nom {
+    color: #0b2341;
+    font-weight: 600;
+}
+
+.retraits-details {
+    color: #64748b;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.retraits-resume {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    font-weight: 600;
+}
+
+.retraits-modal .modal-actions {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}

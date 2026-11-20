@@ -38,6 +38,9 @@
                             <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2M4 5v4h4" /></svg>
                             @L["ActivityHistory"]
                         </NavLink>
+                        <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="@LienUtilisateurs">
+                            @L["Users"]
+                        </NavLink>
                         <NavLink class="nav-link texte-courrant" style="font-size: 1rem; color: #ffffff;" href="Inscription">
                             <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 11-4.6M18 14v7M14.5 17.5h7" /></svg>
                             @L["CreateAccount"]
@@ -157,6 +160,7 @@
     // La route Admin exige l'id de l'utilisateur connecte.
     private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
     private string LienHistoriqueActivites => $"/Admin/{Etat.Utilisateur?.Id}/HistoriqueActivites";
+    private string LienUtilisateurs => $"/Admin/{Etat.Utilisateur?.Id}/Utilisateurs";
 
     private string LienCulture(string culture)
     {
@@ -164,7 +168,15 @@
         return $"/culture/{culture}?returnUrl={Uri.EscapeDataString(pageActuelle)}";
     }
 
-    private void Rafraichir() => InvokeAsync(StateHasChanged);
+    // Compte banni ou supprime par un admin pendant que la page est ouverte :
+    // on recharge, RestaurerAsync refusera alors la session.
+    private void Rafraichir() => InvokeAsync(() =>
+    {
+        if (Etat.CompteRetire)
+            Navigation.NavigateTo("/", forceLoad: true);
+        else
+            StateHasChanged();
+    });
 
     // Vide l'etat du circuit ET la cle du session storage, puis retour a l'accueil.
     private async Task Deconnexion()
