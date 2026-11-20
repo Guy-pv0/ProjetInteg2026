@@ -31,14 +31,18 @@
 
         <div class="detail-actions">
             @* Places libres = capacite - inscrits - reservations en cours. Rafraichi en direct. *@
-            @if (!ActiviteComplete)
-            {
-                <span class="places-count titre" aria-live="polite">
-                    @FormaterNombre(NombrePlacesOccupees)
+            <span class="places-count titre" aria-live="polite">
+                @if (activite?.CapaciteMax is int capaciteMax && capaciteMax > 0 && nombreInscriptions >= capaciteMax)
+                {
+                    @LibelleActiviteComplete
+                }
+                else
+                {
+                    @FormaterNombre(nombreInscriptions)
                     <span class="places-separator">/</span>
                     @FormaterNombre(activite?.CapaciteMax)
-                </span>
-            }
+                }
+            </span>
             <button class="btn texte-courrant inscription-button" @onclick="OpenPopup">
                 @(PlacesDisponibles == 0 ? L["JoinWaitingList"] : L["Register"])
             </button>
@@ -237,6 +241,8 @@
 
     private int nombreInscriptions = 0;
     private EtatPlaces? places;
+    private string LibelleActiviteComplete =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "Complet" : "Full";
 
     // Sans etat des reservations (tables absentes), on retombe sur capacite - inscrits.
     private int PlacesDisponibles =>
