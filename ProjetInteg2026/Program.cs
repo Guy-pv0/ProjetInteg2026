@@ -7,6 +7,7 @@ using DnsClient;
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -26,6 +27,7 @@ builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ServiceArchive>();
 builder.Services.AddScoped<ServicePropositions>();
+builder.Services.AddScoped<ServiceImagesActivites>();
 builder.Services.AddHttpClient<ServiceTraduction>(client =>
     client.Timeout = TimeSpan.FromSeconds(10));
 
@@ -119,6 +121,19 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapGet("/culture/{culture}", DefinirCulture);
+
+var repertoireImages = Path.Combine(
+    app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"),
+    "uploads",
+    "activity-images");
+Directory.CreateDirectory(repertoireImages);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(repertoireImages),
+    RequestPath = ImageReference.UploadPathPrefix.TrimEnd('/'),
+    OnPrepareResponse = contexte =>
+        contexte.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"
+});
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

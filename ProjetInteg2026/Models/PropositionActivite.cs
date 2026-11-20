@@ -38,7 +38,7 @@ public class PropositionActivite
     // Facultative : une image par defaut est choisie a l'acceptation. Un champ
     // vide devient null, sinon [Url] refuserait la chaine vide.
     [StringLength(1028, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ProposalImageInvalid))]
-    [Url(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ProposalImageInvalid))]
+    [ImageReference(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ProposalImageInvalid))]
     public string? ImageRef
     {
         get => _imageRef;

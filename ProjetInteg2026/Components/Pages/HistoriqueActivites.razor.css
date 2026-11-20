@@ -2,6 +2,21 @@
     width: 100%;
 }
 
+.activity-history-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(11, 35, 65, 0.16);
+}
+
+.activity-history-header h1 {
+    margin: 0;
+}
+
 .activity-history-actions {
     display: flex;
     flex-wrap: wrap;
@@ -14,9 +29,12 @@
     align-items: end;
     gap: 1rem;
     margin-bottom: 1.5rem;
-    padding: 1rem;
-    border: 1px solid rgba(11, 35, 65, 0.2);
-    border-radius: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid #bfd0df;
+    border-left: 4px solid #0076d5;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #f1f7fc, #e6eff7);
+    box-shadow: 0 3px 12px rgba(11, 35, 65, 0.08);
 }
 
 .activity-history-filter-actions {

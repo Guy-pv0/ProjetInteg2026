@@ -191,6 +191,27 @@ public class ValidationModelesTests
     }
 
     [Theory]
+    [InlineData("http://exemple.ca/image.png")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("/uploads/activity-images/../../fichier.png")]
+    public void Proposition_ImageNonSecurisee_Refusee(string valeur)
+    {
+        var proposition = Fabrique.PropositionValide();
+        proposition.ImageRef = valeur;
+
+        Assert.True(ErreurSur(proposition, nameof(PropositionActivite.ImageRef)));
+    }
+
+    [Fact]
+    public void Proposition_ImageTeleversee_Valide()
+    {
+        var proposition = Fabrique.PropositionValide();
+        proposition.ImageRef = "/uploads/activity-images/0123456789abcdef0123456789abcdef.webp";
+
+        Assert.False(ErreurSur(proposition, nameof(PropositionActivite.ImageRef)));
+    }
+
+    [Theory]
     [InlineData("pas une url")]
     [InlineData("javascript:alert(1)")]
     [InlineData("ftp//exemple.ca")]

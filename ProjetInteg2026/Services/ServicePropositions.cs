@@ -22,6 +22,10 @@ public class ServicePropositions
 
     public async Task SoumettreAsync(PropositionActivite proposition)
     {
+        if (!string.IsNullOrWhiteSpace(proposition.ImageRef) &&
+            !ImageReference.IsValid(proposition.ImageRef))
+            throw new ArgumentException("La référence de photo doit être une adresse HTTPS valide ou une photo téléversée.", nameof(proposition));
+
         using var db = await _factory.CreateDbContextAsync();
 
         // On ne fait pas confiance a ce que le formulaire aurait pu remplir.
@@ -73,6 +77,9 @@ public class ServicePropositions
     public async Task<bool> ModifierAsync(PropositionActivite modifiee)
     {
         if (!_etat.isModerateur) return false;
+        if (!string.IsNullOrWhiteSpace(modifiee.ImageRef) &&
+            !ImageReference.IsValid(modifiee.ImageRef))
+            throw new ArgumentException("La référence de photo doit être une adresse HTTPS valide ou une photo téléversée.", nameof(modifiee));
 
         using var db = await _factory.CreateDbContextAsync();
 
@@ -104,6 +111,10 @@ public class ServicePropositions
         string? descriptionAnglaise = null)
     {
         if (!_etat.isModerateur) return null;
+        if (modifiee is not null &&
+            !string.IsNullOrWhiteSpace(modifiee.ImageRef) &&
+            !ImageReference.IsValid(modifiee.ImageRef))
+            throw new ArgumentException("La référence de photo doit être une adresse HTTPS valide ou une photo téléversée.", nameof(modifiee));
 
         using var db = await _factory.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();

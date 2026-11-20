@@ -138,6 +138,67 @@ h1:focus {
     text-align: start;
 }
 
+.activity-image-upload-panel {
+    min-width: 0;
+    padding: 0;
+}
+
+.activity-image-upload-panel > label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: inherit;
+    font-weight: 600;
+}
+
+.activity-image-upload {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    background-color: #fff;
+    color: #495057;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.activity-image-upload:focus-visible {
+    outline: 2px solid rgba(0, 118, 213, 0.25);
+    outline-offset: 2px;
+}
+
+.activity-image-upload::file-selector-button {
+    margin-right: 0.65rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid #cbd2d9;
+    border-radius: 0.3rem;
+    background-color: #f3f4f5;
+    color: #34495e;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.activity-image-upload:hover::file-selector-button {
+    background-color: #e9ecef;
+}
+
+.activity-image-upload-help {
+    display: block;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+}
+
+.activity-image-upload-selected {
+    display: block;
+    max-width: 100%;
+    margin-top: 0.4rem;
+    color: #6c757d;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
 .background-section {
     background-image: url('/images/community.jpg');
     background-size: cover;
