@@ -18,14 +18,14 @@
 <PageTitle>Admins</PageTitle>
 
 <div class="admin-page">
-    <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
+    <h1 class="titre admin-page-title">@L["AdminPage"]</h1>
 
     @* Les propositions des citoyens : moderateur et plus. *@
     @if (Etat.isModerateur)
     {
         <section class="proposals-section">
             <div class="admin-header">
-                <h2 class="titre" style="font-size: 3rem;">
+                <h2 class="titre admin-section-title">
                     @L["PendingProposals"]
                     <span class="badge proposals-count">@propositions.Count</span>
                 </h2>
@@ -81,7 +81,7 @@
     }
 
     <div class="admin-header">
-        <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">@L["ActivityList"]</h1>
+        <h1 class="titre admin-section-title admin-activity-title">@L["ActivityList"]</h1>
         <a href="Activites_Creee/@idAdmin"
            class="btn btn-primary activity-create-button"
            title="@L["CreateActivity"]"

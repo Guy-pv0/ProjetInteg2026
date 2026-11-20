@@ -108,11 +108,11 @@
                     @foreach (var entree in historique)
                     {
                         <tr @key="entree.Id">
-                            <td>@entree.DateAction.ToString("g", CultureInfo.CurrentCulture)</td>
-                            <td>@entree.Action</td>
-                            <td>@(entree.IdEntite?.ToString() ?? "—")</td>
-                            <td>@Acteur(entree)</td>
-                            <td>
+                            <td data-label="@L["ActivityHistoryDate"]">@entree.DateAction.ToString("g", CultureInfo.CurrentCulture)</td>
+                            <td data-label="@L["ActivityHistoryAction"]">@entree.Action</td>
+                            <td data-label="@L["ActivityHistoryActivity"]">@(entree.IdEntite?.ToString() ?? "—")</td>
+                            <td data-label="@L["ActivityHistoryActor"]">@Acteur(entree)</td>
+                            <td data-label="@L["ActivityHistoryDetails"]">
                                 @if (!string.IsNullOrWhiteSpace(entree.Details))
                                 {
                                     <details>
