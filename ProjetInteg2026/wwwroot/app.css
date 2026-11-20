@@ -33,7 +33,25 @@ a, .btn-link {
 
 .activity-card {
     color: inherit;
+    height: 100%;
     transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    grid-auto-rows: 1fr;
+    gap: 20px;
+}
+
+.activity-card .card-body {
+    text-align: center;
+}
+
+.activity-card .card-img-top {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
 }
 
 .activity-card:hover {
