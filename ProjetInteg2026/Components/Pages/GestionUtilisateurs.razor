@@ -1,0 +1,342 @@
+@page "/Admin/{idAdmin:int}/Utilisateurs"
+@using ProjetInteg2026.Models
+@using ProjetInteg2026.Services
+@using System.Globalization
+
+@inject ServiceUtilisateurs Utilisateurs
+@inject EtatConnexion Etat
+@inject NavigationManager Navigation
+@inject ILogger<GestionUtilisateurs> Journal
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
+
+<PageTitle>@L["Users"]</PageTitle>
+
+@* Gestion des comptes : admin seulement. On ne rend rien aux autres. *@
+@if (Etat.isAdmin)
+{
+<section class="users-page">
+    <div class="users-header">
+        <h1 class="titre">@L["Users"]</h1>
+        <a class="btn btn-primary" href="@($"/Admin/{idAdmin}")">@L["Admin"]</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert @classeMessage texte-courrant" role="status">@message</div>
+    }
+
+    <div class="users-filters">
+        <div>
+            <label class="form-label texte-courrant" for="users-search">@L["UsersSearch"]</label>
+            <input id="users-search" class="form-control" type="search"
+                   @bind="recherche" @bind:event="oninput" />
+        </div>
+        <div>
+            <label class="form-label texte-courrant" for="users-status">@L["UsersStatusFilter"]</label>
+            <select id="users-status" class="form-select" @bind="filtreStatut">
+                <option value="">@L["UsersAll"]</option>
+                <option value="actif">@L["UsersActive"]</option>
+                <option value="banni">@L["UsersBanned"]</option>
+                <option value="nonvalide">@L["UsersNotValidated"]</option>
+            </select>
+        </div>
+        <p class="texte-courrant users-count">@L["UsersCount", ComptesAffiches.Count]</p>
+    </div>
+
+    @if (chargement)
+    {
+        <p class="texte-courrant">@L["Loading"]</p>
+    }
+    else if (ComptesAffiches.Count == 0)
+    {
+        <div class="alert alert-light border texte-courrant">@L["UsersNone"]</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle users-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["UserColUsername"]</th>
+                        <th scope="col">@L["UserColEmail"]</th>
+                        <th scope="col">@L["UserColPhone"]</th>
+                        <th scope="col">@L["UserColRole"]</th>
+                        <th scope="col">@L["UserColStatus"]</th>
+                        <th scope="col">@L["UserColActions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var compte in ComptesAffiches)
+                    {
+                        bool soiMeme = compte.Id == Etat.Utilisateur?.Id;
+
+                        <tr @key="compte.Id" class="@(compte.EstBanni ? "users-row-banned" : "")">
+                            <td>
+                                <strong>@compte.Identifiant</strong>
+                                @if (soiMeme)
+                                {
+                                    <span class="text-muted"> @L["UserYou"]</span>
+                                }
+                            </td>
+                            <td class="users-email">@compte.Courriel</td>
+                            <td>@compte.Telephone</td>
+                            <td>@NomRole(compte.Role)</td>
+                            <td>
+                                @if (compte.EstBanni)
+                                {
+                                    <span class="badge text-bg-danger">@L["UserStatusBanned"]</span>
+                                    @if (compte.DateBannissement is { } date)
+                                    {
+                                        <div class="small text-muted">@L["UserBannedOn", date.ToString("d", CultureInfo.CurrentCulture)]</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(compte.RaisonBannissement))
+                                    {
+                                        <div class="small users-reason">@compte.RaisonBannissement</div>
+                                    }
+                                }
+                                else if (!compte.EstValide)
+                                {
+                                    <span class="badge text-bg-warning">@L["UserStatusNotValidated"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-success">@L["UserStatusActive"]</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!soiMeme)
+                                {
+                                    <div class="users-actions">
+                                        @if (compte.EstBanni)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-success" disabled="@enTraitement"
+                                                    @onclick="() => Ouvrir(compte, ActionCompte.Debannissement)">@L["UserUnban"]</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-warning" disabled="@enTraitement"
+                                                    @onclick="() => Ouvrir(compte, ActionCompte.Bannissement)">@L["UserBan"]</button>
+                                        }
+                                        <button type="button" class="btn btn-sm btn-outline-danger" disabled="@enTraitement"
+                                                @onclick="() => Ouvrir(compte, ActionCompte.Suppression)">@L["UserDelete"]</button>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (compteCible is not null && actionDemandee is { } action)
+{
+    <div class="modal-background">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="users-modal-title">
+            @switch (action)
+            {
+                case ActionCompte.Bannissement:
+                    <h3 id="users-modal-title">@L["UserBanTitle", compteCible.Identifiant]</h3>
+                    <p class="texte-courrant">@L["UserBanExplanation"]</p>
+                    <label class="texte-courrant" for="users-reason">@L["UserBanReasonLabel"]</label>
+                    <textarea id="users-reason" class="form-control texte-courrant" rows="4"
+                              maxlength="@ServiceUtilisateurs.LongueurMaxRaison"
+                              @bind="raison" @bind:event="oninput"></textarea>
+                    @if (raisonManquante)
+                    {
+                        <div class="validation-message">@L["UserBanReasonRequired"]</div>
+                    }
+                    break;
+
+                case ActionCompte.Debannissement:
+                    <h3 id="users-modal-title">@L["UserUnbanTitle", compteCible.Identifiant]</h3>
+                    break;
+
+                default:
+                    <h3 id="users-modal-title">@L["UserDeleteTitle", compteCible.Identifiant]</h3>
+                    <p class="texte-courrant text-danger">@L["UserDeleteWarning"]</p>
+                    <label class="texte-courrant" for="users-reason">@L["UserDeleteReasonLabel"]</label>
+                    <textarea id="users-reason" class="form-control texte-courrant" rows="3"
+                              maxlength="@ServiceUtilisateurs.LongueurMaxRaison"
+                              @bind="raison" @bind:event="oninput"></textarea>
+                    break;
+            }
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline-secondary" disabled="@enTraitement" @onclick="Fermer">@L["Cancel"]</button>
+                <button type="button" class="btn @(action == ActionCompte.Debannissement ? "btn-success" : "btn-danger")"
+                        disabled="@enTraitement" @onclick="Confirmer">
+                    @(action switch
+                    {
+                        ActionCompte.Bannissement => L["UserBan"],
+                        ActionCompte.Debannissement => L["UserUnban"],
+                        _ => L["UserDelete"]
+                    })
+                </button>
+            </div>
+        </div>
+    </div>
+}
+}
+
+@code {
+    [Parameter]
+    public int idAdmin { get; set; }
+
+    private List<Utilisateur> comptes = new();
+    private bool chargement = true;
+    private bool enTraitement;
+    private string recherche = "";
+    private string filtreStatut = "";
+
+    private Utilisateur? compteCible;
+    private ActionCompte? actionDemandee;
+    private string raison = "";
+    private bool raisonManquante;
+
+    private string? message;
+    private string classeMessage = "alert-success";
+
+    private List<Utilisateur> ComptesAffiches => comptes
+        .Where(c => filtreStatut switch
+        {
+            "actif" => !c.EstBanni && c.EstValide,
+            "banni" => c.EstBanni,
+            "nonvalide" => !c.EstBanni && !c.EstValide,
+            _ => true
+        })
+        .Where(c => string.IsNullOrWhiteSpace(recherche)
+            || Contient(c.Identifiant) || Contient(c.Courriel) || Contient(c.Telephone))
+        .ToList();
+
+    private bool Contient(string? valeur) =>
+        valeur?.Contains(recherche.Trim(), StringComparison.OrdinalIgnoreCase) == true;
+
+    // MainLayout a deja restaure la session avant de rendre la page.
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Etat.isConnected)
+        {
+            Navigation.NavigateTo("/Connexion");
+            return;
+        }
+
+        if (!Etat.isAdmin)
+        {
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
+            return;
+        }
+
+        await Recharger();
+    }
+
+    private async Task Recharger()
+    {
+        try
+        {
+            comptes = await Utilisateurs.ListerAsync();
+        }
+        catch (Exception ex)
+        {
+            // Souvent : script Database/2026-11-20_bannissement_utilisateur.sql pas encore execute.
+            Journal.LogError(ex, "Chargement des comptes impossible");
+            Afficher(L["UserActionFailed"], "alert-danger");
+        }
+        finally
+        {
+            chargement = false;
+        }
+    }
+
+    private string NomRole(string role) => role switch
+    {
+        "admin" => L["RoleAdmin"],
+        "moderateur" => L["RoleModerator"],
+        "gestionnaire" => L["RoleManager"],
+        "citoyen" => L["RoleCitizen"],
+        _ => role
+    };
+
+    private void Ouvrir(Utilisateur compte, ActionCompte action)
+    {
+        compteCible = compte;
+        actionDemandee = action;
+        raison = "";
+        raisonManquante = false;
+        message = null;
+    }
+
+    private void Fermer()
+    {
+        compteCible = null;
+        actionDemandee = null;
+    }
+
+    private async Task Confirmer()
+    {
+        if (compteCible is not { } compte || actionDemandee is not { } action)
+            return;
+
+        if (action == ActionCompte.Bannissement && string.IsNullOrWhiteSpace(raison))
+        {
+            raisonManquante = true;
+            return;
+        }
+
+        enTraitement = true;
+
+        try
+        {
+            var resultat = action switch
+            {
+                ActionCompte.Bannissement => await Utilisateurs.BannirAsync(compte.Id, raison),
+                ActionCompte.Debannissement => await Utilisateurs.DebannirAsync(compte.Id),
+                _ => await Utilisateurs.SupprimerAsync(compte.Id, raison)
+            };
+
+            switch (resultat)
+            {
+                case ResultatActionCompte.Succes:
+                    string fait = action switch
+                    {
+                        ActionCompte.Bannissement => L["UserBanned", compte.Identifiant],
+                        ActionCompte.Debannissement => L["UserUnbanned", compte.Identifiant],
+                        _ => L["UserDeleted", compte.Identifiant]
+                    };
+                    string courriel = string.IsNullOrWhiteSpace(compte.Courriel) ? L["UserNoEmail"] : L["UserNotifiedByEmail"];
+                    Afficher($"{fait} {courriel}", "alert-success");
+                    break;
+
+                case ResultatActionCompte.SoiMeme:
+                    Afficher(L["UserCannotSelf"], "alert-danger");
+                    break;
+
+                case ResultatActionCompte.NonAutorise:
+                    Navigation.NavigateTo(Etat.PageDeDemarrage);
+                    return;
+
+                default:
+                    Afficher(L["UserAlreadyChanged"], "alert-info");
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Journal.LogError(ex, "Action {Action} sur le compte {IdUtilisateur} impossible", action, compte.Id);
+            Afficher(L["UserActionFailed"], "alert-danger");
+        }
+        finally
+        {
+            enTraitement = false;
+        }
+
+        Fermer();
+        await Recharger();
+    }
+
+    private void Afficher(string texte, string classe)
+    {
+        message = texte;
+        classeMessage = classe;
+    }
+}

@@ -117,6 +117,12 @@
                 break;
 
             // Le mot de passe etait bon : on peut dire precisement ce qui manque.
+            case ResultatConnexion.Banni:
+                message = string.IsNullOrWhiteSpace(user!.RaisonBannissement)
+                    ? L["AccountBanned"]
+                    : string.Format(L["AccountBannedWithReason"], user.RaisonBannissement);
+                break;
+
             case ResultatConnexion.CourrielNonValide:
                 message = string.Format(L["AccountNotActivated"], user!.Courriel);
                 break;

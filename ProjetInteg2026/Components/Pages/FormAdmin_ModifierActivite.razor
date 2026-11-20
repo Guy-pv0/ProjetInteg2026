@@ -9,6 +9,7 @@
 @inject EtatConnexion Etat
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject ServiceNotifications Notifications
+@inject ServiceReservations Reservations
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @* Seul le personnel connecte (gestionnaire et plus) peut modifier des activites : on ne rend rien aux autres. *@
@@ -131,6 +132,98 @@
         </div>
     }
 </div>
+
+@* Capacite baissee sous le nombre d'inscrits : le gestionnaire choisit qui retirer. *@
+@if (afficherRetraits && activite is not null)
+{
+    <div class="modal-background">
+        <div class="modal-box retraits-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="retraits-titre">
+            <span class="retraits-modal-mark" aria-hidden="true">!</span>
+
+            @if (!etapeConfirmation)
+            {
+                <h3 id="retraits-titre">@L["TooManyParticipantsTitle"]</h3>
+                <p class="texte-courrant">@L["TooManyParticipantsExplanation", activite.CapaciteMax ?? 0, inscritsActuels.Count, enTrop]</p>
+                <p class="retraits-info texte-courrant">@L["RemovedParticipantsWaitlistInfo"]</p>
+
+                @if (listeAChange)
+                {
+                    <div class="alert alert-warning texte-courrant" role="alert">@L["RegistrantsChangedReselect"]</div>
+                }
+
+                <div class="retraits-outils">
+                    <span class="retraits-compte @(selection.Count == enTrop ? "complet" : "")" role="status">
+                        @L["SelectedCount", selection.Count, enTrop]
+                    </span>
+                    <div class="retraits-outils-boutons">
+                        <button type="button" class="btn btn-sm btn-outline-primary" @onclick="SelectionnerDerniers">
+                            @L["SelectLatestRegistrants", enTrop]
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => selection.Clear()"
+                                disabled="@(selection.Count == 0)">
+                            @L["ClearSelection"]
+                        </button>
+                    </div>
+                </div>
+
+                <ul class="retraits-liste">
+                    @foreach (var inscription in inscritsActuels)
+                    {
+                        var coche = selection.Contains(inscription.Id);
+                        var bloque = !coche && selection.Count >= enTrop;
+                        <li @key="inscription.Id" class="@(coche ? "coche" : "")">
+                            <label class="@(bloque ? "bloque" : "")">
+                                <input type="checkbox" checked="@coche" disabled="@bloque"
+                                       @onchange="e => Basculer(inscription.Id, (bool)e.Value!)" />
+                                <span class="retraits-nom">@inscription.IdCitoyenNavigation.Prenom @inscription.IdCitoyenNavigation.Nom</span>
+                                <span class="retraits-details">
+                                    @inscription.IdCitoyenNavigation.Email
+                                    @if (inscription.DateInscription is { } date)
+                                    {
+                                        <span> · @L["RegisteredOn", date.ToLocalTime().ToString("g", CultureInfo.CurrentUICulture)]</span>
+                                    }
+                                </span>
+                            </label>
+                        </li>
+                    }
+                </ul>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-secondary" @onclick="FermerRetraits">@L["Cancel"]</button>
+                    <button type="button" class="btn btn-danger" @onclick="() => etapeConfirmation = true"
+                            disabled="@(selection.Count != enTrop)">
+                        @L["RemoveSelected"]
+                    </button>
+                </div>
+            }
+            else
+            {
+                <h3 id="retraits-titre">@L["AreYouSure"]</h3>
+                <p class="texte-courrant">@L["ConfirmRemovalText", selection.Count]</p>
+                <ul class="retraits-resume">
+                    @foreach (var inscription in inscritsActuels.Where(i => selection.Contains(i.Id)))
+                    {
+                        <li @key="inscription.Id">@inscription.IdCitoyenNavigation.Prenom @inscription.IdCitoyenNavigation.Nom</li>
+                    }
+                </ul>
+                <p class="retraits-info texte-courrant">@L["RemovedParticipantsWaitlistInfo"]</p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-secondary" @onclick="() => etapeConfirmation = false"
+                            disabled="@enCours">
+                        @L["BackToSelection"]
+                    </button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmerRetraits" disabled="@enCours">
+                        @L["ConfirmRemoval"]
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+}
 }
 
 @code {
@@ -142,6 +235,15 @@
     private string descriptionAnglaise = string.Empty;
     private List<ChampSupplementaire> champsSupplementaires = new();
     private List<ValeurChampSupplementaire> valeursSupplementaires = new();
+
+    // Fenetre de retrait quand la capacite descend sous le nombre d'inscrits.
+    private bool afficherRetraits;
+    private bool etapeConfirmation;
+    private bool listeAChange;
+    private bool enCours;
+    private int enTrop;
+    private List<ProjetInteg2026.Models.Inscription> inscritsActuels = new();
+    private readonly HashSet<int> selection = new();
 
     private static string NomChampAffiche(ChampSupplementaire champ)
     {
@@ -227,6 +329,86 @@
         if (activite == null)
             return;
 
+        // Plus d'inscrits que de places : on demande d'abord qui retirer.
+        var nombre = await Reservations.CompterEnTropAsync(id, activite.CapaciteMax ?? 0);
+        if (nombre > 0)
+        {
+            await OuvrirRetraitsAsync(nombre, listeChangee: false);
+            return;
+        }
+
+        await EnregistrerAsync(Array.Empty<int>());
+    }
+
+    private async Task OuvrirRetraitsAsync(int nombre, bool listeChangee)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        inscritsActuels = await db.Inscriptions
+            .AsNoTracking()
+            .Include(i => i.IdCitoyenNavigation)
+            .Where(i => i.IdActivite == id)
+            .OrderBy(i => i.DateInscription)
+            .ThenBy(i => i.Id)
+            .ToListAsync();
+
+        enTrop = nombre;
+        selection.Clear();
+        listeAChange = listeChangee;
+        etapeConfirmation = false;
+        enCours = false;
+        afficherRetraits = true;
+    }
+
+    private void FermerRetraits()
+    {
+        afficherRetraits = false;
+        selection.Clear();
+    }
+
+    private void Basculer(int idInscription, bool coche)
+    {
+        if (!coche)
+            selection.Remove(idInscription);
+        else if (selection.Count < enTrop)
+            selection.Add(idInscription);
+    }
+
+    // Raccourci : les dernieres personnes inscrites sont celles qui perdent leur place.
+    private void SelectionnerDerniers()
+    {
+        selection.Clear();
+        foreach (var inscription in inscritsActuels.TakeLast(enTrop))
+            selection.Add(inscription.Id);
+    }
+
+    private async Task ConfirmerRetraits()
+    {
+        if (!Etat.isGestionnaire)
+        {
+            Navigation.NavigateTo(Etat.PageDeDemarrage);
+            return;
+        }
+
+        if (enCours || selection.Count != enTrop)
+            return;
+
+        enCours = true;
+        try
+        {
+            await EnregistrerAsync(selection.ToList());
+        }
+        finally
+        {
+            enCours = false;
+        }
+    }
+
+    /// <param name="retraits">Inscriptions a retirer faute de places (vide si la capacite suffit).</param>
+    private async Task EnregistrerAsync(IReadOnlyCollection<int> retraits)
+    {
+        if (activite == null)
+            return;
+
         await using var db = await DbFactory.CreateDbContextAsync();
         var activiteEnBase = await db.Activites.FirstOrDefaultAsync(a => a.Id == id);
         if (activiteEnBase == null)
@@ -242,6 +424,33 @@
             activiteEnBase,
             traduction is null ? Array.Empty<ActiviteTraduction>() : new[] { traduction },
             valeursAvant);
+
+        // Baisse de capacite : faite par ServiceReservations, sous le verrou de
+        // l'activite, en meme temps que le retrait des personnes choisies. Sinon
+        // la tache de fond pourrait les reinscrire avant que la capacite change.
+        IReadOnlyList<RetraitFautePlaces> retires = Array.Empty<RetraitFautePlaces>();
+        var nouvelleCapacite = activite.CapaciteMax ?? 0;
+
+        if (nouvelleCapacite < (activiteEnBase.CapaciteMax ?? 0))
+        {
+            var reduction = await Reservations.ReduireCapaciteAsync(id, nouvelleCapacite, retraits);
+
+            if (!reduction.Reussie)
+            {
+                // Quelqu'un s'est inscrit ou desinscrit pendant la selection.
+                if (reduction.EnTrop == 0 && retraits.Count > 0)
+                {
+                    await EnregistrerAsync(Array.Empty<int>());
+                    return;
+                }
+
+                await OuvrirRetraitsAsync(reduction.EnTrop, listeChangee: true);
+                return;
+            }
+
+            retires = reduction.Retraits;
+        }
+
         await using var transaction = await db.Database.BeginTransactionAsync();
 
         // Copie des valeurs actuelles : sert a dire aux inscrits ce qui a change.
@@ -328,8 +537,31 @@
         }
 
         await transaction.CommitAsync();
-        await Notifications.NotifierModificationAsync(avant, activiteEnBase);
 
-        Navigation.NavigateTo($"/Admin/{Etat.Utilisateur!.Id}");
+        // Les personnes retirees ne recoivent que l'avis « plus de place » :
+        // elles ne sont plus inscrites, donc pas d'avis de modification.
+        Notifications.NotifierRetraitFautePlaces(retires);
+        foreach (var retrait in retires)
+        {
+            var inscription = retrait.Inscription;
+            await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new
+            {
+                inscription.IdActivite,
+                inscription.IdCitoyen,
+                inscription.IdCitoyenNavigation.Prenom,
+                inscription.IdCitoyenNavigation.Nom,
+                inscription.IdCitoyenNavigation.Email,
+                inscription.DateInscription,
+                inscription.Statut,
+                Raison = "Capacité réduite : placé(e) en priorité sur la liste d'attente",
+                PositionListeAttente = retrait.Position
+            });
+        }
+
+        int avises = await Notifications.NotifierModificationAsync(avant, activiteEnBase);
+
+        // La page Admin affiche combien d'inscrits ont recu l'avis.
+        var parametreRetires = retires.Count > 0 ? $"&retires={retires.Count}" : "";
+        Navigation.NavigateTo($"/Admin/{Etat.Utilisateur!.Id}?avises={avises}{parametreRetires}");
     }
 }

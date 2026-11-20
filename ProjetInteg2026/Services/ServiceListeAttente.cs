@@ -9,21 +9,28 @@ namespace ProjetInteg2026.Services;
 public class ServiceListeAttente : BackgroundService
 {
     private readonly ServiceReservations _reservations;
+    private readonly AdresseSite _adresse;
     private readonly OptionsReservations _options;
     private readonly ILogger<ServiceListeAttente> _journal;
 
     public ServiceListeAttente(
         ServiceReservations reservations,
+        AdresseSite adresse,
         IOptions<OptionsReservations> options,
         ILogger<ServiceListeAttente> journal)
     {
         _reservations = reservations;
+        _adresse = adresse;
         _options = options.Value;
         _journal = journal;
     }
 
     protected override async Task ExecuteAsync(CancellationToken arret)
     {
+        // Les courriels envoyes ici contiennent des liens : il faut connaitre
+        // l'adresse ou le serveur ecoute.
+        await _adresse.AttendreDemarrageAsync(arret);
+
         using var minuterie = new PeriodicTimer(TimeSpan.FromSeconds(Math.Max(5, _options.IntervalleSecondes)));
 
         do

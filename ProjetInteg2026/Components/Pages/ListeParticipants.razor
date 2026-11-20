@@ -8,6 +8,7 @@
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
 @inject ServiceReservations Reservations
+@inject ServiceNotifications Notifications
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -88,6 +89,11 @@
             </section>
         }
 
+        @if (!string.IsNullOrEmpty(messageRetrait))
+        {
+            <div class="alert alert-success texte-courrant" role="status">@messageRetrait</div>
+        }
+
         @if (citoyens.Count == 0)
         {
             <div class="participants-vide" role="status">
@@ -141,6 +147,11 @@
             {
                 <p class="participants-modal-name">@participantASupprimer.Prenom @participantASupprimer.Nom</p>
             }
+            <div class="form-field text-start">
+                <label class="texte-courrant" for="raison-retrait">@L["RemovalReasonLabel"]</label>
+                <textarea id="raison-retrait" class="form-control texte-courrant" rows="3" maxlength="1000"
+                          @bind="raisonRetrait" @bind:event="oninput"></textarea>
+            </div>
             <div class="modal-actions">
                 <button type="button"
                         class="btn btn-outline-secondary"
@@ -164,6 +175,8 @@
     private int idCitoyen;
 
     private bool showPopup = false;
+    private string raisonRetrait = "";
+    private string? messageRetrait;
     private bool showAttendanceOptions;
     private bool inclurePresence = true;
     private bool inclureCourriel;
@@ -208,6 +221,8 @@
     private void OpenPopup(int id)
     {
         idCitoyen = id;
+        raisonRetrait = "";
+        messageRetrait = null;
         showPopup = true;
     }
 
@@ -244,7 +259,10 @@
 
     private async Task SupprimerParticipant()
     {
+        // Activite et citoyen charges : le courriel de retrait en a besoin.
         var inscription = await db.Inscriptions
+            .Include(i => i.IdActiviteNavigation)
+            .Include(i => i.IdCitoyenNavigation)
             .FirstOrDefaultAsync(i =>
                 i.IdActivite == idActivite &&
                 i.IdCitoyen == idCitoyen);
@@ -257,6 +275,14 @@
 
             // La place liberee va a la premiere personne de la liste d'attente.
             await Reservations.PromouvoirAsync(idActivite);
+
+            // Une activite deja passee (« Completee ») ne merite pas d'avis.
+            if (inscription.Statut != ProjetInteg2026.Models.Inscription.Completee)
+            {
+                Notifications.NotifierRetraitParticipant(inscription, raisonRetrait);
+                messageRetrait = L["ParticipantRemovedEmailSent",
+                    $"{inscription.IdCitoyenNavigation.Prenom} {inscription.IdCitoyenNavigation.Nom}".Trim()];
+            }
 
             var citoyen = citoyens.FirstOrDefault(c => c.Id == idCitoyen);
             await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new

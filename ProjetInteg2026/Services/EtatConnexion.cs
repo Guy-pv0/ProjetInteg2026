@@ -4,21 +4,32 @@ using ProjetInteg2026.Models;
 
 namespace ProjetInteg2026.Services;
 
-public class EtatConnexion
+public class EtatConnexion : IDisposable
 {
     // On ne garde que l'id dans le navigateur : jamais le mot de passe.
     private const string CleSession = "utilisateurConnecte";
 
     private readonly ProtectedSessionStorage _stockage;
     private readonly IDbContextFactory<AppDbContext> _factory;
+    private readonly AvisComptes? _avis;
 
-    public EtatConnexion(ProtectedSessionStorage stockage, IDbContextFactory<AppDbContext> factory)
+    public EtatConnexion(ProtectedSessionStorage stockage, IDbContextFactory<AppDbContext> factory, AvisComptes? avis = null)
     {
         _stockage = stockage;
         _factory = factory;
+        _avis = avis;
+
+        if (_avis is not null)
+            _avis.CompteRetire += SurCompteRetire;
     }
 
     public Utilisateur? Utilisateur { get; private set; }
+
+    /// <summary>
+    /// Vrai quand un admin vient de bannir ou supprimer le compte connecte :
+    /// MainLayout recharge alors la page pour fermer la session.
+    /// </summary>
+    public bool CompteRetire { get; private set; }
 
     // Tant que c'est faux, on ne sait pas encore si quelqu'un est connecte.
     public bool EstRestaure { get; private set; }
@@ -57,10 +68,10 @@ public class EtatConnexion
             if (resultat.Success && resultat.Value > 0)
             {
                 using var db = await _factory.CreateDbContextAsync();
-                // Le compte doit encore exister ET etre confirme : un compte
-                // supprime ou invalide entre-temps perd sa session.
+                // Le compte doit encore exister, etre confirme et ne pas etre
+                // banni : sinon il perd sa session.
                 Utilisateur = await db.Utilisateurs
-                    .FirstOrDefaultAsync(u => u.Id == resultat.Value && u.EstValide);
+                    .FirstOrDefaultAsync(u => u.Id == resultat.Value && u.EstValide && !u.EstBanni);
             }
         }
         catch (Exception)
@@ -87,5 +98,24 @@ public class EtatConnexion
         Utilisateur = null;
         await _stockage.DeleteAsync(CleSession);
         OnChange?.Invoke();
+    }
+
+    // Appele depuis le circuit de l'admin, pas celui-ci : on ne touche pas au
+    // stockage du navigateur (JS de l'autre circuit). RestaurerAsync refusera
+    // de toute facon ce compte au prochain chargement.
+    private void SurCompteRetire(int idUtilisateur)
+    {
+        if (Utilisateur?.Id != idUtilisateur)
+            return;
+
+        Utilisateur = null;
+        CompteRetire = true;
+        OnChange?.Invoke();
+    }
+
+    public void Dispose()
+    {
+        if (_avis is not null)
+            _avis.CompteRetire -= SurCompteRetire;
     }
 }

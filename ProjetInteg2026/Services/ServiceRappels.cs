@@ -20,6 +20,7 @@ public class ServiceRappels : BackgroundService
     private readonly IDbContextFactory<AppDbContext> _factory;
     private readonly IServiceScopeFactory _scopes;
     private readonly OptionsRappels _options;
+    private readonly AdresseSite _adresse;
     private readonly ILogger<ServiceRappels> _journal;
     private readonly TimeZoneInfo _fuseau;
 
@@ -27,11 +28,13 @@ public class ServiceRappels : BackgroundService
         IDbContextFactory<AppDbContext> factory,
         IServiceScopeFactory scopes,
         IOptions<OptionsRappels> options,
+        AdresseSite adresse,
         ILogger<ServiceRappels> journal)
     {
         _factory = factory;
         _scopes = scopes;
         _options = options.Value;
+        _adresse = adresse;
         _journal = journal;
         _fuseau = TrouverFuseau(_options.FuseauHoraire);
     }
@@ -44,9 +47,11 @@ public class ServiceRappels : BackgroundService
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_options.UrlSite))
+        await _adresse.AttendreDemarrageAsync(arret);
+
+        if (string.IsNullOrWhiteSpace(_adresse.Url))
         {
-            _journal.LogError("Rappels desactives : Rappels:UrlSite est vide, impossible de construire le lien d'annulation");
+            _journal.LogError("Rappels desactives : adresse du site inconnue (Rappels:UrlSite), impossible de construire le lien d'annulation");
             return;
         }
 
@@ -278,7 +283,7 @@ public class ServiceRappels : BackgroundService
         var debut = activite.DateHeur!.Value;
         var titre = activite.Titre ?? "Activité";
         var quand = ModelesCourriel.Quand(debut, maintenant);
-        var lien = $"{_options.UrlSite.TrimEnd('/')}/AnnulerInscription?jeton={Uri.EscapeDataString(rappel.JetonAnnulation)}";
+        var lien = $"{_adresse.Url}/AnnulerInscription?jeton={Uri.EscapeDataString(rappel.JetonAnnulation)}";
         var tentatives = rappel.Tentatives + 1;
 
         try

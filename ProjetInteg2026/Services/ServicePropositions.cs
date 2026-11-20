@@ -12,12 +12,18 @@ public class ServicePropositions
     private readonly IDbContextFactory<AppDbContext> _factory;
     private readonly EtatConnexion _etat;
     private readonly ServiceArchive _archive;
+    private readonly ServiceNotifications _notifications;
 
-    public ServicePropositions(IDbContextFactory<AppDbContext> factory, EtatConnexion etat, ServiceArchive archive)
+    public ServicePropositions(
+        IDbContextFactory<AppDbContext> factory,
+        EtatConnexion etat,
+        ServiceArchive archive,
+        ServiceNotifications notifications)
     {
         _factory = factory;
         _etat = etat;
         _archive = archive;
+        _notifications = notifications;
     }
 
     public async Task SoumettreAsync(PropositionActivite proposition)
@@ -178,9 +184,24 @@ public class ServicePropositions
         return activite.Id;
     }
 
-    /// <summary>Refuse (annule) une proposition en attente. Elle reste en base pour l'historique.</summary>
-    public async Task<bool> RefuserAsync(int id)
+    public const int LongueurMaxRaisonRefus = 1000;
+
+    /// <summary>
+    /// Refuse une proposition en attente et envoie la raison au proposeur par
+    /// courriel. La proposition reste en base pour l'historique ; la raison
+    /// est conservee dans l'archive.
+    /// </summary>
+    /// <exception cref="ArgumentException">Raison vide ou trop longue.</exception>
+    public async Task<bool> RefuserAsync(int id, string raison)
     {
+        raison = raison?.Trim() ?? "";
+
+        if (raison.Length == 0)
+            throw new ArgumentException("La raison du refus est obligatoire.", nameof(raison));
+
+        if (raison.Length > LongueurMaxRaisonRefus)
+            throw new ArgumentException($"La raison du refus depasse {LongueurMaxRaisonRefus} caracteres.", nameof(raison));
+
         if (!_etat.isModerateur) return false;
 
         using var db = await _factory.CreateDbContextAsync();
@@ -195,8 +216,12 @@ public class ServicePropositions
 
         await _archive.EnregistrerAsync(ServiceArchive.Modification, "Proposition", id, new
         {
-            Statut = new { avant = PropositionActivite.EnAttente, apres = PropositionActivite.Refusee }
+            Statut = new { avant = PropositionActivite.EnAttente, apres = PropositionActivite.Refusee },
+            RaisonRefus = raison
         });
+
+        var proposition = await db.PropositionsActivite.AsNoTracking().FirstAsync(p => p.Id == id);
+        _notifications.NotifierRefusProposition(proposition, raison);
 
         return true;
     }

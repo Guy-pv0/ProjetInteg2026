@@ -60,6 +60,17 @@ public sealed record EtatPlaces(int Capacite, int Inscrits, int Reservees, int E
     public int Restantes => Math.Max(0, Capacite - Inscrits - Reservees);
 }
 
+/// <summary>Participant retire faute de places, avec sa position dans la liste d'attente.</summary>
+public sealed record RetraitFautePlaces(Inscription Inscription, int Position);
+
+/// <param name="Reussie">
+/// Faux si les inscriptions choisies ne correspondent plus au nombre de
+/// personnes en trop (quelqu'un s'est inscrit ou desinscrit entre-temps) :
+/// rien n'a change, il faut refaire la selection.
+/// </param>
+/// <param name="EnTrop">Nombre de personnes a retirer selon l'etat actuel.</param>
+public sealed record ReductionCapacite(bool Reussie, int EnTrop, IReadOnlyList<RetraitFautePlaces> Retraits);
+
 /// <summary>
 /// Places des activites : reservation temporaire pendant que le formulaire
 /// est rempli, inscription, et liste d'attente (premier arrive, premier servi).
@@ -79,7 +90,7 @@ public class ServiceReservations
     private readonly IServiceScopeFactory _scopes;
     private readonly JetonsInscription _jetons;
     private readonly OptionsReservations _options;
-    private readonly string _urlSite;
+    private readonly AdresseSite _adresse;
     private readonly ILogger<ServiceReservations> _journal;
 
     public ServiceReservations(
@@ -87,7 +98,7 @@ public class ServiceReservations
         IServiceScopeFactory scopes,
         JetonsInscription jetons,
         IOptions<OptionsReservations> options,
-        IOptions<OptionsRappels> optionsRappels,
+        AdresseSite adresse,
         ILogger<ServiceReservations> journal)
     {
         _factory = factory;
@@ -95,8 +106,8 @@ public class ServiceReservations
         _jetons = jetons;
         _options = options.Value;
         // Les promotions se font souvent en tache de fond, sans page ouverte :
-        // on reprend l'adresse publique du site deja configuree pour les rappels.
-        _urlSite = optionsRappels.Value.UrlSite;
+        // AdresseSite donne une adresse ou le serveur ecoute vraiment.
+        _adresse = adresse;
         _journal = journal;
     }
 
@@ -381,6 +392,95 @@ public class ServiceReservations
     }
 
     /// <summary>
+    /// Nombre d'inscrits a retirer si la capacite passe a <paramref name="nouvelleCapacite"/>.
+    /// Toujours 0 pour une activite commencee : il n'y a plus de liste d'attente.
+    /// </summary>
+    public async Task<int> CompterEnTropAsync(int idActivite, int nouvelleCapacite)
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        var activite = await db.Activites.AsNoTracking().FirstOrDefaultAsync(a => a.Id == idActivite);
+        return await EnTropAsync(db, activite, nouvelleCapacite);
+    }
+
+    /// <summary>
+    /// Change la capacite d'une activite. Si elle devient inferieure au nombre
+    /// d'inscrits, les inscriptions choisies par le gestionnaire sont retirees
+    /// et ces personnes passent en tete de la liste d'attente (dans leur ordre
+    /// d'inscription) : elles recuperent les premieres places qui se liberent.
+    ///
+    /// Tout se fait sous le verrou de l'activite : la tache de fond ne peut pas
+    /// les reinscrire entre le retrait et la baisse de capacite.
+    /// </summary>
+    /// <param name="idsInscriptions">Exactement le nombre de personnes en trop.</param>
+    public Task<ReductionCapacite> ReduireCapaciteAsync(int idActivite, int nouvelleCapacite, IReadOnlyCollection<int> idsInscriptions) =>
+        EnTransactionAsync(idActivite, async (db, activite, promues) =>
+        {
+            if (activite is null)
+                return new ReductionCapacite(false, 0, []);
+
+            var enTrop = await EnTropAsync(db, activite, nouvelleCapacite);
+
+            var aRetirer = await db.Inscriptions
+                .Include(i => i.IdActiviteNavigation)
+                .Include(i => i.IdCitoyenNavigation)
+                .Where(i => i.IdActivite == idActivite && idsInscriptions.Contains(i.Id))
+                .OrderBy(i => i.DateInscription)
+                .ThenBy(i => i.Id)
+                .ToListAsync();
+
+            // La liste a change depuis l'ouverture de la fenetre : on ne devine pas.
+            if (aRetirer.Count != enTrop || idsInscriptions.Count != enTrop)
+                return new ReductionCapacite(false, enTrop, []);
+
+            activite.CapaciteMax = nouvelleCapacite;
+
+            if (aRetirer.Count == 0)
+            {
+                await db.SaveChangesAsync();
+                return new ReductionCapacite(true, 0, []);
+            }
+
+            // Devant la premiere demande actuelle : priorite sur ceux qui attendaient deja.
+            var premiere = await db.ListeAttente
+                .Where(l => l.IdActivite == idActivite)
+                .OrderBy(l => l.DateDemande)
+                .Select(l => (DateTime?)l.DateDemande)
+                .FirstOrDefaultAsync();
+            var debut = (premiere ?? DateTime.UtcNow).AddSeconds(-aRetirer.Count);
+
+            var idsCitoyens = aRetirer.Select(i => i.IdCitoyen).ToList();
+            var dejaEnAttente = await db.ListeAttente
+                .Where(l => l.IdActivite == idActivite && idsCitoyens.Contains(l.IdCitoyen))
+                .ToListAsync();
+            db.ListeAttente.RemoveRange(dejaEnAttente);
+
+            for (var rang = 0; rang < aRetirer.Count; rang++)
+            {
+                db.Inscriptions.Remove(aRetirer[rang]);
+                db.ListeAttente.Add(new ListeAttente
+                {
+                    IdActivite = idActivite,
+                    IdCitoyen = aRetirer[rang].IdCitoyen,
+                    DateDemande = debut.AddSeconds(rang)
+                });
+            }
+
+            await db.SaveChangesAsync();
+
+            return new ReductionCapacite(true, 0,
+                aRetirer.Select((inscription, rang) => new RetraitFautePlaces(inscription, rang + 1)).ToList());
+        });
+
+    private static async Task<int> EnTropAsync(AppDbContext db, Activite? activite, int nouvelleCapacite)
+    {
+        if (EstFermee(activite))
+            return 0;
+
+        var inscrits = await db.Inscriptions.CountAsync(i => i.IdActivite == activite!.Id);
+        return Math.Max(0, inscrits - Math.Max(0, nouvelleCapacite));
+    }
+
+    /// <summary>
     /// Passage de la tache de fond : listes d'attente des activites commencees,
     /// reservations expirees et places liberees.
     /// </summary>
@@ -610,7 +710,7 @@ public class ServiceReservations
                 await service.EnvoyerAsync(
                     courriel,
                     ModelesCourriel.SujetListeAttenteSansPlace(titre),
-                    ModelesCourriel.ListeAttenteSansPlace(prenom, titre, debut, lieu, _urlSite));
+                    ModelesCourriel.ListeAttenteSansPlace(prenom, titre, debut, lieu, _adresse.Url));
             }
             catch (Exception ex)
             {
@@ -920,11 +1020,11 @@ public class ServiceReservations
             : (int)DureeConfirmation.TotalMinutes;
 
     private string LienAnnulation(int idInscription) =>
-        $"{_urlSite.TrimEnd('/')}/AnnulerInscription?jeton={Uri.EscapeDataString(_jetons.Creer(idInscription))}";
+        $"{_adresse.Url}/AnnulerInscription?jeton={Uri.EscapeDataString(_jetons.Creer(idInscription))}";
 
     private string LienConfirmation(int idInscription) =>
-        $"{_urlSite.TrimEnd('/')}/ConfirmerInscription?jeton={Uri.EscapeDataString(_jetons.CreerConfirmation(idInscription))}";
+        $"{_adresse.Url}/ConfirmerInscription?jeton={Uri.EscapeDataString(_jetons.CreerConfirmation(idInscription))}";
 
     private string LienActivite(int idActivite) =>
-        $"{_urlSite.TrimEnd('/')}/Detail/{idActivite}";
+        $"{_adresse.Url}/Detail/{idActivite}";
 }

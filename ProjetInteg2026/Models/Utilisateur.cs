@@ -22,4 +22,10 @@ public class Utilisateur
     // Jeton a usage unique envoye par courriel, efface des qu'il est utilise.
     public string? JetonValidation { get; set; }
     public DateTime? JetonExpiration { get; set; }
+
+    // Bannissement du compte par un admin : il ne peut plus se connecter.
+    // Aucun blocage d'adresse IP, seulement le compte.
+    public bool EstBanni { get; set; }
+    public string? RaisonBannissement { get; set; }
+    public DateTime? DateBannissement { get; set; }
 }

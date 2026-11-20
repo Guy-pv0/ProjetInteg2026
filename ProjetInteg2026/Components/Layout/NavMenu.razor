@@ -49,8 +49,11 @@ else
     // La route Admin exige l'id de l'utilisateur connecte.
     private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
 
-    protected override void OnInitialized() => Etat.OnChange += StateHasChanged;
-    public void Dispose() => Etat.OnChange -= StateHasChanged;
+    // InvokeAsync : OnChange peut venir d'un autre circuit (compte banni par un admin).
+    protected override void OnInitialized() => Etat.OnChange += Rafraichir;
+    public void Dispose() => Etat.OnChange -= Rafraichir;
+
+    private void Rafraichir() => InvokeAsync(StateHasChanged);
 
     private async Task Deconnexion()
     {

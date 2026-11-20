@@ -404,6 +404,15 @@ public partial class AppDbContext : DbContext
                 .HasColumnName("telephone");
             entity.Property(e => e.EstValide)
                 .HasColumnName("estValide");
+            // Database/2026-11-20_bannissement_utilisateur.sql
+            entity.Property(e => e.EstBanni)
+                .HasColumnName("estBanni");
+            entity.Property(e => e.RaisonBannissement)
+                .HasMaxLength(500)
+                .HasColumnName("raisonBannissement");
+            entity.Property(e => e.DateBannissement)
+                .HasColumnType("datetime")
+                .HasColumnName("dateBannissement");
             entity.Property(e => e.JetonValidation)
                 .HasMaxLength(128)
                 .HasColumnName("jetonValidation");
