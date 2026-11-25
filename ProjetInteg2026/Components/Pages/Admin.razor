@@ -1,4 +1,5 @@
 ﻿@page "/Admin/{idAdmin:int}"
+@implements IDisposable
 @using ProjetInteg2026.Models
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
@@ -8,6 +9,7 @@
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
 @inject ServicePropositions Propositions
+@inject ServiceReservations Reservations
 @inject ServiceTraduction serviceTraduction
 @inject NavigationManager Navigation
 @inject ILogger<Admin> Logger
@@ -16,14 +18,14 @@
 <PageTitle>Admins</PageTitle>
 
 <div class="admin-page">
-    <h1 class="titre" style="font-size: 5rem; margin-bottom: 1rem;">@L["AdminPage"]</h1>
+    <h1 class="titre admin-page-title">@L["AdminPage"]</h1>
 
     @* Les propositions des citoyens : moderateur et plus. *@
     @if (Etat.isModerateur)
     {
         <section class="proposals-section">
             <div class="admin-header">
-                <h2 class="titre" style="font-size: 3rem;">
+                <h2 class="titre admin-section-title">
                     @L["PendingProposals"]
                     <span class="badge proposals-count">@propositions.Count</span>
                 </h2>
@@ -79,33 +81,62 @@
     }
 
     <div class="admin-header">
-        <h1 class="titre" style="font-size: 4rem; margin-bottom: 1rem;">@L["ActivityList"]</h1>
-        <a href="Activites_Creee/@idAdmin" class="btn btn-primary">@L["CreateActivity"]</a>
+        <h1 class="titre admin-section-title admin-activity-title">@L["ActivityList"]</h1>
+        <a href="Activites_Creee/@idAdmin"
+           class="btn btn-primary activity-create-button"
+           title="@L["CreateActivity"]"
+           aria-label="@L["CreateActivity"]">
+            <svg class="activity-create-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M7 12h10" /></svg>
+        </a>
     </div>
+
+    @* Retour de la page de modification : combien d'inscrits ont recu l'avis par courriel. *@
+    @if (Avises is int avises)
+    {
+        <div class="alert @(avises > 0 ? "alert-success" : "alert-info") texte-courrant" role="status">
+            @(avises > 0 ? L["ActivityUpdatedParticipantsNotified", avises] : L["ActivityUpdatedNoNotification"])
+        </div>
+    }
+
+    @* Capacite reduite : personnes retirees et placees en tete de la liste d'attente. *@
+    @if (Retires is int retires && retires > 0)
+    {
+        <div class="alert alert-warning texte-courrant" role="status">
+            @L["ParticipantsRemovedForCapacity", retires]
+        </div>
+    }
 
     <ul class="activity-list">
         @foreach (var activite in activites)
         {
-            int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
+            int nombrePlacesOccupees = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
             int capaciteMax = activite.CapaciteMax ?? 0;
-            int placesRestantes = capaciteMax - nombreInscriptions;
 
             <li @key="activite.Id" class="activity-row">
+                <a href="/Activites_Modifiee/@activite.Id"
+                   class="activity-row-icon-button activity-row-edit"
+                   title="@L["ChangeActivity"]"
+                   aria-label="@L["ChangeActivity"]">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20z" /></svg>
+                </a>
                 <img src="@activite.ImageRef" alt="" class="activity-row-img" />
                 <div class="activity-row-info">
-                    @* Le titre mene a la liste des participants (ancien bouton "Voir les participants"). *@
+                    @* Le titre mene a la liste des participants. *@
                     <a href="Participants/@activite.Id" class="activity-row-title titre" title="@L["ViewParticipants"]">@TitreActiviteAffiche(activite)</a>
                     <span class="texte-courrant activity-row-meta">
                         @activite.DateHeur?.ToString("g", CultureInfo.CurrentCulture) · @activite.Lieu
                     </span>
                 </div>
                 <span class="texte-courrant activity-row-places">
-                    <span class="activity-places">@nombreInscriptions / @capaciteMax</span> @L["Places"]
+                    <span class="activity-places">@nombrePlacesOccupees / @capaciteMax</span> @L["RegisteredPlaces"]
                 </span>
-                <div class="activity-row-actions">
-                    <a href="/Activites_Modifiee/@activite.Id" class="btn btn-warning texte-courrant">@L["ChangeActivity"]</a>
-                    <button type="button" class="btn btn-danger texte-courrant" @onclick="() => OpenPopup(activite.Id)">@L["DeleteActivity"]</button>
-                </div>
+                <button type="button"
+                        class="activity-row-icon-button activity-row-delete"
+                        title="@L["DeleteActivity"]"
+                        aria-label="@L["DeleteActivity"]"
+                        @onclick="() => OpenPopup(activite.Id)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3M3 7h18" /></svg>
+                </button>
             </li>
         }
     </ul>
@@ -152,6 +183,16 @@
     <div class="modal-background">
         <div class="modal-box">
             <h3>@L["RefuseProposalConfirmation"]</h3>
+            <div class="form-field text-start">
+                <label class="texte-courrant" for="raison-refus">@L["RefusalReasonLabel"]</label>
+                <textarea id="raison-refus" class="form-control texte-courrant" rows="4"
+                          maxlength="@ServicePropositions.LongueurMaxRaisonRefus"
+                          @bind="raisonRefus" @bind:event="oninput"></textarea>
+                @if (raisonManquante)
+                {
+                    <div class="validation-message">@L["RefusalReasonRequired"]</div>
+                }
+            </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="FermerPopupRefus">@L["No"]</button>
                 <button type="button" class="btn btn-success" disabled="@enTraitement" @onclick="RefuserProposition">@L["Yes"]</button>
@@ -164,6 +205,14 @@
     [Parameter]
     public int idAdmin { get; set; }
 
+    // Fourni par FormAdmin_ModifierActivite : nombre d'inscrits avises des changements.
+    [SupplyParameterFromQuery(Name = "avises")]
+    public int? Avises { get; set; }
+
+    // Fourni par FormAdmin_ModifierActivite : inscrits retires faute de places.
+    [SupplyParameterFromQuery(Name = "retires")]
+    public int? Retires { get; set; }
+
     public int id { get; set; }
     public int idActivite { get; set; }
 
@@ -175,9 +224,12 @@
 
     private List<PropositionActivite> propositions = new();
     private int? idPropositionARefuser;
+    private string raisonRefus = "";
+    private bool raisonManquante;
     private bool enTraitement;
     private string? messagePropositions;
     private string classeMessagePropositions = "alert-success";
+    private readonly CancellationTokenSource pageCancellation = new();
 
     // Page de gestion commune au personnel (gestionnaire et plus) : les
     // sections au-dessus du niveau de l'utilisateur ne sont pas rendues.
@@ -212,15 +264,32 @@
                 ?? new CategorieTraduction { IdCategorie = c.Id, Culture = "en-CA" }
         }).ToList();
 
-        inscriptionsParActivite = await db.Inscriptions
-            .GroupBy(i => i.IdActivite)
-            .Select(g => new
-            {
-                IdActivite = g.Key,
-                Nombre = g.Count()
-            })
-            .ToDictionaryAsync(x => x.IdActivite, x => x.Nombre);
+        await ChargerPlacesPrisesAsync();
+        Reservations.PlacesModifiees += SurPlacesModifiees;
+    }
 
+    private async Task ChargerPlacesPrisesAsync()
+    {
+        try
+        {
+            inscriptionsParActivite = await Reservations.ObtenirPlacesPrisesAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Places prises des activites impossibles a lire");
+        }
+    }
+
+    private void SurPlacesModifiees(int idActivite)
+    {
+        if (pageCancellation.IsCancellationRequested)
+            return;
+
+        _ = InvokeAsync(async () =>
+        {
+            await ChargerPlacesPrisesAsync();
+            StateHasChanged();
+        });
     }
 
     private async Task RechargerPropositions()
@@ -270,7 +339,12 @@
         });
     }
 
-    private void OuvrirPopupRefus(int idProposition) => idPropositionARefuser = idProposition;
+    private void OuvrirPopupRefus(int idProposition)
+    {
+        raisonRefus = "";
+        raisonManquante = false;
+        idPropositionARefuser = idProposition;
+    }
 
     private void FermerPopupRefus() => idPropositionARefuser = null;
 
@@ -279,9 +353,17 @@
         if (idPropositionARefuser is not int idProposition)
             return;
 
+        if (string.IsNullOrWhiteSpace(raisonRefus))
+        {
+            raisonManquante = true;
+            return;
+        }
+
+        raisonManquante = false;
+
         await TraiterProposition(async () =>
         {
-            if (await Propositions.RefuserAsync(idProposition))
+            if (await Propositions.RefuserAsync(idProposition, raisonRefus))
                 MessagePropositions(L["ProposalRefused"], "alert-success");
             else
                 MessagePropositions(L["ProposalAlreadyProcessed"], "alert-info");
@@ -398,12 +480,19 @@
                 Nom = categorie.Traduction.Nom
             });
         }
+
         else
         {
             traduction.Nom = categorie.Traduction.Nom;
         }
 
         await db.SaveChangesAsync();
+    }
+
+    public void Dispose()
+    {
+        Reservations.PlacesModifiees -= SurPlacesModifiees;
+        pageCancellation.Cancel();
     }
 
     private sealed class CategorieTraductionEdition

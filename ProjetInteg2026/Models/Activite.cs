@@ -19,7 +19,8 @@ public partial class Activite
     public string? Lieu { get; set; }
     [Required(ErrorMessage = "La capacité maximum de l'activité est obligatoire.")]    
     public int? CapaciteMax { get; set; }
-    [Required(ErrorMessage = "L'image de référence est obligatoire")]    
+    [Required(ErrorMessage = "L'image de référence est obligatoire")]
+    [ImageReference(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ActivityImageInvalid))]
     public string? ImageRef { get; set; }
 
     public virtual ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();

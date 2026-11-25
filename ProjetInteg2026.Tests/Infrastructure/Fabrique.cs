@@ -187,6 +187,18 @@ public static class Fabrique
     }
 }
 
+public static class FabriqueNotifications
+{
+    /// <summary>ServiceNotifications dont les courriels sont ecrits dans le conteneur donne.</summary>
+    public static ServiceNotifications Creer(
+        IDbContextFactory<AppDbContext> factory, IServiceProvider conteneur, JetonsInscription jetons) =>
+        new(factory,
+            conteneur.GetRequiredService<IServiceScopeFactory>(),
+            jetons,
+            new NavigationManagerTest(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ServiceNotifications>.Instance);
+}
+
 public sealed class FauxEnvironnement : IWebHostEnvironment
 {
     public FauxEnvironnement(string racine, string nom = "Testing")

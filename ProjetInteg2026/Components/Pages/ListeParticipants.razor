@@ -8,6 +8,7 @@
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
 @inject ServiceReservations Reservations
+@inject ServiceNotifications Notifications
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -38,15 +39,17 @@
             </div>
             <div class="participants-actions">
                 <button type="button"
-                        class="btn btn-outline-primary"
+                        class="btn btn-outline-primary participants-button"
                         @onclick="BasculerOptionsPresence"
                         disabled="@(citoyens.Count == 0)">
+                    <svg class="participants-button-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2.5h6V4M8 11l2 2 4-4M8 17h8" /></svg>
                     @L["CreateAttendanceSheet"]
                 </button>
                 <button type="button"
-                        class="btn btn-primary participants-export"
+                        class="btn btn-primary participants-export participants-button"
                         @onclick="DownloadCsv"
                         disabled="@(citoyens.Count == 0)">
+                    <svg class="participants-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v4h14v-4" /></svg>
                     @L["ExportParticipantsCsv"]
                 </button>
             </div>
@@ -78,14 +81,21 @@
                     </label>
                 </div>
                 <div class="attendance-config-actions">
-                    <button type="button" class="btn btn-primary" @onclick="GenererListePresence">
+                    <button type="button" class="btn btn-primary participants-button" @onclick="GenererListePresence">
+                        <svg class="participants-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H5V3h2Z" /><path d="M14 3v5h5M8 13h8M8 17h5" /></svg>
                         @L["GenerateAttendanceSheet"]
                     </button>
-                    <button type="button" class="btn btn-outline-secondary" @onclick="BasculerOptionsPresence">
+                    <button type="button" class="btn btn-outline-secondary participants-button" @onclick="BasculerOptionsPresence">
+                        <svg class="participants-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
                         @L["Cancel"]
                     </button>
                 </div>
             </section>
+        }
+
+        @if (!string.IsNullOrEmpty(messageRetrait))
+        {
+            <div class="alert alert-success texte-courrant" role="status">@messageRetrait</div>
         }
 
         @if (citoyens.Count == 0)
@@ -117,7 +127,8 @@
                         </div>
                         <button type="button"
                                 @onclick="() => OpenPopup(citoyen.Id)"
-                                class="btn btn-outline-danger participant-remove">
+                                class="btn btn-outline-danger participant-remove participants-button">
+                            <svg class="participants-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
                             @L["DeleteThisParticipant"]
                         </button>
                     </li>
@@ -141,15 +152,22 @@
             {
                 <p class="participants-modal-name">@participantASupprimer.Prenom @participantASupprimer.Nom</p>
             }
+            <div class="form-field text-start">
+                <label class="texte-courrant" for="raison-retrait">@L["RemovalReasonLabel"]</label>
+                <textarea id="raison-retrait" class="form-control texte-courrant" rows="3" maxlength="1000"
+                          @bind="raisonRetrait" @bind:event="oninput"></textarea>
+            </div>
             <div class="modal-actions">
                 <button type="button"
-                        class="btn btn-outline-secondary"
+                        class="btn btn-outline-secondary participants-button"
                         @onclick="ClosePopup">
+                    <svg class="participants-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
                     @L["No"]
                 </button>
                 <button type="button"
-                        class="btn btn-danger"
+                        class="btn btn-danger participants-button"
                         @onclick="SupprimerParticipant">
+                    <svg class="participants-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
                     @L["Yes"]
                 </button>
             </div>
@@ -164,6 +182,8 @@
     private int idCitoyen;
 
     private bool showPopup = false;
+    private string raisonRetrait = "";
+    private string? messageRetrait;
     private bool showAttendanceOptions;
     private bool inclurePresence = true;
     private bool inclureCourriel;
@@ -208,6 +228,8 @@
     private void OpenPopup(int id)
     {
         idCitoyen = id;
+        raisonRetrait = "";
+        messageRetrait = null;
         showPopup = true;
     }
 
@@ -244,7 +266,10 @@
 
     private async Task SupprimerParticipant()
     {
+        // Activite et citoyen charges : le courriel de retrait en a besoin.
         var inscription = await db.Inscriptions
+            .Include(i => i.IdActiviteNavigation)
+            .Include(i => i.IdCitoyenNavigation)
             .FirstOrDefaultAsync(i =>
                 i.IdActivite == idActivite &&
                 i.IdCitoyen == idCitoyen);
@@ -257,6 +282,14 @@
 
             // La place liberee va a la premiere personne de la liste d'attente.
             await Reservations.PromouvoirAsync(idActivite);
+
+            // Une activite deja passee (« Completee ») ne merite pas d'avis.
+            if (inscription.Statut != ProjetInteg2026.Models.Inscription.Completee)
+            {
+                Notifications.NotifierRetraitParticipant(inscription, raisonRetrait);
+                messageRetrait = L["ParticipantRemovedEmailSent",
+                    $"{inscription.IdCitoyenNavigation.Prenom} {inscription.IdCitoyenNavigation.Nom}".Trim()];
+            }
 
             var citoyen = citoyens.FirstOrDefault(c => c.Id == idCitoyen);
             await Archive.EnregistrerAsync(ServiceArchive.Suppression, "Inscription", inscription.Id, new

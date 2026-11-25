@@ -3,7 +3,9 @@
 @using ProjetInteg2026.Models
 @using ProjetInteg2026.Services
 @using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
 @inject ServicePropositions Propositions
+@inject ServiceImagesActivites Images
 @inject EtatConnexion Etat
 @inject NavigationManager Navigation
 @inject ILogger<ExaminerProposition> Journal
@@ -103,6 +105,16 @@
                             <small class="text-muted texte-courrant">@L["NoImageDefault"]</small>
                         }
                     </div>
+
+                    <div class="form-field activity-image-upload-panel">
+                        <label class="texte-courrant" for="image-upload">@L["ImageUpload"]</label>
+                        <InputFile id="image-upload" class="activity-image-upload" OnChange="SelectionnerImage" accept="image/jpeg,image/png,image/webp" />
+                        <small class="text-muted texte-courrant activity-image-upload-help">@L["ImageUploadHelp"]</small>
+                        @if (imageSelectionnee is not null)
+                        {
+                            <span class="activity-image-upload-selected"><span aria-hidden="true">&#10003;</span>@imageSelectionnee.Name</span>
+                        }
+                    </div>
                 </div>
 
                 @if (!string.IsNullOrEmpty(proposition.ImageRef))
@@ -131,6 +143,16 @@
     <div class="modal-background">
         <div class="modal-box">
             <h3>@L["RefuseProposalConfirmation"]</h3>
+            <div class="form-field text-start">
+                <label class="texte-courrant" for="raison-refus">@L["RefusalReasonLabel"]</label>
+                <textarea id="raison-refus" class="form-control texte-courrant" rows="4"
+                          maxlength="@ServicePropositions.LongueurMaxRaisonRefus"
+                          @bind="raisonRefus" @bind:event="oninput"></textarea>
+                @if (raisonManquante)
+                {
+                    <div class="validation-message">@L["RefusalReasonRequired"]</div>
+                }
+            </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-danger" @onclick="FermerPopup">@L["No"]</button>
                 <button type="button" class="btn btn-success" disabled="@enTraitement" @onclick="Refuser">@L["Yes"]</button>
@@ -148,13 +170,22 @@
     private EditContext? editContext;
     private string titreAnglais = string.Empty;
     private string descriptionAnglaise = string.Empty;
+    private IBrowserFile? imageSelectionnee;
     private bool chargement = true;
     private bool enTraitement;
     private bool showPopup;
+    private string raisonRefus = "";
+    private bool raisonManquante;
     private string? message;
     private string classeMessage = "alert-success";
 
     private string LienAdmin => $"/Admin/{Etat.Utilisateur?.Id}";
+
+    private void SelectionnerImage(InputFileChangeEventArgs args)
+    {
+        imageSelectionnee = args.File;
+        message = null;
+    }
 
     // Garde : il faut etre connecte ET au moins moderateur. MainLayout a deja restaure la
     // session avant de rendre le body, donc l'etat est fiable ici.
@@ -181,13 +212,20 @@
 
     private async Task Enregistrer()
     {
-        if (proposition == null || editContext == null || !editContext.Validate())
+        if (proposition == null || !ValiderFormulaire())
             return;
 
+        var imageAvant = proposition.ImageRef;
         await Traiter(async () =>
         {
+            if (!await TeleverserImageAsync(imageAvant))
+                return;
+
             if (await Propositions.ModifierAsync(proposition))
+            {
+                imageSelectionnee = null;
                 Afficher(L["ProposalSaved"], "alert-success");
+            }
             else
                 await RechargerApresConflit();
         });
@@ -195,11 +233,15 @@
 
     private async Task Accepter()
     {
-        if (proposition == null || editContext == null || !editContext.Validate())
+        if (proposition == null || !ValiderFormulaire())
             return;
 
+        var imageAvant = proposition.ImageRef;
         await Traiter(async () =>
         {
+            if (!await TeleverserImageAsync(imageAvant))
+                return;
+
             int? idActivite = await Propositions.AccepterAsync(id, proposition, titreAnglais, descriptionAnglaise);
 
             if (idActivite == null)
@@ -212,15 +254,61 @@
         });
     }
 
-    private void OuvrirPopupRefus() => showPopup = true;
+    private bool ValiderFormulaire()
+    {
+        if (proposition == null || editContext == null)
+            return false;
+
+        var imageAvant = proposition.ImageRef;
+        if (imageSelectionnee is not null)
+            proposition.ImageRef = "https://upload-placeholder.invalid/image.png";
+
+        var valide = editContext.Validate();
+        proposition.ImageRef = imageAvant;
+        return valide;
+    }
+
+    private async Task<bool> TeleverserImageAsync(string? imageAvant)
+    {
+        if (proposition == null || imageSelectionnee is null)
+            return true;
+
+        try
+        {
+            proposition.ImageRef = await Images.EnregistrerAsync(imageSelectionnee);
+            return true;
+        }
+        catch (InvalidDataException ex)
+        {
+            proposition.ImageRef = imageAvant;
+            Journal.LogWarning(ex, "Photo invalide pour la proposition {PropositionId}", id);
+            Afficher(L["ImageUploadInvalid"], "alert-danger");
+            return false;
+        }
+    }
+
+    private void OuvrirPopupRefus()
+    {
+        raisonRefus = "";
+        raisonManquante = false;
+        showPopup = true;
+    }
 
     private void FermerPopup() => showPopup = false;
 
     private async Task Refuser()
     {
+        if (string.IsNullOrWhiteSpace(raisonRefus))
+        {
+            raisonManquante = true;
+            return;
+        }
+
+        raisonManquante = false;
+
         await Traiter(async () =>
         {
-            if (await Propositions.RefuserAsync(id))
+            if (await Propositions.RefuserAsync(id, raisonRefus))
             {
                 Navigation.NavigateTo(LienAdmin);
                 return;

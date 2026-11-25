@@ -27,6 +27,7 @@ public static class ValidationMessages
     public static string ProposalCapacityRequired => Get(nameof(ProposalCapacityRequired));
     public static string ProposalCapacityRange => Get(nameof(ProposalCapacityRange));
     public static string ProposalImageInvalid => Get(nameof(ProposalImageInvalid));
+    public static string ActivityImageInvalid => Get(nameof(ActivityImageInvalid));
     public static string ProposalNameRequired => Get(nameof(ProposalNameRequired));
     public static string ProposalNameLength => Get(nameof(ProposalNameLength));
 

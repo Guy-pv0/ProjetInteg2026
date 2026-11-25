@@ -7,6 +7,7 @@ using DnsClient;
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -22,10 +23,15 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
         ServerVersion.AutoDetect(connectionString)
     ));
 builder.Services.AddScoped<ProtectedSessionStorage>();
+// Un seul AvisComptes pour tous les circuits : bannir ou supprimer un compte
+// deconnecte aussitot les onglets ouverts de cette personne.
+builder.Services.AddSingleton<AvisComptes>();
 builder.Services.AddScoped<EtatConnexion>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ServiceArchive>();
 builder.Services.AddScoped<ServicePropositions>();
+builder.Services.AddScoped<ServiceImagesActivites>();
+builder.Services.AddScoped<ServiceUtilisateurs>();
 builder.Services.AddHttpClient<ServiceTraduction>(client =>
     client.Timeout = TimeSpan.FromSeconds(10));
 
@@ -54,6 +60,9 @@ builder.Services.AddScoped<ServiceNotifications>();
 
 // Rappels automatiques (J-3, J-1) aux citoyens inscrits.
 builder.Services.Configure<OptionsRappels>(builder.Configuration.GetSection("Rappels"));
+// Adresse des liens des courriels envoyes en tache de fond : celle ou le
+// serveur ecoute vraiment (profil http ou https), pas seulement Rappels:UrlSite.
+builder.Services.AddSingleton<AdresseSite>();
 builder.Services.AddHostedService<ServiceRappels>();
 builder.Services.AddHostedService<ServiceStatutsInscriptions>();
 
@@ -119,6 +128,19 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapGet("/culture/{culture}", DefinirCulture);
+
+var repertoireImages = Path.Combine(
+    app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"),
+    "uploads",
+    "activity-images");
+Directory.CreateDirectory(repertoireImages);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(repertoireImages),
+    RequestPath = ImageReference.UploadPathPrefix.TrimEnd('/'),
+    OnPrepareResponse = contexte =>
+        contexte.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"
+});
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

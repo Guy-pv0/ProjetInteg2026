@@ -2,6 +2,21 @@
     width: 100%;
 }
 
+.activity-history-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(11, 35, 65, 0.16);
+}
+
+.activity-history-header h1 {
+    margin: 0;
+}
+
 .activity-history-actions {
     display: flex;
     flex-wrap: wrap;
@@ -14,9 +29,12 @@
     align-items: end;
     gap: 1rem;
     margin-bottom: 1.5rem;
-    padding: 1rem;
-    border: 1px solid rgba(11, 35, 65, 0.2);
-    border-radius: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid #bfd0df;
+    border-left: 4px solid #0076d5;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #f1f7fc, #e6eff7);
+    box-shadow: 0 3px 12px rgba(11, 35, 65, 0.08);
 }
 
 .activity-history-filter-actions {
@@ -48,11 +66,105 @@
 }
 
 @media (max-width: 575px) {
+    .activity-history-header {
+        align-items: stretch;
+    }
+
+    .activity-history-header h1 {
+        font-size: clamp(2rem, 7vw, 2.5rem);
+    }
+
     .activity-history-actions {
         width: 100%;
+        flex-direction: column;
     }
 
     .activity-history-actions .btn {
-        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    .activity-history-filters {
+        padding: 1rem;
+    }
+
+    .activity-history-filter-actions {
+        flex-direction: column;
+    }
+
+    .activity-history-filter-actions .btn {
+        width: 100%;
+    }
+
+    .activity-history-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .activity-history-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .activity-history-table tbody {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .activity-history-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        margin: 0;
+        padding: 0.35rem 0.75rem;
+        border: 1px solid #dce5ef;
+        border-radius: 0.6rem;
+        background: #fff;
+    }
+
+    .activity-history-table tbody td {
+        display: grid;
+        grid-template-columns: minmax(6.5rem, 0.45fr) minmax(0, 1fr);
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.55rem 0.25rem;
+        border: 0;
+        border-bottom: 1px solid #e8edf3;
+        background: transparent;
+        box-shadow: none;
+        overflow-wrap: anywhere;
+    }
+
+    .activity-history-table tbody td::before {
+        content: attr(data-label);
+        color: #0b2341;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .activity-history-table tbody td:last-child {
+        border-bottom: 0;
+    }
+
+    .activity-history-table tbody td details,
+    .activity-history-table tbody td > .btn {
+        grid-column: 2;
+        min-width: 0;
+    }
+
+    .activity-history-table tbody td > .btn {
+        width: 100%;
+        white-space: normal;
+    }
+
+    .activity-history-pagination {
+        gap: 0.5rem;
+    }
+
+    .activity-history-pagination .btn {
+        flex: 1 1 100%;
     }
 }

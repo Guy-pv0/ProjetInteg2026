@@ -19,10 +19,10 @@
 
 <br>
 
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+<div class="activity-filters d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <h3 class="titre mb-0">@L["AvailableActivities"]</h3>
 
-    <div class="d-flex align-items-center gap-3 flex-wrap">
+    <div class="activity-filter-controls d-flex align-items-center gap-3 flex-wrap">
         <div class="recherche-activite">
             <input type="text"
                    class="form-control"
@@ -34,7 +34,7 @@
 
         <!-- Catégories -->
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="activity-filter-group activity-filter-distance d-flex align-items-center gap-2">
             <span class="titre mb-0">Distance :</span>
             <input type="number"
                    class="filtre-distance"
@@ -46,7 +46,7 @@
             <span class="texte-courrant">km</span>
         </div>
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="activity-filter-group activity-filter-categories d-flex align-items-center gap-2">
 
             <span class="titre mb-0">@L["Categories"]</span>
 
@@ -80,19 +80,27 @@
 </div>
 
 
-<div class="card-deck" style="display: flex; gap: 20px; flex-wrap: wrap;">
+<div class="activity-grid">
     @foreach (var activite in ActivitesFiltrees)
     {
         int nombreInscriptions = inscriptionsParActivite.GetValueOrDefault(activite.Id, 0);
         int capaciteMax = activite.CapaciteMax ?? 0;
+        bool activiteComplete = capaciteMax > 0 && nombreInscriptions >= capaciteMax;
 
         <a href="/Detail/@activite.Id" class="card activity-card text-decoration-none">
             <div class="card-body" style="display: flex; flex-direction: column; align-items: center;">
                 <img src="@activite.ImageRef" alt="@TitreActiviteAffiche(activite)" class="card-img-top" width="200" height="200" />
                 <h4 class="card-title titre" style="padding-top: 20px">@TitreActiviteAffiche(activite)</h4>
                 <h5 class="card-title sous-titre">@activite.DateHeur?.ToString("dd MMMM yyyy")</h5>
-                <p class="card-text">@L["RegisteredPlaces"]</p>
-                <h5 class="card-title sous-titre">@nombreInscriptions / @capaciteMax</h5>
+                @if (activiteComplete)
+                {
+                    <h5 class="card-title sous-titre">@LibelleActiviteComplete</h5>
+                }
+                else
+                {
+                    <p class="card-text">@L["RegisteredPlaces"]</p>
+                    <h5 class="card-title sous-titre">@nombreInscriptions / @capaciteMax</h5>
+                }
             </div>
         </a>
     }
@@ -100,6 +108,8 @@
 
 @code {
     private string recherche = "";
+    private string LibelleActiviteComplete =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "Complet" : "Full";
     private List<Activite> activites = new();
     private Dictionary<int, int> inscriptionsParActivite = new();
     private List<Categorie> categories = new();

@@ -4,8 +4,11 @@
 @using Microsoft.EntityFrameworkCore
 @using ProjetInteg2026.Services
 @using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
 @inject NavigationManager Navigation
 @inject ServiceArchive Archive
+@inject ServiceImagesActivites Images
+@inject ILogger<FormAdmin_CreeActivitie> Journal
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
 
 @inject AppDbContext db
@@ -21,7 +24,7 @@
 
 <div class="d-flex justify-content-center align-items-center">
 
-    <EditForm Model="activite" OnValidSubmit="CreerActivite">
+    <EditForm Model="activite" OnSubmit="CreerActivite">
     <DataAnnotationsValidator />
     <ValidationSummary />
 
@@ -57,8 +60,23 @@
     <label>@L["Location"] :</label>
     <InputText @bind-Value="activite.Lieu" class="form-input" />
 
-    <label>@L["Image"] :</label>
-    <InputText @bind-Value="activite.ImageRef" class="form-input" />
+    <label for="image">@L["Image"] (HTTPS) :</label>
+    <InputText id="image" @bind-Value="activite.ImageRef" class="form-input" placeholder="https://" />
+    <ValidationMessage For="@(() => activite.ImageRef)" />
+
+    <div class="activity-image-upload-panel mt-3">
+        <label for="image-upload">@L["ImageUpload"]</label>
+        <InputFile id="image-upload" class="activity-image-upload" OnChange="SelectionnerImage" accept="image/jpeg,image/png,image/webp" />
+        <small class="text-muted activity-image-upload-help">@L["ImageUploadHelp"]</small>
+        @if (imageSelectionnee is not null)
+        {
+            <span class="activity-image-upload-selected"><span aria-hidden="true">&#10003;</span>@imageSelectionnee.Name</span>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(erreurImage))
+    {
+        <div class="alert alert-danger mt-2">@erreurImage</div>
+    }
 
     @* Les champs supplementaires se gerent a partir du niveau moderateur. *@
     @if (Etat.isModerateur)
@@ -134,6 +152,8 @@
     private string descriptionAnglaise = string.Empty;
     private string? message;
     private string? erreurDate;
+    private string? erreurImage;
+    private IBrowserFile? imageSelectionnee;
     private List<ChampSupplementaire> champsSupplementaires = new();
     private List<ValeurChampSupplementaire> valeursSupplementaires = new();
 
@@ -203,12 +223,29 @@
         }
     }
 
-    private async Task CreerActivite()
+    private void SelectionnerImage(InputFileChangeEventArgs args)
+    {
+        imageSelectionnee = args.File;
+        erreurImage = null;
+    }
+
+    private async Task CreerActivite(EditContext contexte)
     {
         // On revalide au moment de l'action : le rendu seul n'est pas une securite.
         if (!Etat.isGestionnaire)
         {
             Navigation.NavigateTo(Etat.PageDeDemarrage);
+            return;
+        }
+
+        erreurImage = null;
+        var imageAvantValidation = activite.ImageRef;
+        if (imageSelectionnee is not null)
+            activite.ImageRef = "https://upload-placeholder.invalid/image.png";
+
+        if (!contexte.Validate())
+        {
+            activite.ImageRef = imageAvantValidation;
             return;
         }
 
@@ -218,7 +255,23 @@
         if (activite.DateHeur <= DateTime.Now)
         {
             erreurDate = L["ProposalDateInPast"];
+            activite.ImageRef = imageAvantValidation;
             return;
+        }
+
+        if (imageSelectionnee is not null)
+        {
+            try
+            {
+                activite.ImageRef = await Images.EnregistrerAsync(imageSelectionnee);
+            }
+            catch (InvalidDataException ex)
+            {
+                Journal.LogWarning(ex, "Photo invalide pour la création d'activité");
+                activite.ImageRef = imageAvantValidation;
+                erreurImage = L["ImageUploadInvalid"];
+                return;
+            }
         }
 
         await using var db = await DbFactory.CreateDbContextAsync();

@@ -29,6 +29,7 @@ public enum ResultatConnexion
 {
     Succes,
     Invalide,
+    Banni,
     CourrielNonValide
 }
 
@@ -180,6 +181,8 @@ public class AuthService
         if (result == PasswordVerificationResult.Failed) return (ResultatConnexion.Invalide, null);
 
         // Le mot de passe est bon : on peut dire pourquoi l'acces est refuse.
+        if (user.EstBanni) return (ResultatConnexion.Banni, user);
+
         if (!user.EstValide) return (ResultatConnexion.CourrielNonValide, user);
 
         if (result == PasswordVerificationResult.SuccessRehashNeeded)

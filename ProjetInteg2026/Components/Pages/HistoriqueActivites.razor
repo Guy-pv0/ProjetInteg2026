@@ -8,6 +8,7 @@
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject EtatConnexion Etat
 @inject ServiceArchive Archive
+@inject ServiceNotifications Notifications
 @inject NavigationManager Navigation
 @inject ILogger<HistoriqueActivites> Logger
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -15,7 +16,7 @@
 <PageTitle>@L["ActivityHistory"]</PageTitle>
 
 <section class="activity-history-page">
-    <div class="admin-header">
+    <div class="activity-history-header">
         <h1 class="titre">@L["ActivityHistory"]</h1>
         <div class="activity-history-actions" style="margin-bottom: 15px">
             <button type="button" class="btn btn-outline-primary" @onclick="RechargerHistorique">
@@ -108,11 +109,11 @@
                     @foreach (var entree in historique)
                     {
                         <tr @key="entree.Id">
-                            <td>@entree.DateAction.ToString("g", CultureInfo.CurrentCulture)</td>
-                            <td>@entree.Action</td>
-                            <td>@(entree.IdEntite?.ToString() ?? "—")</td>
-                            <td>@Acteur(entree)</td>
-                            <td>
+                            <td data-label="@L["ActivityHistoryDate"]">@entree.DateAction.ToString("g", CultureInfo.CurrentCulture)</td>
+                            <td data-label="@L["ActivityHistoryAction"]">@entree.Action</td>
+                            <td data-label="@L["ActivityHistoryActivity"]">@(entree.IdEntite?.ToString() ?? "—")</td>
+                            <td data-label="@L["ActivityHistoryActor"]">@Acteur(entree)</td>
+                            <td data-label="@L["ActivityHistoryDetails"]">
                                 @if (!string.IsNullOrWhiteSpace(entree.Details))
                                 {
                                     <details>
@@ -236,6 +237,9 @@
 
         try
         {
+            // Etat de l'activite avant l'annulation : sert a dire aux inscrits ce qui change.
+            var avant = await LireActiviteDeLArchiveAsync(idArchive);
+
             if (!await Archive.AnnulerModificationActiviteAsync(idArchive))
             {
                 idEntreeAnnulation = null;
@@ -244,10 +248,17 @@
                 return;
             }
 
+            // Retablir l'ancienne date ou l'ancien lieu est aussi un changement pour les inscrits.
+            int avises = 0;
+            if (avant is not null && await LireActiviteAsync(avant.Id) is { } apres)
+                avises = await Notifications.NotifierModificationAsync(avant, apres);
+
             idEntreeAnnulation = null;
             await ChargerHistorique(page);
             annulationReussie = true;
-            messageAction = L["ActivityModificationUndone"];
+            messageAction = avises > 0
+                ? $"{L["ActivityModificationUndone"]} {L["ActivityUpdatedParticipantsNotified", avises]}"
+                : L["ActivityModificationUndone"];
         }
         catch (Exception exception)
         {
@@ -260,6 +271,24 @@
         {
             enAnnulation = false;
         }
+    }
+
+    private async Task<Activite?> LireActiviteDeLArchiveAsync(int idArchive)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        var idActivite = await db.Archives
+            .Where(entree => entree.Id == idArchive && entree.TypeEntite == ServiceArchive.TypeActivite)
+            .Select(entree => (int?)entree.IdEntite)
+            .FirstOrDefaultAsync();
+
+        return idActivite is int id ? await LireActiviteAsync(id) : null;
+    }
+
+    private async Task<Activite?> LireActiviteAsync(int idActivite)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        return await db.Activites.AsNoTracking().FirstOrDefaultAsync(activite => activite.Id == idActivite);
     }
 
     private async Task ChargerHistorique(int pageDemandee)

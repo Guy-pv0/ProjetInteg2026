@@ -19,3 +19,7 @@ label {
     display: block;
     margin-top: 10px;
 }
+
+.activity-image-upload-panel > label {
+    margin-top: 0;
+}

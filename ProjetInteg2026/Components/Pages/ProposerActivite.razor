@@ -2,7 +2,9 @@
 
 @using ProjetInteg2026.Models
 @using ProjetInteg2026.Services
+@using Microsoft.AspNetCore.Components.Forms
 @inject ServicePropositions Propositions
+@inject ServiceImagesActivites Images
 @inject EtatConnexion Etat
 @inject ILogger<ProposerActivite> Journal
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProjetInteg2026.SharedResource> L
@@ -30,7 +32,7 @@
         }
         else
         {
-            <EditForm Model="proposition" OnValidSubmit="Envoyer" class="activity-form">
+            <EditForm Model="proposition" OnSubmit="Envoyer" class="activity-form">
                 <DataAnnotationsValidator />
 
                 <p class="texte-courrant proposal-intro">@L["ProposeActivityIntro"]</p>
@@ -105,7 +107,22 @@
                         <InputText id="image" @bind-Value="proposition.ImageRef" class="form-control form-input texte-courrant" placeholder="https://" />
                         <ValidationMessage For="@(() => proposition.ImageRef)" />
                     </div>
+
+                    <div class="form-field activity-image-upload-panel">
+                        <label class="texte-courrant" for="image-upload">@L["ImageUpload"]</label>
+                        <InputFile id="image-upload" class="activity-image-upload" OnChange="SelectionnerImage" accept="image/jpeg,image/png,image/webp" />
+                        <small class="text-muted texte-courrant activity-image-upload-help">@L["ImageUploadHelp"]</small>
+                        @if (imageSelectionnee is not null)
+                        {
+                            <span class="activity-image-upload-selected"><span aria-hidden="true">&#10003;</span>@imageSelectionnee.Name</span>
+                        }
+                    </div>
                 </div>
+
+                @if (!string.IsNullOrEmpty(erreurImage))
+                {
+                    <div class="alert alert-danger mt-3">@erreurImage</div>
+                }
 
                 @if (!string.IsNullOrEmpty(erreur))
                 {
@@ -126,10 +143,18 @@
     private PropositionActivite proposition = new();
     private bool envoyee;
     private bool enTraitement;
+    private IBrowserFile? imageSelectionnee;
     private string? erreur;
     private string? erreurDate;
+    private string? erreurImage;
 
     protected override void OnInitialized() => PreRemplir();
+
+    private void SelectionnerImage(InputFileChangeEventArgs args)
+    {
+        imageSelectionnee = args.File;
+        erreurImage = null;
+    }
 
     // Un citoyen connecte n'a pas a retaper son courriel.
     private void PreRemplir()
@@ -141,14 +166,29 @@
         };
     }
 
-    private async Task Envoyer()
+    private async Task Envoyer(EditContext contexte)
     {
+        if (enTraitement)
+            return;
+
         erreur = null;
         erreurDate = null;
+        erreurImage = null;
+
+        var imageAvantValidation = proposition.ImageRef;
+        if (imageSelectionnee is not null)
+            proposition.ImageRef = "https://upload-placeholder.invalid/image.png";
+
+        if (!contexte.Validate())
+        {
+            proposition.ImageRef = imageAvantValidation;
+            return;
+        }
 
         // L'attribut min du champ ne bloque que le navigateur : on revalide ici.
         if (proposition.DateHeur <= DateTime.Now)
         {
+            proposition.ImageRef = imageAvantValidation;
             erreurDate = L["ProposalDateInPast"];
             return;
         }
@@ -157,8 +197,17 @@
 
         try
         {
+            if (imageSelectionnee is not null)
+                proposition.ImageRef = await Images.EnregistrerAsync(imageSelectionnee);
+
             await Propositions.SoumettreAsync(proposition);
             envoyee = true;
+        }
+        catch (InvalidDataException ex)
+        {
+            Journal.LogWarning(ex, "Photo invalide pour la proposition d'activité");
+            proposition.ImageRef = imageAvantValidation;
+            erreurImage = L["ImageUploadInvalid"];
         }
         catch (Exception ex)
         {
@@ -174,6 +223,8 @@
     private void NouvelleProposition()
     {
         PreRemplir();
+        imageSelectionnee = null;
+        erreurImage = null;
         envoyee = false;
     }
 }
