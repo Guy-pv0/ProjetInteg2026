@@ -52,10 +52,31 @@
     overflow-wrap: anywhere;
 }
 
+/* Ecart plus grand : on ne clique pas « Supprimer » en visant « Bannir ». */
 .users-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.75rem 3.5rem;
+}
+
+/* Le jaune Bootstrap (#ffc107) sur blanc est illisible (contraste 1,6:1).
+   Texte noir et bordure ambre : contraste conforme WCAG AA (et AAA). */
+.users-ban-btn {
+    color: #000000;
+    background-color: #fff;
+    border: 1px solid #b06d00;
+    font-weight: 600;
+}
+
+.users-ban-btn:hover,
+.users-ban-btn:focus-visible {
+    color: #1f1300;
+    background-color: #ffc107;
+    border-color: #000000;
+}
+
+.users-ban-btn:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgba(176, 109, 0, 0.4);
 }
 
 .modal-background {
