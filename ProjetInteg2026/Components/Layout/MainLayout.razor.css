@@ -11,7 +11,7 @@ main {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    font-family: open-sans, sans-serif;
+    font-family: 'TT Hoves', sans-serif;
     font-size: 1.2rem;
     background-color: #e4dede;
 }
@@ -21,7 +21,7 @@ article.content {
 }
 
 .titre {
-    font-family: 'Alumni Sans';
+    font-family: 'Alumni Sans', sans-serif;
     font-size: 2.5rem;
     font-weight: bold;
 }

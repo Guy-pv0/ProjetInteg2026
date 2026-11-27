@@ -72,6 +72,10 @@ a, .btn-link {
     background-color: #0076D5;
 }
 
+.activity-card .sous-titre {
+    color: #fff;
+}
+
 .btn-primary {
     color: #fff;
     background-color: #1b6ec2;
@@ -249,14 +253,91 @@ h1:focus {
 }
 
 @font-face {
+    font-family: 'Alumni Sans';
+    src: url('/fonts/Alumni_Sans/AlumniSans-Italic-VariableFont_wght.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 100 900;
+    font-style: italic;
+}
+
+@font-face {
     font-family: 'TT Hoves';
     src: url('/fonts/tt_hoves_pro/TT-Hoves-Pro-Trial-Regular.ttf') format('truetype');
     font-display: swap;
     font-weight: 400;
 }
 
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT%20Hoves%20Pro%20Trial%20ExtraLight.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 200;
+}
+
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT%20Hoves%20Pro%20Trial%20Light.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 300;
+}
+
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT%20Hoves%20Pro%20Trial%20Medium.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 500;
+}
+
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT%20Hoves%20Pro%20Trial%20DemiBold.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 600;
+}
+
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT%20Hoves%20Pro%20Trial%20Bold.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 700;
+}
+
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT%20Hoves%20Pro%20Trial%20Italic.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 400;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'TT Hoves';
+    src: url('/fonts/tt_hoves_pro/TT%20Hoves%20Pro%20Trial%20Bold%20Italic.ttf') format('truetype');
+    font-display: swap;
+    font-weight: 700;
+    font-style: italic;
+}
+
+/* Polices globales du site :
+   - TT Hoves pour tout le texte courant (formulaires, boutons, tableaux, etc.)
+   - Alumni Sans pour les titres
+   Le sélecteur :root:root est nécessaire parce que Bootstrap (CDN) est chargé après app.css. */
+:root:root {
+    --bs-body-font-family: 'TT Hoves', sans-serif;
+}
+
+html body {
+    font-family: 'TT Hoves', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+    font-family: 'Alumni Sans', sans-serif;
+}
+
 .titre {
-    font-family: 'Alumni Sans';
+    font-family: 'Alumni Sans', sans-serif;
     font-size: 2.5rem;
     font-weight: bold;
 }

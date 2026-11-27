@@ -25,8 +25,8 @@
         <h4 class="texte-courrant detail-description">@DescriptionActiviteAffiche(activite)</h4>
 
 
-        <h2 class="sous-titre places-title @(ActiviteComplete ? "activity-full-label" : "")">
-            @(ActiviteComplete ? L["ActivityFullLabel"] : L["RegisteredPlaces"])
+        <h2 class="sous-titre places-title">
+            @L["RegisteredPlaces"]
         </h2>
 
         <div class="detail-actions">
@@ -249,8 +249,6 @@
         places?.Restantes ?? Math.Max(0, (activite?.CapaciteMax ?? 0) - nombreInscriptions);
     private int NombrePlacesOccupees =>
         places is null ? nombreInscriptions : places.Inscrits + places.Reservees;
-    private bool ActiviteComplete =>
-        (activite?.CapaciteMax ?? 0) > 0 && PlacesDisponibles == 0;
 
     // Place gardee pendant que le formulaire est ouvert (voir ServiceReservations).
     private string? jetonReservation;

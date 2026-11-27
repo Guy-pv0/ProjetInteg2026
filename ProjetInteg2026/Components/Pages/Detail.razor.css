@@ -230,6 +230,29 @@
     position: relative;
 }
 
+/* ===== DEBUT correctif responsive : popup d'inscription trop haute sur petits ecrans =====
+   Pour revenir en arriere : supprimer tout ce bloc jusqu'a "FIN correctif". */
+.modal-background {
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.modal-box {
+    max-width: 100%;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+}
+
+@media (max-width: 575.98px) {
+    .modal-box {
+        padding: 2.25rem 1.25rem 1.25rem;
+    }
+}
+/* ===== FIN correctif responsive ===== */
+
 .modal-close-x {
     position: absolute;
     top: 10px;
