@@ -1,8 +1,6 @@
 # ProjetInteg2026
 
 
-
-
 Utilisation de l’IA #1 :
 « Pourquoi quand j'appuie sur mon bouton pour aller à la page detail basé sur l'id temporaire jai une erreur 404 »
 Réponse: Problème avec le hot reload qui fais que la page n’était pas « connue »
